@@ -433,7 +433,7 @@
                 }
               ],
               "toolId": 8424,
-              "version": "1.0.1",
+              "version": "1.0.2",
               "external": true,
               "description": "Consulta botwa_modelos por id_marca y opcionalmente filtra por busqueda. Devuelve id, nombre, precio, imagen y caracteristicas."
             },
@@ -476,7 +476,7 @@
                 }
               ],
               "toolId": 9170,
-              "version": "1.0.0",
+              "version": "1.0.1",
               "external": true,
               "description": "Busca vehículos en todas las marcas por nombre, modelo o características (eléctrico, híbrido, 4x4, 7 pasajeros, pick up, diésel)."
             }
