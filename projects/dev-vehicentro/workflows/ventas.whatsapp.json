@@ -115,7 +115,7 @@
       "title": "Validar cédula",
       "configuration": {
         "title": "Validar cédula",
-        "content": "// RN-06: 10 dígitos; 1 reintento y al segundo error, asesor.\nconst ced = String($memory.get('cedula_ingresada', '') || '').replace(/\\D/g, '');\nconst intentos = Number($memory.get('cedula_intentos', '0') || 0) + 1;\n$memory.set('cedula_intentos', String(intentos));\nif (/^\\d{10}$/.test(ced)) {\n  $memory.set('cedula', ced);\n  $memory.set('cedula_ok', 'si');\n} else {\n  $memory.set('cedula_ok', 'no');\n  if (intentos >= 2) {\n    $memory.set('motivo_derivacion', 'cedula_invalida');\n    $memory.set('mensaje_cierre', 'No pudimos validar su cédula. Un asesor continuará con usted por este chat.');\n  }\n}",
+        "content": "// RN-06: 10 dígitos; 1 reintento y al segundo error, asesor.\nconst texto = String($memory.get('cedula_ingresada', '') || '');\nconst ced = texto.replace(/\\D/g, '');\n// HU-08 c2 (RN-07): si responde que no le interesa o de forma agresiva, se cierra sin volver a pedir la cédula.\nconst negativo = /(no me interesa|no gracias|ya no|no quiero|d[eé]j[ae]me|deja de|basta|cancel|olv[ií]dalo|no molest|estafa|idiota|est[uú]pid|imb[eé]cil|mierda|carajo)/i;\nif (!ced && negativo.test(texto)) {\n  $memory.set('cedula_ok', 'rechazo');\n  $memory.set('accion_ventas', 'sin_interes');\n} else {\n  const intentos = Number($memory.get('cedula_intentos', '0') || 0) + 1;\n  $memory.set('cedula_intentos', String(intentos));\n  if (/^\\d{10}$/.test(ced)) {\n    $memory.set('cedula', ced);\n    $memory.set('cedula_ok', 'si');\n  } else {\n    $memory.set('cedula_ok', 'no');\n    if (intentos >= 2) {\n      $memory.set('motivo_derivacion', 'cedula_invalida');\n      $memory.set('mensaje_cierre', 'No pudimos validar su cédula. Un asesor continuará con usted por este chat.');\n    }\n  }\n}",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -592,6 +592,19 @@
         "title": "¿Cédula válida?",
         "conditions": [
           {
+            "id": "c_ced_rechazo",
+            "name": "No le interesa",
+            "terms": [
+              {
+                "id": "c_ced_rechazo_t",
+                "type": "string",
+                "value1": "{{$memory.cedula_ok}}",
+                "value2": "rechazo",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
             "id": "c_ced_ok",
             "name": "Cédula válida",
             "terms": [
@@ -1022,7 +1035,7 @@
         "messages": [
           {
             "id": "msg_desp_v_1",
-            "text": "Entendido, gracias por su tiempo. Si más adelante desea información, aquí estaremos.",
+            "text": "Entendido, disculpe si le incomodamos y gracias por su tiempo. Si más adelante desea conocer nuestros vehículos, aquí estaremos para ayudarle. 🚗",
             "type": "text"
           }
         ]
@@ -1476,6 +1489,12 @@
       "sourceId": "awbtPCiGhTfczI_GyCzxw",
       "targetId": "mfNDwz6WYZwJ91DlYcHwc",
       "branch": "else"
+    },
+    {
+      "id": "i0uTyVBtL2xF4ke-PzrYR",
+      "sourceId": "GU-VmrvQJhdujwmvflFHz",
+      "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
+      "branch": "condition:c_ced_rechazo"
     },
     {
       "id": "iduuNJt98PNrhAS8DlDaV",
