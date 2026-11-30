@@ -407,7 +407,13 @@ function asesor(a: Record<string, unknown>): Asesor {
 export function urlFicha(m: Record<string, unknown>): string | null {
   const k = Object.keys(m).find((x) => x.toLowerCase() === "url_ficha_tecnica");
   const v = k ? String(m[k] ?? "").trim() : "";
-  return v || null;
+  // Solo una URL completa con ruta (el BDC trae valores de prueba como «www.google.com»).
+  try {
+    const u = new URL(v);
+    return /^https?:$/.test(u.protocol) && u.pathname.length > 1 ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 // La ficha llega como texto con JSON adentro y con escapes de Markdown (`info\_base`, `\[`),

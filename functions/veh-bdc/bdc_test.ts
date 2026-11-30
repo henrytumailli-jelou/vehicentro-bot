@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { _resetToken, Bdc, normalizarCelular, parsearFicha } from "./bdc.ts";
+import { _resetToken, Bdc, normalizarCelular, parsearFicha, urlFicha } from "./bdc.ts";
 
 // BDC simulado solo para las pruebas: responde según la ruta.
 type Resp = { status: number; body?: unknown } | "red";
@@ -380,4 +380,11 @@ Deno.test("ficha con comillas de pulgadas sin escapar («Rin 18\"\"») se repara
   // deno-lint-ignore no-explicit-any
   const r = parsearFicha(texto) as Record<string, any>;
   assertEquals(r.especificaciones.equipo_exterior.lista, ["Barras de techo", 'Llantas y Aros Rin 18"', "Luces led"]);
+});
+
+Deno.test("urlFicha: descarta dominios sueltos y valores de prueba", () => {
+  assertEquals(urlFicha({ URL_FICHA_TECNICA: "www.google.com" }), null);
+  assertEquals(urlFicha({ URL_FICHA_TECNICA: "https://www.google.com" }), null);
+  assertEquals(urlFicha({ URL_FICHA_TECNICA: "" }), null);
+  assertEquals(urlFicha({ url_ficha_tecnica: "https://vehicentro.com/fichas/m70l.pdf" }), "https://vehicentro.com/fichas/m70l.pdf");
 });
