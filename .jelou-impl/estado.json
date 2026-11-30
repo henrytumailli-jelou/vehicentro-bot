@@ -861,6 +861,18 @@
     {
       "fecha": "2026-11-30",
       "evento": "Ronda por WhatsApp Web (2): cotización con crédito de punta a punta (Quito Sur, entrada 15000, 48 meses) con un lead de prueba (cédula ficticia); mensaje del asesor con nombre, agencia, dirección y teléfono normalizado: OK. Aviso de privacidad sin botones tras borrar el consentimiento del número (la persona): OK; aceptación guardada al elegir la intención (acepto v1). Carrusel LYNK & CO OK; tras el carrusel no llegan los botones (H-18). Corregido y publicado (01M8Q5WBWZKP6WSN4MYTYBW8VG): botón de listas cortado («¿Qué», «¿En») y «En breve continuará» repetido."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "T013 parte 2 (HU-08 c2): los agentes ya cerraban sin insistir; se cubre el paso determinista de la cédula (texto negativo o agresivo → despedida con disculpa, sin repetir la pregunta) y las despedidas se disculpan. Publicado 01M8Q6SCECMGYA3EVEVRYV3K3M y verificado por WhatsApp (main: T013). HU-08 c1 (agrupar) desde el 24/11 con 10 s; c3 (audio/imagen donde se espera opción) lo cubre optionNotFoundMessage de las listas: falta probarlo."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "V-03/C-06: el BDC sí entrega el correo del asesor (4.4 y 4.5, email_usuario). En los 3 leads de prueba el correo NO coincide con ninguno de los 14 operadores de PMA de la company (9 @vehicentro.com, 5 @vehicentro.co). Falta que Vehicentro cree los teleasesores con el mismo correo del BDC (minuta 24/11). T011: CONNECT por correo con respaldo a la cola general."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "T012: hay tools de Tools Factory (doc de D. B.): [Recordatorios] Definir envíos (hasta 4 niveles, plantillas, horarios permitidos y zona horaria, tool de validación), [Recordatorios] Cancelar Mensajes y [Recordatorios] Analizar interacción. Requieren plantillas aprobadas por Meta con botones quick reply (≤20 caracteres)."
     }
   ],
   "puntos": {
@@ -1143,6 +1155,12 @@
       "tipo": "plantilla",
       "detalle": "search_and_send_products_webview acepta `queries` separadas por coma, pero con varios nombres de modelo el Shop devolvió un solo producto; el filtro `category` sí es exacto. La descripción de la tool dice usar `category` «solo si el usuario lo pide». Proponer a capacidades §1.7 y a jelou-conversational-ui.",
       "pr": null
+    },
+    {
+      "fecha": "2026-11-30",
+      "tipo": "spec",
+      "fuente": "scripts/chequeo_push.py",
+      "detalle": "Compara condiciones de un CONDITIONAL por posición: al insertar una condición al inicio, reporta un falso «el servidor reescribió la condición» y --fix aplica el value1 de la condición vecina (rompió c_ced_ok). Debe comparar por id de condición."
     }
   ],
   "por_verificar": [
