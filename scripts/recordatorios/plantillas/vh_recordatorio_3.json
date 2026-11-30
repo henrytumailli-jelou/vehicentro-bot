@@ -1,0 +1,36 @@
+{
+  "displayName": "Vehicentro recordatorio 3",
+  "elementName": "vh_recordatorio_3",
+  "template": "Su cotización del {{1}} sigue pendiente. ¿Desea retomarla ahora?",
+  "example": "Su cotización del LYNK & CO 06 PRO sigue pendiente. ¿Desea retomarla ahora?",
+  "language": "es",
+  "category": "UTILITY",
+  "type": "HSM",
+  "params": [
+    {
+      "id": "1",
+      "param": "{{1}}",
+      "label": "modelo",
+      "example": "LYNK & CO 06 PRO"
+    }
+  ],
+  "paramsNumber": "1",
+  "header": "",
+  "headerParams": [],
+  "exampleHeader": "",
+  "footer": "",
+  "interactiveAction": "QUICK_REPLY",
+  "isVisible": true,
+  "shouldAssign": false,
+  "extraSettings": {},
+  "buttons": [
+    {
+      "type": "QUICK_REPLY",
+      "text": "Continuar"
+    },
+    {
+      "type": "QUICK_REPLY",
+      "text": "No me interesa"
+    }
+  ]
+}

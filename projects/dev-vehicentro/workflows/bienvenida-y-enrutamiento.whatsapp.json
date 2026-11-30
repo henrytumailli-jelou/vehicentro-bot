@@ -432,6 +432,31 @@
       ]
     },
     {
+      "id": "Ag9ogC835FWV4foFqqY52",
+      "title": "Cancelar recordatorios (despedida)",
+      "configuration": {
+        "input": {
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Cancelar recordatorios (despedida)",
+        "toolId": 6998,
+        "version": "19",
+        "toolData": {
+          "toolId": 6998,
+          "toolName": "Cancelar recordatorios (despedida)",
+          "thumbnail": 1,
+          "workflowId": 35972,
+          "versionIndex": 19
+        },
+        "variable": "recCancelResult"
+      },
+      "type": "TOOL",
+      "position": [
+        2232,
+        3354
+      ]
+    },
+    {
       "id": "Aq6DL-WfO1azQWu8Jikpu",
       "title": "Pasar contexto a Ventas",
       "configuration": {
@@ -1602,6 +1627,12 @@
       "sourceId": "Kh3dAzocoziEmLiNUA96Z",
       "targetId": "Aq6DL-WfO1azQWu8Jikpu",
       "branch": "else"
+    },
+    {
+      "id": "uISeh_Wnr4O4Rn8xIjp-j",
+      "sourceId": "D9qwFXNNe1Q_aCVfoFtsP",
+      "targetId": "Ag9ogC835FWV4foFqqY52",
+      "branch": "default"
     },
     {
       "id": "UQn17WdPWU143uFimiBXU",

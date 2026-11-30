@@ -292,6 +292,31 @@
       ]
     },
     {
+      "id": "unpwYkb9BZjwfjEDw2kHr",
+      "title": "Cancelar recordatorios",
+      "configuration": {
+        "input": {
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Cancelar recordatorios",
+        "toolId": 6998,
+        "version": "19",
+        "toolData": {
+          "toolId": 6998,
+          "toolName": "Cancelar recordatorios",
+          "thumbnail": 1,
+          "workflowId": 35972,
+          "versionIndex": 19
+        },
+        "variable": "recCancelResult"
+      },
+      "type": "TOOL",
+      "position": [
+        1206,
+        788
+      ]
+    },
+    {
       "id": "upWvOabpXluz2IV50Fb1o",
       "title": "Leer operador",
       "configuration": {
@@ -312,6 +337,12 @@
       "sourceId": "GVYl4Gx0h7sWMVIQr5a2Q",
       "targetId": "5KK48EdNxhCNQhbYU41pR",
       "branch": "else"
+    },
+    {
+      "id": "-XWxRIc2pBTffZa7uELS8",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "uiVCn4SHOBcsWzlfr-coK",
+      "branch": "output:4F-8sBeJyKSc2QlNv0uBe:failed"
     },
     {
       "id": "36vBsz_anvtR5qXOeygaM",
@@ -338,6 +369,12 @@
       "branch": "failed"
     },
     {
+      "id": "FPI8O6xvfpBRuDXLXK0Ph",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "uiVCn4SHOBcsWzlfr-coK",
+      "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
+    },
+    {
       "id": "hL3tLP2K98VwOn--MZeiR",
       "sourceId": "5KK48EdNxhCNQhbYU41pR",
       "targetId": "PIBEVEi2VIR1Wcq2yRW_8",
@@ -348,6 +385,12 @@
       "sourceId": "Su9Ud33wclgVWPz98U-Xi",
       "targetId": "5KK48EdNxhCNQhbYU41pR",
       "branch": "else"
+    },
+    {
+      "id": "Ic2wQBjhh7ZYvRPISO227",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "uiVCn4SHOBcsWzlfr-coK",
+      "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
     },
     {
       "id": "idrx-pd_OJxhLclD_XvNa",
@@ -368,12 +411,6 @@
       "branch": "condition:c_correo"
     },
     {
-      "id": "KyJSnoFMaJUQUiFluJdWW",
-      "sourceId": "1I4mdHvHXzc__BD9spKq8",
-      "targetId": "uiVCn4SHOBcsWzlfr-coK",
-      "branch": "default"
-    },
-    {
       "id": "NnOmJ3c96nNZ057H7_gb8",
       "sourceId": "upWvOabpXluz2IV50Fb1o",
       "targetId": "GVYl4Gx0h7sWMVIQr5a2Q",
@@ -390,6 +427,12 @@
       "sourceId": "NRrO3N0RyNZ-5y039Q_ym",
       "targetId": "5KK48EdNxhCNQhbYU41pR",
       "branch": "failed"
+    },
+    {
+      "id": "QeZkb7BWrQSxC4dTNpmU6",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "uiVCn4SHOBcsWzlfr-coK",
+      "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
     },
     {
       "id": "SGe6r20rq-4qyReZRqhVj",
@@ -432,6 +475,12 @@
       "sourceId": "Su9Ud33wclgVWPz98U-Xi",
       "targetId": "kdwXdda08XVD4ufITEd0u",
       "branch": "condition:c_ok"
+    },
+    {
+      "id": "Z_3js-hnR-JrSuB6UC41y",
+      "sourceId": "1I4mdHvHXzc__BD9spKq8",
+      "targetId": "unpwYkb9BZjwfjEDw2kHr",
+      "branch": "default"
     },
     {
       "id": "zoGN9FXzpLqsBRxTpbZ6m",

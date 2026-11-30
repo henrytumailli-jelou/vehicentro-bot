@@ -178,6 +178,34 @@
       ]
     },
     {
+      "id": "40zvQaEDlLsb8jRhGRs1a",
+      "title": "Programar recordatorios",
+      "configuration": {
+        "input": {
+          "zona_horaria": "America/Guayaquil",
+          "configuracion": "{{$memory.rec_config}}",
+          "horarios_permitidos": "{{$memory.rec_horarios}}",
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Programar recordatorios",
+        "toolId": 6956,
+        "version": "100",
+        "toolData": {
+          "toolId": 6956,
+          "toolName": "Programar recordatorios",
+          "thumbnail": 1,
+          "workflowId": 35444,
+          "versionIndex": 100
+        },
+        "variable": "recDefinirResult"
+      },
+      "type": "TOOL",
+      "position": [
+        1700,
+        628
+      ]
+    },
+    {
       "id": "awbtPCiGhTfczI_GyCzxw",
       "title": "¿Hay ciudades?",
       "configuration": {
@@ -737,6 +765,20 @@
       ]
     },
     {
+      "id": "IW7an9CNfoWHKjOkfNEWP",
+      "title": "Preparar recordatorios",
+      "configuration": {
+        "title": "Preparar recordatorios",
+        "content": "// T012 (HU-07): 4 recordatorios cada 1 h, solo de 08:00 a 20:00 (Ecuador), con las plantillas vh_recordatorio_1..4.\nconst limpio = (s) => String(s || '').replace(/[\"\\\\\\r\\n\\t]/g, ' ').replace(/\\s+/g, ' ').trim();\nconst vehiculo = limpio($memory.get('modelo_nombre', '')) || limpio($memory.get('marca_nombre_ventas', ''))\n  || limpio($memory.get('consulta_vehiculo', '')) || 'vehículo de su interés';\nconst config = {};\n[1, 2, 3, 4].forEach((n) => {\n  config[String(n)] = { tiempoEnMinutos: 60, permitirHsm: true, nombrePlantilla: `vh_recordatorio_${n}`, parametrosPlantilla: [vehiculo.slice(0, 60)] };\n});\nconst horario = {};\nfor (let dia = 0; dia <= 6; dia++) horario[String(dia)] = ['8-20'];\n$memory.set('rec_config', JSON.stringify(config));\n$memory.set('rec_horarios', JSON.stringify(horario));",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        924,
+        178
+      ]
+    },
+    {
       "id": "jXpYn1DDtRpObbgvKIY55",
       "title": "¿Ya tiene asesor en la marca? (4.5)",
       "configuration": {
@@ -1241,6 +1283,31 @@
       ]
     },
     {
+      "id": "w5IdAHHuNnHG1cn6uyM4_",
+      "title": "Cancelar recordatorios previos",
+      "configuration": {
+        "input": {
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Cancelar recordatorios previos",
+        "toolId": 6998,
+        "version": "19",
+        "toolData": {
+          "toolId": 6998,
+          "toolName": "Cancelar recordatorios previos",
+          "thumbnail": 1,
+          "workflowId": 35972,
+          "versionIndex": 19
+        },
+        "variable": "recCancelResult"
+      },
+      "type": "TOOL",
+      "position": [
+        1312,
+        178
+      ]
+    },
+    {
       "id": "YI-DArt-K8ODiFoFT8evY",
       "title": "Acción post-ventas",
       "configuration": {
@@ -1283,6 +1350,31 @@
         2287,
         334
       ]
+    },
+    {
+      "id": "zGYVfHs4QIOj6uxlrwpDk",
+      "title": "Cancelar recordatorios (despedida)",
+      "configuration": {
+        "input": {
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Cancelar recordatorios (despedida)",
+        "toolId": 6998,
+        "version": "19",
+        "toolData": {
+          "toolId": 6998,
+          "toolName": "Cancelar recordatorios (despedida)",
+          "thumbnail": 1,
+          "workflowId": 35972,
+          "versionIndex": 19
+        },
+        "variable": "recCancelResult"
+      },
+      "type": "TOOL",
+      "position": [
+        3589,
+        1152
+      ]
     }
   ],
   "edges": [
@@ -1323,6 +1415,12 @@
       "branch": "else"
     },
     {
+      "id": "2SqN_lcgiUfprQMxCFlcG",
+      "sourceId": "40zvQaEDlLsb8jRhGRs1a",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "output:1A2UJmlG7-zqAOyLVSCKd:failed"
+    },
+    {
       "id": "35rM7M105bLT3AKiKYByy",
       "sourceId": "0zen78RVmexCMfwO1CIDQ",
       "targetId": "YI-DArt-K8ODiFoFT8evY",
@@ -1335,15 +1433,39 @@
       "branch": "option:dynamic-button"
     },
     {
+      "id": "438BDDiYXWt8zDtrMiFvp",
+      "sourceId": "40zvQaEDlLsb8jRhGRs1a",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "output:wEpzwv8EBVBy71KsIHxM4:failed"
+    },
+    {
       "id": "43IjYqGWMjjr2lDli8iKQ",
       "sourceId": "BhclfFJxmijDiToJ4MjEW",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
       "branch": "expire"
     },
     {
+      "id": "6FDtdVSYWGyWBi2H2KPb_",
+      "sourceId": "40zvQaEDlLsb8jRhGRs1a",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "output:r3uyp02PDdqiZzVKs6R0K:failed"
+    },
+    {
+      "id": "6JwGouTEmUtMJPZpicrgV",
+      "sourceId": "IW7an9CNfoWHKjOkfNEWP",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "failed"
+    },
+    {
       "id": "6sd3-bAulDiiV4kmJOLlc",
       "sourceId": "uCALQLD3XDlbM6XYmwdVs",
       "targetId": "InROrejwmiaUv4WQDGbiG",
+      "branch": "success"
+    },
+    {
+      "id": "7VDPHdShzNqPAL83vtFza",
+      "sourceId": "IW7an9CNfoWHKjOkfNEWP",
+      "targetId": "w5IdAHHuNnHG1cn6uyM4_",
       "branch": "success"
     },
     {
@@ -1371,10 +1493,22 @@
       "branch": "exit"
     },
     {
+      "id": "A9G2McvJ9I7Hz3riO1WGH",
+      "sourceId": "d4w-mjoBxpvL7L7wii7kG",
+      "targetId": "IW7an9CNfoWHKjOkfNEWP",
+      "branch": "success"
+    },
+    {
       "id": "ADfu973YH6la1WIMfiZhM",
       "sourceId": "iujSVM7gYCA2MKjscnLXh",
       "targetId": "D7qFosqZiRfT_hk1Zvrtq",
       "branch": "option:dynamic-button"
+    },
+    {
+      "id": "akik2NFlr7h0dSTpD4nqZ",
+      "sourceId": "d4w-mjoBxpvL7L7wii7kG",
+      "targetId": "IW7an9CNfoWHKjOkfNEWP",
+      "branch": "failed"
     },
     {
       "id": "APrlGFV9uhxu3pGSDY7p3",
@@ -1407,12 +1541,6 @@
       "branch": "condition:c_asesor"
     },
     {
-      "id": "cE2rgj3BjCaEXWKK6B7-Q",
-      "sourceId": "d4w-mjoBxpvL7L7wii7kG",
-      "targetId": "cVZbg6GCEAINPmb9tnxx1",
-      "branch": "failed"
-    },
-    {
       "id": "CozlTn06y_iy30V5T4fnC",
       "sourceId": "r_DxfQgybW5dXUSMD8o2b",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
@@ -1441,6 +1569,12 @@
       "sourceId": "O3nen0X-H_-w3YTaVdt47",
       "targetId": "gYtfidmhVuZxxgvGJyr-i",
       "branch": "success"
+    },
+    {
+      "id": "Eh__hV2849oa3cePqL3VP",
+      "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
+      "targetId": "40zvQaEDlLsb8jRhGRs1a",
+      "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
     },
     {
       "id": "f8i3ZaGCx8dajHzsS4vvP",
@@ -1509,16 +1643,22 @@
       "branch": "success"
     },
     {
+      "id": "Inhu3R5okvd9U5c9fwKOf",
+      "sourceId": "qn_3IG9XZ_QEiLRaZ6Oj4",
+      "targetId": "zGYVfHs4QIOj6uxlrwpDk",
+      "branch": "default"
+    },
+    {
       "id": "JyG7J7oL8TU9kLbFFyo2J",
       "sourceId": "iujSVM7gYCA2MKjscnLXh",
       "targetId": "zeQ_HzY6FMbjYSBsva-H2",
       "branch": "expire"
     },
     {
-      "id": "kU3d_8I2mr4sJ2qse2S2l",
-      "sourceId": "d4w-mjoBxpvL7L7wii7kG",
-      "targetId": "cVZbg6GCEAINPmb9tnxx1",
-      "branch": "success"
+      "id": "kg0_Ev-ZzJkcLZms70tf0",
+      "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
+      "targetId": "40zvQaEDlLsb8jRhGRs1a",
+      "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
     },
     {
       "id": "l6t_t9nHonf4tM9V17Y9O",
@@ -1581,6 +1721,12 @@
       "branch": "success"
     },
     {
+      "id": "qj4HsrcfsVzcBtL4v0xD1",
+      "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
+      "targetId": "40zvQaEDlLsb8jRhGRs1a",
+      "branch": "output:4F-8sBeJyKSc2QlNv0uBe:failed"
+    },
+    {
       "id": "qJbTM7MIU8cIGiQqU35-C",
       "sourceId": "s9coSHr0DzjA2jl8gmpUw",
       "targetId": "zeQ_HzY6FMbjYSBsva-H2",
@@ -1629,6 +1775,18 @@
       "branch": "expire"
     },
     {
+      "id": "T-WXGKXvKnR9f4df35imp",
+      "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
+      "targetId": "40zvQaEDlLsb8jRhGRs1a",
+      "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
+    },
+    {
+      "id": "UnVzVf3_qGtibXGrAnAX4",
+      "sourceId": "40zvQaEDlLsb8jRhGRs1a",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "output:aKw0UgmWVT0gZ3AqirfR8:failed"
+    },
+    {
       "id": "uy00t4l6HBz80PDipt6CJ",
       "sourceId": "YI-DArt-K8ODiFoFT8evY",
       "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
@@ -1651,6 +1809,12 @@
       "sourceId": "s9coSHr0DzjA2jl8gmpUw",
       "targetId": "tKEfJuI-6UK2PbxYy86TX",
       "branch": "option:dynamic-button"
+    },
+    {
+      "id": "xkkcZBpPtitdSW5PCaIHl",
+      "sourceId": "40zvQaEDlLsb8jRhGRs1a",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "output:Bm_Rvh-bBLt5gGpS8NLoi:success"
     },
     {
       "id": "y5JMOhDpajoK9tgvdFK_L",

@@ -1,0 +1,36 @@
+{
+  "displayName": "Vehicentro recordatorio 1",
+  "elementName": "vh_recordatorio_1",
+  "template": "Hola, ¿desea continuar con su consulta del {{1}} para preparar su cotización? Toque Continuar para retomarla.",
+  "example": "Hola, ¿desea continuar con su consulta del LYNK & CO 06 PRO para preparar su cotización? Toque Continuar para retomarla.",
+  "language": "es",
+  "category": "UTILITY",
+  "type": "HSM",
+  "params": [
+    {
+      "id": "1",
+      "param": "{{1}}",
+      "label": "modelo",
+      "example": "LYNK & CO 06 PRO"
+    }
+  ],
+  "paramsNumber": "1",
+  "header": "",
+  "headerParams": [],
+  "exampleHeader": "",
+  "footer": "",
+  "interactiveAction": "QUICK_REPLY",
+  "isVisible": true,
+  "shouldAssign": false,
+  "extraSettings": {},
+  "buttons": [
+    {
+      "type": "QUICK_REPLY",
+      "text": "Continuar"
+    },
+    {
+      "type": "QUICK_REPLY",
+      "text": "No me interesa"
+    }
+  ]
+}

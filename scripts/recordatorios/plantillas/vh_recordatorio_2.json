@@ -1,0 +1,36 @@
+{
+  "displayName": "Vehicentro recordatorio 2",
+  "elementName": "vh_recordatorio_2",
+  "template": "Le recordamos que su consulta del {{1}} quedó pendiente. Si tiene alguna duda, con gusto le ayudamos a completarla.",
+  "example": "Le recordamos que su consulta del LYNK & CO 06 PRO quedó pendiente. Si tiene alguna duda, con gusto le ayudamos a completarla.",
+  "language": "es",
+  "category": "UTILITY",
+  "type": "HSM",
+  "params": [
+    {
+      "id": "1",
+      "param": "{{1}}",
+      "label": "modelo",
+      "example": "LYNK & CO 06 PRO"
+    }
+  ],
+  "paramsNumber": "1",
+  "header": "",
+  "headerParams": [],
+  "exampleHeader": "",
+  "footer": "",
+  "interactiveAction": "QUICK_REPLY",
+  "isVisible": true,
+  "shouldAssign": false,
+  "extraSettings": {},
+  "buttons": [
+    {
+      "type": "QUICK_REPLY",
+      "text": "Continuar"
+    },
+    {
+      "type": "QUICK_REPLY",
+      "text": "No me interesa"
+    }
+  ]
+}
