@@ -849,6 +849,14 @@
     {
       "fecha": "2026-11-30",
       "evento": "La persona publicó DEV con la minuta 24/11 (D-40 a D-44) y las correcciones de QA: id de publicación 01M8Q4AY2QZ94A3Z3C3JWQPGJ2 (21:03 UTC). Sigue la ronda por WhatsApp con Claude in Chrome (jelou-qa-whatsapp, ruta A)."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "Ronda por WhatsApp Web (Claude in Chrome, número del implementador, consentimiento ya vigente): marcas (5), camiones por categoría, lista de modelos tracto con «Ver más», ficha y botones, contexto del modelo: OK. Defecto: la IA ponía conteos de modelos falsos en las categorías; corregido (main 21820d3) y verificado por WhatsApp. Dato del BDC a revisar: tanque T7H-480 «860 - 240 lt»."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "El agente publica DEV desde ahora (regla de permiso en .claude/settings.local.json, solo para el proyecto DEV): id de publicación 01M8Q54RA396WJ026QW825BV06 (21:18 UTC)."
     }
   ],
   "puntos": {
