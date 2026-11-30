@@ -885,6 +885,14 @@
     {
       "fecha": "2026-11-30",
       "evento": "T012: el bot DEV no tiene plantillas de WhatsApp. Diseño con las tools de Tools Factory ([Recordatorios] Definir envíos v96, Cancelar Mensajes v19, Analizar interacción v16), que no están en la organización de Vehicentro: hay que pedirlas a D. B. / Julio Rivera. Plantillas por crear (requieren aprobación de Meta)."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "T011 rehecho (main dd013b6): asignación por la API de Jelou (GET /v2/operators?searchBy=email y POST /v1/bots/{botId}/conversations/start, Basic con $company.clientId/clientSecret; #only-implementation) en vez de un CONNECT por operador; fallas → CONNECT cola general. GET verificado con el tester (búsqueda por correo devuelve el operador). La colección Datum operadores_pma quedó sin uso (borrarla con confirmación)."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "T012 construido en el draft: plantillas UTILITY vh_recordatorio_1..4 enviadas a Meta (ids 47847–47850, PENDING); Ventas programa 4 recordatorios (60 min, 08–20 h, America/Guayaquil, identificador Proceso Pendiente) y se cancelan en Derivar y despedidas. Tools compradas: no se pueden probar sueltas (no están en jelou.lock). Sin publicar (el draft incluye T011). Pendiente: tool de validación para no pasar de 24 h (HU-07 c3) y lead no gestionado al agotar los 4 (c5); plantillas también en el bot de producción (F8)."
     }
   ],
   "puntos": {
