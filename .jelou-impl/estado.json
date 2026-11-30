@@ -857,6 +857,10 @@
     {
       "fecha": "2026-11-30",
       "evento": "El agente publica DEV desde ahora (regla de permiso en .claude/settings.local.json, solo para el proyecto DEV): id de publicación 01M8Q54RA396WJ026QW825BV06 (21:18 UTC)."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "Ronda por WhatsApp Web (2): cotización con crédito de punta a punta (Quito Sur, entrada 15000, 48 meses) con un lead de prueba (cédula ficticia); mensaje del asesor con nombre, agencia, dirección y teléfono normalizado: OK. Aviso de privacidad sin botones tras borrar el consentimiento del número (la persona): OK; aceptación guardada al elegir la intención (acepto v1). Carrusel LYNK & CO OK; tras el carrusel no llegan los botones (H-18). Corregido y publicado (01M8Q5WBWZKP6WSN4MYTYBW8VG): botón de listas cortado («¿Qué», «¿En») y «En breve continuará» repetido."
     }
   ],
   "puntos": {
