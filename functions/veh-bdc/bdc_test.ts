@@ -353,3 +353,31 @@ Deno.test("buscar con una marca caída es indisponible", async () => {
   const r = await nuevo(f).buscar("keyton");
   assertEquals(r.tipo, "indisponible");
 });
+
+// ---------- URL del PDF de la ficha (columna URL_FICHA_TECNICA, doc nuevo del cliente) ----------
+
+Deno.test("url_ficha: se lee en mayúsculas o minúsculas; vacía o ausente → null; va en modelos y en buscar", async () => {
+  const conUrl = { ...fila(86, "CAMION NLS 2.5 TON", "1 ULTRA LIVIANO", "", {}, 20490), URL_FICHA_TECNICA: " https://cdn/ficha-86.pdf " };
+  const minus = { ...fila(87, "CAMION NLS 4 TON", "2 LIVIANO", "", {}, 25490), url_ficha_tecnica: "https://cdn/ficha-87.pdf" };
+  const vacia = { ...fila(88, "CAMION HOWO", "4 PESADO", "", {}, 60490), URL_FICHA_TECNICA: "" };
+  const sin = fila(89, "TRACTO T7H", "5 TRACTO", "", {}, 90490);
+  const rutas = {
+    "oauth/token": token,
+    botwa_marcas: { status: 200, body: { status: "success", data: [{ id: 1, nombre: "SINOTRUK CAMIONES" }] } },
+    "botwa_modelos/1": { status: 200, body: { status: "success", data: [conUrl, minus, vacia, sin] } },
+  };
+  const m = await nuevo(bdcFalso(rutas).f).modelos(1);
+  // deno-lint-ignore no-explicit-any
+  assertEquals((m.data as any[]).map((x) => x.url_ficha), ["https://cdn/ficha-86.pdf", "https://cdn/ficha-87.pdf", null, null]);
+  const b = await nuevo(bdcFalso(rutas).f).buscar("");
+  // deno-lint-ignore no-explicit-any
+  const porId = Object.fromEntries((b.data as any).resultados.map((x: any) => [x.id_modelo, x.url_ficha]));
+  assertEquals(porId, { 86: "https://cdn/ficha-86.pdf", 87: "https://cdn/ficha-87.pdf", 88: null, 89: null });
+});
+
+Deno.test("ficha con comillas de pulgadas sin escapar («Rin 18\"\"») se repara y se parsea", () => {
+  const texto = String.raw`{"info\_base":{"marca":"SINOTRUK"},"especificaciones":{"equipo\_exterior":{"lista":\["Barras de techo","Llantas y Aros Rin 18"","Luces led"\]}}}`;
+  // deno-lint-ignore no-explicit-any
+  const r = parsearFicha(texto) as Record<string, any>;
+  assertEquals(r.especificaciones.equipo_exterior.lista, ["Barras de techo", 'Llantas y Aros Rin 18"', "Luces led"]);
+});

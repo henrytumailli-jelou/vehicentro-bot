@@ -153,7 +153,8 @@ export class Bdc {
     return codigo ? res("ok", codigo) : res("negocio", null, "marca sin id_conexion");
   }
 
-  async modelos(idMarca: number, busqueda?: string) {
+  // maxFicha: el bot recibe la ficha recortada (4000); la sincronización del Shop la pide completa.
+  async modelos(idMarca: number, busqueda?: string, maxFicha = 4000) {
     const r = await this.get<Record<string, unknown>>(`botwa_modelos/${idMarca}`);
     if (r.tipo !== "ok") return r;
     const q = busqueda ? sinAcentos(busqueda) : "";
@@ -166,7 +167,8 @@ export class Bdc {
         precio: m.precio_venta,
         moneda: m.moneda,
         caracteristicas: m.caracteristicas,
-        ficha: parsearFicha(m.json_ficha_tecnica),
+        ficha: parsearFicha(m.json_ficha_tecnica, maxFicha),
+        url_ficha: urlFicha(m),
         imagenes: String(m.imagenes ?? "").split(",").map((s) => s.trim()).filter(Boolean),
         videos: String(m.videos ?? "").split(",").map((s) => s.trim()).filter(Boolean),
       }));
@@ -203,6 +205,7 @@ export class Bdc {
           etiquetas: etiquetas(nombre, segmento, carac, tf),
           caracteristicas: carac.slice(0, 300),
           imagen: imgs[0] ?? null,
+          url_ficha: urlFicha(m),
           texto: `${sinAcentos(`${nombre} ${mk.nombre} ${segmento} ${carac}`)} | ${tf}`,
         });
       }
@@ -399,6 +402,14 @@ function asesor(a: Record<string, unknown>): Asesor {
   };
 }
 
+// URL del PDF de la ficha (columna URL_FICHA_TECNICA de botwa_modelos, doc nuevo del cliente);
+// se lee sin importar mayúsculas/minúsculas. null si no viene o está vacía.
+export function urlFicha(m: Record<string, unknown>): string | null {
+  const k = Object.keys(m).find((x) => x.toLowerCase() === "url_ficha_tecnica");
+  const v = k ? String(m[k] ?? "").trim() : "";
+  return v || null;
+}
+
 // La ficha llega como texto con JSON adentro y con escapes de Markdown (`info\_base`, `\[`),
 // que rompen JSON.parse. Se quitan los escapes, se parsea, se compacta (valores repetidos
 // por versión → uno; «No especificado» fuera) y se recorta por secciones completas.
@@ -410,7 +421,12 @@ export function parsearFicha(v: unknown, max = 4000): unknown {
     try {
       obj = JSON.parse(limpio);
     } catch {
-      return limpio.slice(0, max);
+      // Comillas de pulgadas sin escapar («Aros Rin 18""»): se escapan y se intenta otra vez.
+      try {
+        obj = JSON.parse(limpio.replace(/([0-9A-Za-z])""(?=\s*[,\]}])/g, '$1\\""'));
+      } catch {
+        return limpio.slice(0, max);
+      }
     }
   }
   const c = compactar(obj);
@@ -490,6 +506,7 @@ export interface ModeloCatalogo {
   etiquetas: string[];
   caracteristicas: string;
   imagen: string | null;
+  url_ficha: string | null;
   texto: string; // índice de búsqueda; no se devuelve al agente
 }
 

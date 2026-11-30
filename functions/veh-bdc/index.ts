@@ -97,10 +97,11 @@ export default app({
     sincronizarShop: define({
       description:
         "Sincroniza el catálogo del BDC con Jelou Shop (T027): crea los modelos nuevos, actualiza nombre, precio y " +
-        "descripción, y desactiva los que ya no están. Corre a diario por cron; sin cambios si el BDC o el Shop no responden",
+        "descripción (con la ficha técnica), categorías (marca y, en camiones, segmento), y desactiva los que ya no están. Corre a diario por cron; sin cambios si el BDC o el Shop no responden",
       input: z.object({}),
       // D-35: una vez al día es suficiente (precios ~mensuales).
-      config: { methods: ["POST"], cron: [{ expression: "0 6 * * *", timezone: "America/Guayaquil", name: "sync-shop" }] },
+      // El upsert va por lotes síncronos de 50 (resultado por producto): más tiempo que el resto.
+      config: { methods: ["POST"], timeout: 60_000, cron: [{ expression: "0 6 * * *", timezone: "America/Guayaquil", name: "sync-shop" }] },
       handler: (_i, ctx) => {
         const apiKey = ctx.env.get("SHOP_API_KEY") ?? "";
         if (!apiKey) {
@@ -111,6 +112,7 @@ export default app({
           baseUrl: "https://gateway.jelou.ai/ecommerce",
           appId: ctx.env.get("SHOP_APP_ID") ?? SHOP_APP_ID,
           apiKey,
+          timeoutMs: 25_000, // por lote síncrono de 50
           log: (m, e) => ctx.log(m, e ? JSON.stringify(e) : ""),
         });
         return sincronizar(bdc(ctx), shop, (m, e) => ctx.log(m, e ? JSON.stringify(e) : ""));
