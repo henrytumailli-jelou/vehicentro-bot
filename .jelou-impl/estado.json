@@ -185,7 +185,7 @@
       "fase": 0,
       "tipo": "decisión del cliente",
       "descripcion": "Brief v1.2: consentimiento LOPDP implícito sin botones y posterior a pedir cédula; incumple regla 17 — DM al Tech Lead en borrador de Slack (2026-11-04)",
-      "estado": "abierto"
+      "estado": "abierto: el cliente pidió quitar los botones (minuta 24/11) y se construyó (D-41); lo decide el TL con el cliente"
     },
     {
       "id": "H-02",
@@ -244,7 +244,7 @@
       "fase": 5,
       "tipo": "pre-auditoría",
       "descripcion": "«Bienvenida y Enrutamiento»: el fallbackModel del nodo de IA 7HdIuUx5gNTsbm-z_tiUu usa openai/gpt-4.1-mini, que el CLI marcó deprecado en el push del 24/11. Cambiarlo antes de la puerta de F5. El mismo fallback está en Crédito Directo, Repuestos y Talleres. El plan fija que los modelos se revisan en T015 (costos): se resuelve ahí, no se cambia en F5 sin esa revisión.",
-      "estado": "abierto",
+      "estado": "corregido en el draft 30/11 (fallback anthropic/claude-haiku-5.5); falta publicar",
       "se_resuelve_en": "T015"
     },
     {
@@ -288,6 +288,20 @@
       "tipo": "defecto (prompt)",
       "descripcion": "Ronda 24/11 15:34 UTC: «qué modelos tiene de camionetas» mostró una sola tarjeta: el agente pasó los modelos separados por coma en `queries` y el Shop devolvió uno (con 1 resultado WhatsApp no arma carrusel). Corregido: `category` = marca y `queries` = marca (filtro por categoría verificado con el CLI: VEH-118 y VEH-152). Tester OK; falta publicar.",
       "estado": "publicado en DEV (01M873M153XAV58688RKAC97H5); falta la prueba por WhatsApp"
+    },
+    {
+      "id": "H-16",
+      "fase": 5,
+      "tipo": "defecto (Function)",
+      "descripcion": "La sincronización diaria BDC → Shop (T027) falla desde la primera corrida (25/11): el upsert llamaba POST /batch/products/upsert (404); la ruta es /batch/products/upsert_by_sku. Por eso no entraron los 42 camiones ni 3 actualizaciones. Corregido en veh-bdc (1b44a2e, 55 pruebas en verde).",
+      "estado": "corregido en main; falta desplegar (la persona) y verificar el sync"
+    },
+    {
+      "id": "H-17",
+      "fase": 5,
+      "tipo": "decisión del cliente (regla 17)",
+      "descripcion": "D-41: el P0 ya no pide Acepto/No acepto; la aceptación se registra cuando el usuario continúa. Si el primer mensaje ya trae marca e intención, el agente de Bienvenida termina sin otra respuesta del usuario y la aceptación se guarda igual (no se piden datos personales antes de que responda).",
+      "estado": "abierto: avisar al TL; la puerta de F6 no avanza hasta que el TL lo acepte con el cliente"
     }
   ],
   "skills": {
@@ -432,6 +446,12 @@
       "ver": "docs/00-cliente/decisiones.md D-39",
       "decidio": "implementador",
       "nota": "Espera para agrupar mensajes 10 s (D-05 decía ~2 s, ajustable en pruebas)."
+    },
+    {
+      "fecha": "2026-11-30",
+      "ver": "docs/00-cliente/decisiones.md D-40 a D-44",
+      "decidio": "implementador (acuerdos de la minuta del 24/11 con el cliente)",
+      "nota": "D-40 forma de pago/entrada/plazo en notas (reemplaza D-14/D-15); D-41 consentimiento sin botones, aceptación al continuar (choca con la regla 17); D-42 marca SINOTRUK CAMIONES con categorías por segmento; D-43 mensaje del asesor completo; D-44 ficha técnica en el Shop y PDF."
     }
   ],
   "insumos_pendientes": [
@@ -447,7 +467,7 @@
       "insumo": "id_conexion por marca para el ingreso de lead (A-08)",
       "responsable": "Cliente",
       "estado": "entregado; falta implementar",
-      "nota": "Se usa TESTCLARO en pruebas. 2026-11-18: el cliente indica que el id_conexion de producción es el `codigo` que devuelve botwa_marcas por marca (D-32). Falta adaptar veh-bdc (hoy BDC_ID_CONEXION fijo) antes del go-live. 2026-11-24: implementado en veh-bdc detrás de BDC_CONEXION_POR_MARCA (PR #2, rama d32-conexion-por-marca, b72a6ac; 27 pruebas en verde). Códigos verificados en el rastro de la tool de marcas: KEY, LAT, SAT, SCM. Falta desplegar (la persona) y, en F8, configurar la variable en producción.",
+      "nota": "Se usa TESTCLARO en pruebas. 2026-11-18: el cliente indica que el id_conexion de producción es el `codigo` que devuelve botwa_marcas por marca (D-32). Falta adaptar veh-bdc (hoy BDC_ID_CONEXION fijo) antes del go-live. 2026-11-24: implementado en veh-bdc detrás de BDC_CONEXION_POR_MARCA (PR #2, rama d32-conexion-por-marca, b72a6ac; 27 pruebas en verde). Códigos verificados en el rastro de la tool de marcas: KEY, LAT, SAT, SCM. Falta desplegar (la persona) y, en F8, configurar la variable en producción. 2026-11-30: PR #2 en main y desplegado con T027 (24/11); queda configurar BDC_CONEXION_POR_MARCA en producción (F8). Ahora son 5 marcas (D-42): falta el código de SINOTRUK CAMIONES en la configuración.",
       "clickup_tarea": "1dfg0rkn7d3"
     },
     {
@@ -794,6 +814,22 @@
     {
       "fecha": "2026-11-24",
       "evento": "La persona publicó DEV con D-39 (agrupar mensajes 10 s): id de publicación 01M874M0CA8592CB2Y9WZ7JDD1 (16:01 UTC). Sigue la prueba por WhatsApp."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "Retomado tras la minuta del 24/11 (TICKET 13092). Verificado: botwa_marcas devuelve 5 marcas (SINOTRUK CAMIONES, id 1, 42 modelos en 6 segmentos). Hallado H-16 (sync del Shop con 404 desde el 25/11)."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "Bienvenida y Ventas: D-40, D-41, D-43, camiones por segmento (D-42), ficha y contexto del vehículo, respaldo claude-haiku-5.5 (cierra H-09 en el draft). Push al draft verificado, chequeo del push 0, reglas basico sin infracciones. Espejo en main 3a1a09e. Falta publicar."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "veh-bdc: H-16 corregido, ficha completa en la descripción del Shop, url_ficha, categoría por segmento para camiones (main 1b44a2e). Falta desplegar (la persona). Tools Consultar modelos y Buscar vehículos con url_ficha en local: el push de la tool y su publicación los hace la persona."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "Prueba con el tester y sesiones del draft: consentimiento (aviso, aceptación, rechazo, vigente), camiones, cotización con crédito (un lead de prueba, notas con pago/entrada/plazo) y contexto OK. Defectos corregidos y en el draft (f4083b6): silencio cuando el carrusel de camiones no trae productos, categorías en botones, teléfono del asesor con prefijo duplicado, marcador «Aquí va la asignación a PMA» visible, fecha del consentimiento. clean_cart del Shop responde 404 (pendiente revisar). Ciudad «Yanzatza» viene así del BDC."
     }
   ],
   "puntos": {
@@ -1132,7 +1168,7 @@
       "fase": 5,
       "que": "El carrusel del Shop (search_and_send_products_webview con presentation=carousel, app Jelou Shop por MCP) llega por WhatsApp desde Ventas, también con 1 tarjeta (KEYTON)",
       "prueba": "Ronda por WhatsApp en el canal DEV: «ver catálogo» de KEYTON y de LYNK & CO",
-      "estado": "parcial: carrusel LYNK & CO y elección de modelo (H-07) confirmados por WhatsApp el 17/11; falta KEYTON (1 tarjeta)",
+      "estado": "parcial: carrusel LYNK & CO y elección de modelo (H-07) confirmados por WhatsApp el 17/11; falta KEYTON (1 tarjeta) | 30/11: el Shop tendrá camiones por segmento (D-42); 32 de 42 camiones sin imagen",
       "resultado": "2026-11-17: push OK y chequeo 0. En el tester, search_products respondió «No hay una tienda registrada»; el agente usó el respaldo (Consultar modelos) y respondió en texto. Falta publicar DEV y probar por WhatsApp para saber si es el tester o la asociación tienda-canal. | 2026-11-17 14:02–14:03 UTC, WhatsApp DEV: en el canal real search_products SÍ encuentra la tienda (lo del tester era limitación del tester) y devuelve los 5 LYNK & CO, pero solo como datos para el agente (sin imágenes y sin enviar mensaje). No hay carrusel. El agente respondió «Catálogo LYNK & CO enviado» porque el prompt decía que la tool envía el catálogo visual (defecto del prompt, D-30)."
     },
     {
