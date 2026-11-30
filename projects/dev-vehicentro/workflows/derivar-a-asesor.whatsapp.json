@@ -1,7 +1,7 @@
 {
   "workflowId": 64994,
   "workflowName": "Derivar a Asesor",
-  "workflowDescription": "Deriva la conversación a un asesor de Vehicentro (PMA) con la marca, la intención y el contexto del prospecto",
+  "workflowDescription": "Deriva la conversación a PMA: al teleasesor del BDC (correo → operatorId en Datum operadores_pma) y, si no está en PMA o falla, a la cola general (T011, RF-007)",
   "workflowDefault": false,
   "nodes": [
     {
@@ -14,8 +14,573 @@
       ]
     },
     {
+      "id": "5axg0GrRa1Bo97L4gzETc",
+      "title": "Leer operador",
+      "configuration": {
+        "title": "Leer operador",
+        "content": "let id = '';\ntry {\n  const r = ($context.getHttpResponse('operadorResp').json().items || [])[0];\n  if (r && Number(r.operator_id) > 0) id = String(Math.trunc(Number(r.operator_id)));\n} catch (e) { id = ''; }\n$memory.set('operador_id', id);",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        2758,
+        1388
+      ]
+    },
+    {
+      "id": "72FvBEEB0Yn8JGcKNDly6",
+      "title": "Asignar al operador 22619",
+      "configuration": {
+        "title": "Asignar al operador 22619",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22619
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        5420
+      ]
+    },
+    {
+      "id": "8TZg6HAFx8g601fKXSNO7",
+      "title": "Asignar al operador 22620",
+      "configuration": {
+        "title": "Asignar al operador 22620",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22620
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        13484
+      ]
+    },
+    {
+      "id": "9WBQKHIlHKpFNDwVpxIeC",
+      "title": "Asignar al operador 23256",
+      "configuration": {
+        "title": "Asignar al operador 23256",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 23256
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        3404
+      ]
+    },
+    {
+      "id": "cVBUR_sBKSb6x53-H9DIT",
+      "title": "¿Hay correo del asesor?",
+      "configuration": {
+        "conditions": [
+          {
+            "id": "c_correo",
+            "name": "Con correo",
+            "terms": [
+              {
+                "id": "c_correo_t",
+                "type": "string",
+                "value1": "{{$memory.asesor_correo_pma}}",
+                "value2": "",
+                "operator": "is_not_empty"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        1982,
+        1388
+      ]
+    },
+    {
+      "id": "DlbdWqRUqmOyfouC8ui5E",
+      "title": "Asignar al operador 22860",
+      "configuration": {
+        "title": "Asignar al operador 22860",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22860
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        7436
+      ]
+    },
+    {
+      "id": "e9fYu33E5tfimbKery6CY",
+      "title": "Correo del asesor",
+      "configuration": {
+        "title": "Correo del asesor",
+        "content": "// T011: el correo sale de 4.4/4.5 (Ventas o Bienvenida); PMA asigna por operatorId.\nconst correo = String($memory.get('asesor_correo', '') || '').trim().toLowerCase();\n$memory.set('asesor_correo_pma', /^[^\\s@\"]+@[^\\s@\"]+$/.test(correo) ? correo : '');\n$memory.set('operador_id', '');",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1594,
+        338
+      ]
+    },
+    {
+      "id": "EiJZ14XLlg_f9uyhvjjeq",
+      "title": "Derivación hecha",
+      "configuration": {
+        "title": "Derivación hecha",
+        "content": "$memory.set('derivacion_pma', 'asignada');",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        2370,
+        738
+      ]
+    },
+    {
+      "id": "giFe3nDt1QD2-dJOq4Xwt",
+      "title": "Operador del asesor",
+      "configuration": {
+        "conditions": [
+          {
+            "id": "op_22617",
+            "name": "Operador 22617",
+            "terms": [
+              {
+                "id": "op_22617_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22617",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_22618",
+            "name": "Operador 22618",
+            "terms": [
+              {
+                "id": "op_22618_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22618",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_22619",
+            "name": "Operador 22619",
+            "terms": [
+              {
+                "id": "op_22619_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22619",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_22620",
+            "name": "Operador 22620",
+            "terms": [
+              {
+                "id": "op_22620_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22620",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_22621",
+            "name": "Operador 22621",
+            "terms": [
+              {
+                "id": "op_22621_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22621",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_22622",
+            "name": "Operador 22622",
+            "terms": [
+              {
+                "id": "op_22622_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22622",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_22627",
+            "name": "Operador 22627",
+            "terms": [
+              {
+                "id": "op_22627_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22627",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_22860",
+            "name": "Operador 22860",
+            "terms": [
+              {
+                "id": "op_22860_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "22860",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_23255",
+            "name": "Operador 23255",
+            "terms": [
+              {
+                "id": "op_23255_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "23255",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_23256",
+            "name": "Operador 23256",
+            "terms": [
+              {
+                "id": "op_23256_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "23256",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_23257",
+            "name": "Operador 23257",
+            "terms": [
+              {
+                "id": "op_23257_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "23257",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_23326",
+            "name": "Operador 23326",
+            "terms": [
+              {
+                "id": "op_23326_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "23326",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_23327",
+            "name": "Operador 23327",
+            "terms": [
+              {
+                "id": "op_23327_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "23327",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "op_23341",
+            "name": "Operador 23341",
+            "terms": [
+              {
+                "id": "op_23341_t",
+                "type": "string",
+                "value1": "{{$memory.operador_id}}",
+                "value2": "23341",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        3146,
+        1388
+      ]
+    },
+    {
+      "id": "JYcp9sjlZpVHrQRSYJUpk",
+      "title": "Asignar al operador 23257",
+      "configuration": {
+        "title": "Asignar al operador 23257",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 23257
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        10460
+      ]
+    },
+    {
+      "id": "jZcBO0BTrb9e0iGmilqor",
+      "title": "Asignar al operador 22618",
+      "configuration": {
+        "title": "Asignar al operador 22618",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22618
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        8444
+      ]
+    },
+    {
+      "id": "kWQs6BwcxSYc2tLbq_Hwb",
+      "title": "Asignar al operador 22627",
+      "configuration": {
+        "title": "Asignar al operador 22627",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22627
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        1388
+      ]
+    },
+    {
+      "id": "nfqM1jpdIZtTI2HvEfgGM",
+      "title": "Asignar al operador 22621",
+      "configuration": {
+        "title": "Asignar al operador 22621",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22621
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        4412
+      ]
+    },
+    {
+      "id": "nxzVjgRdcRz-YacOEjJ61",
+      "title": "Asignar al operador 23341",
+      "configuration": {
+        "title": "Asignar al operador 23341",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 23341
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        2396
+      ]
+    },
+    {
+      "id": "PWx8i0mpvHwwa9gCB2H5X",
+      "title": "Asignar al operador 22617",
+      "configuration": {
+        "title": "Asignar al operador 22617",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22617
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        14492
+      ]
+    },
+    {
+      "id": "pYc1oI0UU9HDUeV-pkj0J",
+      "title": "Cola general de PMA",
+      "configuration": {
+        "title": "Cola general de PMA",
+        "priority": 0,
+        "assignment": {
+          "by": "general",
+          "type": "queue"
+        },
+        "createConversationNotAttendedOnFailure": true
+      },
+      "type": "CONNECT",
+      "position": [
+        1982,
+        338
+      ]
+    },
+    {
+      "id": "rN4bpRrrF5HmNr2UtmcIu",
+      "title": "Solicitud registrada",
+      "configuration": {
+        "messages": [
+          {
+            "id": "PR8duDbUu4PsKvc9Q85Vv",
+            "text": "Registramos su solicitud. Un asesor de Vehicentro le escribirá por este chat en su horario de atención.",
+            "type": "text"
+          }
+        ]
+      },
+      "type": "CHANNEL_MESSAGE",
+      "position": [
+        2370,
+        338
+      ]
+    },
+    {
+      "id": "tAIqOiBrnohGrrTtSAfFw",
+      "title": "Buscar operador (Datum)",
+      "configuration": {
+        "url": "https://veh-fase1-kopsfv.jelou.cloud/api/collections/operadores_pma/records",
+        "body": {
+          "type": "no-content",
+          "content": null,
+          "enabled": false
+        },
+        "title": "Buscar operador (Datum)",
+        "method": "GET",
+        "output": "operadorResp",
+        "headers": [
+          {
+            "id": "h_key",
+            "key": "x-api-key",
+            "value": "{{$secret.DATUM_APIKEY_VEH_FASE1}}",
+            "enabled": true
+          },
+          {
+            "id": "h_ct",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "timeout": 15000,
+          "sslCertificate": true
+        },
+        "isDatumV2": true,
+        "databaseId": "01m7kg6p28j110cck0hy58qjee",
+        "parameters": [
+          {
+            "id": "p_page",
+            "key": "page",
+            "value": "1",
+            "enabled": true
+          },
+          {
+            "id": "p_per",
+            "key": "perPage",
+            "value": "1",
+            "enabled": true
+          },
+          {
+            "id": "p_filter",
+            "key": "filter",
+            "value": "correo=\"{{$memory.asesor_correo_pma}}\"",
+            "enabled": true
+          }
+        ],
+        "databaseUrl": "https://veh-fase1-kopsfv.jelou.cloud",
+        "databaseName": "veh-fase1",
+        "databaseSlug": "veh-fase1-kopsfv",
+        "authentication": {
+          "type": "no-auth",
+          "enabled": false
+        },
+        "datumV2Operation": "list_records",
+        "datumV2Collection": "operadores_pma",
+        "datumV2KnownFields": [
+          {
+            "name": "correo",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "operator_id",
+            "type": "number",
+            "required": true
+          },
+          {
+            "name": "nombre",
+            "type": "text",
+            "required": false
+          }
+        ]
+      },
+      "type": "HTTP",
+      "position": [
+        2370,
+        1388
+      ]
+    },
+    {
       "id": "uiVCn4SHOBcsWzlfr-coK",
-      "title": "Asignación a PMA (provisional)",
+      "title": "Aviso de derivación",
       "configuration": {
         "messages": [
           {
@@ -30,14 +595,590 @@
         1206,
         338
       ]
+    },
+    {
+      "id": "VvW6uYIYzEPn_ExFWSRL5",
+      "title": "Asignar al operador 23326",
+      "configuration": {
+        "title": "Asignar al operador 23326",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 23326
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        11468
+      ]
+    },
+    {
+      "id": "y4t8gwsjah3YJE07r5IFK",
+      "title": "Asignar al operador 22622",
+      "configuration": {
+        "title": "Asignar al operador 22622",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 22622
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        6428
+      ]
+    },
+    {
+      "id": "ZTG4ZuxV3TN3vhtN_CB0s",
+      "title": "Asignar al operador 23255",
+      "configuration": {
+        "title": "Asignar al operador 23255",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 23255
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        9452
+      ]
+    },
+    {
+      "id": "zuRCj3S9S763UEQvV37nU",
+      "title": "Asignar al operador 23327",
+      "configuration": {
+        "title": "Asignar al operador 23327",
+        "priority": 0,
+        "assignment": {
+          "by": "operators",
+          "type": "direct"
+        },
+        "operatorId": 23327
+      },
+      "type": "CONNECT",
+      "position": [
+        3534,
+        12476
+      ]
     }
   ],
   "edges": [
+    {
+      "id": "_dUzLBE91DjVRU_3K6MNW",
+      "sourceId": "ZTG4ZuxV3TN3vhtN_CB0s",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "_FPbOicx6r8OUhQo3dJie",
+      "sourceId": "VvW6uYIYzEPn_ExFWSRL5",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "_XD6X3ehQh94S4JZdNEwB",
+      "sourceId": "e9fYu33E5tfimbKery6CY",
+      "targetId": "cVBUR_sBKSb6x53-H9DIT",
+      "branch": "success"
+    },
+    {
+      "id": "0RWYTNYvTKJKXAH6EaaZM",
+      "sourceId": "8TZg6HAFx8g601fKXSNO7",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "0XwhaWMf8Wp8HQKr2oBdr",
+      "sourceId": "PWx8i0mpvHwwa9gCB2H5X",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "1x2f_JVSh6upIPfFDk3tl",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "8TZg6HAFx8g601fKXSNO7",
+      "branch": "condition:op_22620"
+    },
+    {
+      "id": "2dEjVPm7-t5DZbSVLCYym",
+      "sourceId": "DlbdWqRUqmOyfouC8ui5E",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "3kwcqSpp4XGdOL6No73lY",
+      "sourceId": "jZcBO0BTrb9e0iGmilqor",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "4FUP-mUWqwuC-PVcHtMZK",
+      "sourceId": "e9fYu33E5tfimbKery6CY",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "failed"
+    },
+    {
+      "id": "4nUTMOyYWafj50KGgwDvW",
+      "sourceId": "ZTG4ZuxV3TN3vhtN_CB0s",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "5cxOVK7kT504ic_V6kbfN",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "nxzVjgRdcRz-YacOEjJ61",
+      "branch": "condition:op_23341"
+    },
+    {
+      "id": "64cvv9SgimCjfXGd_tPd6",
+      "sourceId": "nfqM1jpdIZtTI2HvEfgGM",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "6Gs9FESrNPM9LrwVxK-U-",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "DlbdWqRUqmOyfouC8ui5E",
+      "branch": "condition:op_22860"
+    },
+    {
+      "id": "6sDJVE0YbKFn3iLjBum-n",
+      "sourceId": "kWQs6BwcxSYc2tLbq_Hwb",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "6xn3zCAnUNzp18T0V39QY",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "JYcp9sjlZpVHrQRSYJUpk",
+      "branch": "condition:op_23257"
+    },
+    {
+      "id": "71GSu-XbPBE9EAXoC_Ugk",
+      "sourceId": "kWQs6BwcxSYc2tLbq_Hwb",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "7YLUS-w855WlGIAaCUchx",
+      "sourceId": "cVBUR_sBKSb6x53-H9DIT",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "else"
+    },
+    {
+      "id": "8owV2nWJSXGJZuYB29y3M",
+      "sourceId": "nxzVjgRdcRz-YacOEjJ61",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "8qMm1HmzyydbZLWSyVEQl",
+      "sourceId": "VvW6uYIYzEPn_ExFWSRL5",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "9Hh3ERG2Vn4IbJBEOHMfx",
+      "sourceId": "DlbdWqRUqmOyfouC8ui5E",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "9JGXqkvncCVVdipKmkqf_",
+      "sourceId": "ZTG4ZuxV3TN3vhtN_CB0s",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "9u6xuklh-D_ScEfLDgTEo",
+      "sourceId": "tAIqOiBrnohGrrTtSAfFw",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "failed"
+    },
+    {
+      "id": "A02BmY3tNIRDVzCxcGtYL",
+      "sourceId": "VvW6uYIYzEPn_ExFWSRL5",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "aEysqOFKwCixRAF_AwwKL",
+      "sourceId": "8TZg6HAFx8g601fKXSNO7",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "AtZ_Yv-5-8dCJKZp7BTEn",
+      "sourceId": "8TZg6HAFx8g601fKXSNO7",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "bKSiyr9SOAtb_ef9BP69Q",
+      "sourceId": "nxzVjgRdcRz-YacOEjJ61",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "bM0Q_hzTgmeqEubE7tuhb",
+      "sourceId": "y4t8gwsjah3YJE07r5IFK",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "BQxYjEHbxLM0_E5R0OVQH",
+      "sourceId": "nxzVjgRdcRz-YacOEjJ61",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "CBFdCT8jucEO-74PpevnI",
+      "sourceId": "jZcBO0BTrb9e0iGmilqor",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "cBt6VNFgnsAdAp2SCs_7I",
+      "sourceId": "nfqM1jpdIZtTI2HvEfgGM",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "D7hozoMtn918ZAE51SwDN",
+      "sourceId": "y4t8gwsjah3YJE07r5IFK",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "ez3R5SP3MB0rMDV6YARUr",
+      "sourceId": "ZTG4ZuxV3TN3vhtN_CB0s",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "fD5pgDsD_9ERdNYu9-WJj",
+      "sourceId": "y4t8gwsjah3YJE07r5IFK",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "fmmNT7sL0mCMD7p7Iz5Ka",
+      "sourceId": "5axg0GrRa1Bo97L4gzETc",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "failed"
+    },
+    {
+      "id": "ftD2g40WH2Y8ulK8rpZMG",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "VvW6uYIYzEPn_ExFWSRL5",
+      "branch": "condition:op_23326"
+    },
+    {
+      "id": "fTedK4R-D24fmQGbzG83-",
+      "sourceId": "72FvBEEB0Yn8JGcKNDly6",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "FVf12ZDSF0O-C1aiUxxVy",
+      "sourceId": "cVBUR_sBKSb6x53-H9DIT",
+      "targetId": "tAIqOiBrnohGrrTtSAfFw",
+      "branch": "condition:c_correo"
+    },
+    {
+      "id": "GaTTJRedsdwOsnFRqLRgW",
+      "sourceId": "5axg0GrRa1Bo97L4gzETc",
+      "targetId": "giFe3nDt1QD2-dJOq4Xwt",
+      "branch": "success"
+    },
+    {
+      "id": "gugjsrAnkb-8l7pwE1k14",
+      "sourceId": "JYcp9sjlZpVHrQRSYJUpk",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "h8jGQyYmAjzUxrIA6FTNI",
+      "sourceId": "nfqM1jpdIZtTI2HvEfgGM",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "HFKPci_9cXtOvFnbiqaAL",
+      "sourceId": "y4t8gwsjah3YJE07r5IFK",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "hFlboP_wfTHlftNtfSS_R",
+      "sourceId": "uiVCn4SHOBcsWzlfr-coK",
+      "targetId": "e9fYu33E5tfimbKery6CY",
+      "branch": "default"
+    },
+    {
+      "id": "HlRQ6QQcxSfW0BElMRRP3",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "kWQs6BwcxSYc2tLbq_Hwb",
+      "branch": "condition:op_22627"
+    },
+    {
+      "id": "hWNA17zbAy5NKlRjNWC9n",
+      "sourceId": "jZcBO0BTrb9e0iGmilqor",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "HZl9VjKX_-WtujsilY5JG",
+      "sourceId": "9WBQKHIlHKpFNDwVpxIeC",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "IFbYqHq0UQIEisez3AzAC",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "jZcBO0BTrb9e0iGmilqor",
+      "branch": "condition:op_22618"
+    },
+    {
+      "id": "imRqdo2Ft7E0Raz5w_Tmb",
+      "sourceId": "VvW6uYIYzEPn_ExFWSRL5",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "IQSNpi2MckMCghmTX2MK_",
+      "sourceId": "72FvBEEB0Yn8JGcKNDly6",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "j62OH_MZ5xa8OlyJnZ6Dq",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "nfqM1jpdIZtTI2HvEfgGM",
+      "branch": "condition:op_22621"
+    },
+    {
+      "id": "jddlGfE9SoOLIuxirS9uH",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "else"
+    },
+    {
+      "id": "jKOqL9LYGT1Y90zVled0o",
+      "sourceId": "9WBQKHIlHKpFNDwVpxIeC",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "kdfZK7WvDgbg2DlsLVZlt",
+      "sourceId": "DlbdWqRUqmOyfouC8ui5E",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "KIkisBUrt6NRDSbmUoyp9",
+      "sourceId": "pYc1oI0UU9HDUeV-pkj0J",
+      "targetId": "rN4bpRrrF5HmNr2UtmcIu",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "KmxyHPKl73pvS_XaLiBdK",
+      "sourceId": "JYcp9sjlZpVHrQRSYJUpk",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
     {
       "id": "KyJSnoFMaJUQUiFluJdWW",
       "sourceId": "1I4mdHvHXzc__BD9spKq8",
       "targetId": "uiVCn4SHOBcsWzlfr-coK",
       "branch": "default"
+    },
+    {
+      "id": "LmW09JftimE5hPDmENybd",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "zuRCj3S9S763UEQvV37nU",
+      "branch": "condition:op_23327"
+    },
+    {
+      "id": "ncl8bqkpIlpW-0fj8dBkq",
+      "sourceId": "pYc1oI0UU9HDUeV-pkj0J",
+      "targetId": "rN4bpRrrF5HmNr2UtmcIu",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "NKWRQHkrmyeP4sQaWrIVN",
+      "sourceId": "pYc1oI0UU9HDUeV-pkj0J",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "o4B3lU_l04CeTGeLEyXu9",
+      "sourceId": "zuRCj3S9S763UEQvV37nU",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "O4PsaJCcVVpCLsNdQ1yus",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "PWx8i0mpvHwwa9gCB2H5X",
+      "branch": "condition:op_22617"
+    },
+    {
+      "id": "ohg7n6GegU-O62EyPizfp",
+      "sourceId": "8TZg6HAFx8g601fKXSNO7",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "pO3kBHPNfwHwRHIvOR7YY",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "72FvBEEB0Yn8JGcKNDly6",
+      "branch": "condition:op_22619"
+    },
+    {
+      "id": "PqVC-Ufdxmv125HPZOUPJ",
+      "sourceId": "PWx8i0mpvHwwa9gCB2H5X",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "q7OfZc2w98wDsBdSI1ULa",
+      "sourceId": "zuRCj3S9S763UEQvV37nU",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "q8Z27iJdP6-XGAexxMlRk",
+      "sourceId": "72FvBEEB0Yn8JGcKNDly6",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "QJukWFYt5pbKomrMs3m-3",
+      "sourceId": "72FvBEEB0Yn8JGcKNDly6",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "qku3_XHUuPKYXQluyDsup",
+      "sourceId": "zuRCj3S9S763UEQvV37nU",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "RPocIYiS-ygtW7qjCp1gp",
+      "sourceId": "tAIqOiBrnohGrrTtSAfFw",
+      "targetId": "5axg0GrRa1Bo97L4gzETc",
+      "branch": "success"
+    },
+    {
+      "id": "SQNkUeqm8PcnJnXiN3cqJ",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "9WBQKHIlHKpFNDwVpxIeC",
+      "branch": "condition:op_23256"
+    },
+    {
+      "id": "Sx-D9Hp7J83D9O9cQfpuk",
+      "sourceId": "9WBQKHIlHKpFNDwVpxIeC",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "t19v0cjuevet1LcNzNmzC",
+      "sourceId": "kWQs6BwcxSYc2tLbq_Hwb",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "T8a0b9SgZg0FuZmq3FRud",
+      "sourceId": "DlbdWqRUqmOyfouC8ui5E",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "TfN8IZffO_l52nkPEYmb0",
+      "sourceId": "kWQs6BwcxSYc2tLbq_Hwb",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "TzcROwVo4D6-hGrfN_huz",
+      "sourceId": "JYcp9sjlZpVHrQRSYJUpk",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "u9hQe5U4GnDt_CEbYh2XG",
+      "sourceId": "9WBQKHIlHKpFNDwVpxIeC",
+      "targetId": "EiJZ14XLlg_f9uyhvjjeq",
+      "branch": "output:JelouConnect:success"
+    },
+    {
+      "id": "utDhCJAnyfrG94RcTSvLQ",
+      "sourceId": "zuRCj3S9S763UEQvV37nU",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "v3ax_US8X3NKOoRxAPE0d",
+      "sourceId": "nxzVjgRdcRz-YacOEjJ61",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "VK5yOMYNIoOaQbOCY88Ls",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "y4t8gwsjah3YJE07r5IFK",
+      "branch": "condition:op_22622"
+    },
+    {
+      "id": "vl3BirZ1x439FppuLCNpL",
+      "sourceId": "giFe3nDt1QD2-dJOq4Xwt",
+      "targetId": "ZTG4ZuxV3TN3vhtN_CB0s",
+      "branch": "condition:op_23255"
+    },
+    {
+      "id": "vqDRHaLmuQRMrc5wVtXEB",
+      "sourceId": "pYc1oI0UU9HDUeV-pkj0J",
+      "targetId": "rN4bpRrrF5HmNr2UtmcIu",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "vSuTMoa6HwznDiBOm2FKI",
+      "sourceId": "JYcp9sjlZpVHrQRSYJUpk",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "vx77B2Bg0UqwYB-qXgrYz",
+      "sourceId": "nfqM1jpdIZtTI2HvEfgGM",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:UNKNOWN_ERROR:failed"
+    },
+    {
+      "id": "W7x30lFpYgVbKzubEROxN",
+      "sourceId": "PWx8i0mpvHwwa9gCB2H5X",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "wYp5q0It65Ix2FfiCogVM",
+      "sourceId": "jZcBO0BTrb9e0iGmilqor",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
+    },
+    {
+      "id": "ZkSH1d3_FhXUU9lIzAPv4",
+      "sourceId": "PWx8i0mpvHwwa9gCB2H5X",
+      "targetId": "pYc1oI0UU9HDUeV-pkj0J",
+      "branch": "output:OPERATORS_NOT_IN_SCHEDULER:failed"
     }
   ]
 }

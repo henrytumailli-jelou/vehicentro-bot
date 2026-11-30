@@ -35,9 +35,9 @@ workflows:
   workflows/derivar-a-asesor.whatsapp.json:
     channel: WHATSAPP
     default: false
-    description: "Deriva la conversación a un asesor de Vehicentro (PMA) con la marca, la intención y el contexto del prospecto"
-    hash: "sha256:3a54450ab9d84573b10a06ee29f812a99b31b5ef5f6f22a38906bcf8ec5ed245"
-    lastPulledAt: "2026-11-30T19:30:13.407Z"
+    description: "Deriva la conversación a PMA: al teleasesor del BDC (correo → operatorId en Datum operadores_pma) y, si no está en PMA o falla, a la cola general (T011, RF-007)"
+    hash: "sha256:4a609ba9bdfe9076b42ae755ca7ea186f07e260bc517da878276dd6957e18342"
+    lastPulledAt: "2026-11-30T22:11:30.803Z"
     name: "Derivar a Asesor"
     skillId: 46809
     workflowId: 64994
