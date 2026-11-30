@@ -841,6 +841,14 @@
     {
       "fecha": "2026-11-30",
       "evento": "Segunda y tercera ronda del tester: categorías de camiones (6) en lista, lista de modelos con precio y ficha, acuse al rechazar datos, botón de marcas corto: OK. Corregido: títulos de fila ≤24 caracteres y «Ver más modelos» (04c6a50). Sin publicar."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "La persona desplegó veh-bdc (deploy_01m8q31c26edctwws6svdrehj8, activo; H-16 corregido en código, se verifica con el cron de las 11:00 UTC del 01/12), hizo push de las tools y publicó Consultar modelos 1.0.2 y Buscar vehículos 1.0.1 (url_ficha). Ventas apunta a esas versiones (main 314c8ff). url_ficha se muestra sin filtro: hoy solo KEYTON M70L EV trae un valor de prueba («www.google.com»), pedir al cliente que lo corrija."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "La persona publicó DEV con la minuta 24/11 (D-40 a D-44) y las correcciones de QA: id de publicación 01M8Q4AY2QZ94A3Z3C3JWQPGJ2 (21:03 UTC). Sigue la ronda por WhatsApp con Claude in Chrome (jelou-qa-whatsapp, ruta A)."
     }
   ],
   "puntos": {
@@ -1221,7 +1229,8 @@
   "pruebas": {
     "whatsapp_automatizado": false,
     "ruta": "manual, una ronda por carril con guion",
-    "tester_cli": "jelou test project start --ref draft --workflow 46694 --memory (marca, celular) permite probar Ventas sin recorrer Bienvenida; listas por --option-id"
+    "tester_cli": "jelou test project start --ref draft --workflow 46694 --memory (marca, celular) permite probar Ventas sin recorrer Bienvenida; listas por --option-id",
+    "whatsapp_ruta": "A (Claude in Chrome + WhatsApp Web)"
   },
   "recursos": [
     {
