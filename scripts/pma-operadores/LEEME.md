@@ -1,20 +1,21 @@
-# Operadores de PMA para «Derivar a Asesor» (T011)
+# «Derivar a Asesor» con el asesor del BDC (T011)
 
-El BDC devuelve el **correo** del asesor (4.4/4.5) y el nodo CONNECT solo asigna por
-**operatorId numérico fijo** (no acepta una variable). Por eso:
+El BDC devuelve el **correo** del asesor (4.4/4.5). PMA asigna por **operatorId**, y el nodo
+CONNECT solo acepta un id fijo. Por eso el flujo usa dos servicios de la API de Jelou (Basic con
+`{{$company.clientId}}:{{$company.clientSecret}}`, compartidos en #only-implementation; no están
+en la documentación pública):
 
-1. `sincronizar.py` copia los operadores activos de PMA (`jelou connect operators list`) a
-   Datum `veh-fase1 → operadores_pma` (correo, operator_id, nombre). Solo imprime conteos.
-2. «Derivar a Asesor» busca `asesor_correo` en esa colección y un CONDITIONAL lleva a un
-   CONNECT por operador. Sin correo, sin operador o si el CONNECT falla → cola general de PMA.
-3. `generar_derivar.py` arma ese flujo desde la versión base del workflow (un solo mensaje de
-   aviso) con los operator_id que haya en Datum.
+1. `GET https://api.jelou.ai/v2/operators?search=<correo>&searchBy=email` → id del operador (activo).
+2. `POST https://api.jelou.ai/v1/bots/{botId}/conversations/start` con `{userId, operatorId}` → asigna.
 
-Cuando Vehicentro agregue o quite teleasesores:
+Sin correo, sin operador activo, o si la asignación responde `OPERATORS_NOT_IN_SCHEDULER` /
+`OPERATOR_NOT_FOUND` o falla → CONNECT a la cola general de PMA.
+
+`generar_derivar.py` arma el flujo sobre la versión base (solo el aviso):
 ```
-python scripts/pma-operadores/sincronizar.py --profile dev-vehicentro
-git checkout 3a1a09e -- projects/dev-vehicentro/workflows/derivar-a-asesor.whatsapp.json
-cd projects/dev-vehicentro && python ../../scripts/pma-operadores/generar_derivar.py
+cd projects/dev-vehicentro
+git show faf3ca5~1:projects/dev-vehicentro/workflows/derivar-a-asesor.whatsapp.json > workflows/derivar-a-asesor.whatsapp.json
+python ../../scripts/pma-operadores/generar_derivar.py
 jelou workflow validate workflows/derivar-a-asesor.whatsapp.json --fix --profile dev-vehicentro
-jelou push --profile dev-vehicentro   # y el chequeo del push
 ```
+Verificado el 30/11 con el tester: la búsqueda por correo devuelve el operador con su id.

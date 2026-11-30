@@ -35,9 +35,9 @@ workflows:
   workflows/derivar-a-asesor.whatsapp.json:
     channel: WHATSAPP
     default: false
-    description: "Deriva la conversación a PMA: al teleasesor del BDC (correo → operatorId en Datum operadores_pma) y, si no está en PMA o falla, a la cola general (T011, RF-007)"
-    hash: "sha256:4a609ba9bdfe9076b42ae755ca7ea186f07e260bc517da878276dd6957e18342"
-    lastPulledAt: "2026-11-30T22:11:30.803Z"
+    description: "Deriva la conversación a PMA: al teleasesor del BDC (correo → operador por la API de Jelou) y, si no está en PMA o no se confirma, a la cola general (T011, RF-007)"
+    hash: "sha256:9c63eb660fa2179aa2546f253d5068f04cc92ab3150991441147bf7ed7da7016"
+    lastPulledAt: "2026-11-30T22:19:41.458Z"
     name: "Derivar a Asesor"
     skillId: 46809
     workflowId: 64994
@@ -63,8 +63,8 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Prueba técnica interna de conectividad con el BDC de Vehicentro; no atiende usuarios"
-    hash: "sha256:cb91b1978fe9a678d9b701c20f76f06148d06467e2061dd8f84f107714c41323"
-    lastPulledAt: "2026-11-17T01:20:44.661Z"
+    hash: "sha256:19d08e0a9eb26d4bc7b401bcd54fcb9f511270a09c7dad6cfdf1a772b24205e1"
+    lastPulledAt: "2026-11-30T22:20:39.410Z"
     name: veh-prueba-bdc
     skillId: 54614
     workflowId: 75020
