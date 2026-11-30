@@ -302,6 +302,13 @@
       "tipo": "decisión del cliente (regla 17)",
       "descripcion": "D-41: el P0 ya no pide Acepto/No acepto; la aceptación se registra cuando el usuario continúa. Si el primer mensaje ya trae marca e intención, el agente de Bienvenida termina sin otra respuesta del usuario y la aceptación se guarda igual (no se piden datos personales antes de que responda).",
       "estado": "abierto: avisar al TL; la puerta de F6 no avanza hasta que el TL lo acepte con el cliente"
+    },
+    {
+      "id": "H-18",
+      "fase": 5,
+      "tipo": "limitación de plataforma",
+      "descripcion": "Tras search_and_send_products_webview (carrusel del Shop) el turno del AI Agent termina aunque la herramienta falle (no_products_found): el usuario queda sin respuesta. Visto 4 de 4 con camiones (30/11). Camiones pasan a lista interactiva (D-42). En las otras marcas el riesgo sigue si el Shop no tiene la categoría.",
+      "estado": "mitigado en camiones (b1a5415, 04c6a50); confirmar con producto/jelou-expert"
     }
   ],
   "skills": {
@@ -830,6 +837,10 @@
     {
       "fecha": "2026-11-30",
       "evento": "Prueba con el tester y sesiones del draft: consentimiento (aviso, aceptación, rechazo, vigente), camiones, cotización con crédito (un lead de prueba, notas con pago/entrada/plazo) y contexto OK. Defectos corregidos y en el draft (f4083b6): silencio cuando el carrusel de camiones no trae productos, categorías en botones, teléfono del asesor con prefijo duplicado, marcador «Aquí va la asignación a PMA» visible, fecha del consentimiento. clean_cart del Shop responde 404 (pendiente revisar). Ciudad «Yanzatza» viene así del BDC."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "Segunda y tercera ronda del tester: categorías de camiones (6) en lista, lista de modelos con precio y ficha, acuse al rechazar datos, botón de marcas corto: OK. Corregido: títulos de fila ≤24 caracteres y «Ver más modelos» (04c6a50). Sin publicar."
     }
   ],
   "puntos": {
