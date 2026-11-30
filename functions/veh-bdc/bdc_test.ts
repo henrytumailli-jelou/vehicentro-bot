@@ -382,13 +382,9 @@ Deno.test("ficha con comillas de pulgadas sin escapar («Rin 18\"\"») se repara
   assertEquals(r.especificaciones.equipo_exterior.lista, ["Barras de techo", 'Llantas y Aros Rin 18"', "Luces led"]);
 });
 
-Deno.test("urlFicha: descarta dominios sueltos y valores de prueba", () => {
-  assertEquals(urlFicha({ URL_FICHA_TECNICA: "www.google.com" }), null);
-  assertEquals(urlFicha({ URL_FICHA_TECNICA: "https://www.google.com" }), null);
-  assertEquals(urlFicha({ URL_FICHA_TECNICA: "" }), null);
-  assertEquals(urlFicha({ URL_FICHA_TECNICA: "no disponible" }), null);
+Deno.test("urlFicha: devuelve lo que venga del BDC sin filtrar; vacío → null", () => {
+  assertEquals(urlFicha({ URL_FICHA_TECNICA: " www.google.com " }), "www.google.com");
   assertEquals(urlFicha({ url_ficha_tecnica: "https://vehicentro.com/fichas/m70l.pdf" }), "https://vehicentro.com/fichas/m70l.pdf");
-  assertEquals(urlFicha({ URL_FICHA_TECNICA: "vehicentro.com/fichas/m70l.pdf" }), "https://vehicentro.com/fichas/m70l.pdf");
-  assertEquals(urlFicha({ URL_FICHA_TECNICA: "http://bdc.vehicentro.com:9443/archivos/ficha?id=82" }), "http://bdc.vehicentro.com:9443/archivos/ficha?id=82");
-  assertEquals(urlFicha({ URL_FICHA_TECNICA: "drive.google.com/file/d/abc123/view" }), "https://drive.google.com/file/d/abc123/view");
+  assertEquals(urlFicha({ URL_FICHA_TECNICA: "" }), null);
+  assertEquals(urlFicha({}), null);
 });

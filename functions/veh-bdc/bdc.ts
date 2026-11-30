@@ -407,15 +407,7 @@ function asesor(a: Record<string, unknown>): Asesor {
 export function urlFicha(m: Record<string, unknown>): string | null {
   const k = Object.keys(m).find((x) => x.toLowerCase() === "url_ficha_tecnica");
   const v = k ? String(m[k] ?? "").trim() : "";
-  // El formato no está definido: se acepta con o sin protocolo (se completa https://), pero
-  // debe tener ruta; un dominio suelto como «www.google.com» (valor de prueba) no es una ficha.
-  if (!v || /\s/.test(v)) return null;
-  try {
-    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : `https://${v}`);
-    return /^https?:$/.test(u.protocol) && u.pathname.length > 1 ? u.href : null;
-  } catch {
-    return null;
-  }
+  return v || null;
 }
 
 // La ficha llega como texto con JSON adentro y con escapes de Markdown (`info\_base`, `\[`),
