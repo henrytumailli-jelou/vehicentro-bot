@@ -87,7 +87,7 @@ Horas del SOW: 126 (21 días × 6 h) · F0 a F8 sin estabilización: 340 h · **
 | T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | | | to do |
 | T013 | 1dfg0rkn7cz | Jelou (H. T.) | 3 | | | hecho 30/11 (agrupar 10 s D-39; cierre ante no interés en agentes y cédula; verificado por WhatsApp) |
 | T014 | 1dfg0rkn7d0 | Jelou (H. T.) | 2 | | | hecho |
-| T015 | 1dfg0rkn7d1 | Jelou (H. T.) | 2 | | | to do |
+| T015 | 1dfg0rkn7d1 | Jelou (H. T.) | 2 | | | hecho 30/11 (reporte de costos; 2 de 5 recomendaciones aplicadas) |
 | [C] términos | 1dfg0rkn7d2 | Cliente | — | — | — | complete (D-31, 24/11) |
 | [C] id_conexion | 1dfg0rkn7d3 | Cliente | — | — | — | waiting on client |
 | [C] teleasesores PMA | 1dfg0rkn7d4 | Cliente | — | — | — | waiting on client |

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costos DEV Vehicentro</title>
+<style>
+:root{--bg:#ffffff;--fg:#1d232b;--muted:#5c6773;--line:#d9dee4;--card:#f5f7f9;--accent:#0a7c8c;--warn-bg:#fff7e6;--warn-line:#c98a00;--ok:#2e7d4f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#14181d;--fg:#e6eaee;--muted:#9aa5b1;--line:#2c343d;--card:#1c2228;--accent:#4cc3d3;--warn-bg:#2a2414;--warn-line:#d9a63a;--ok:#6fcf97}}
+:root[data-theme="dark"]{--bg:#14181d;--fg:#e6eaee;--muted:#9aa5b1;--line:#2c343d;--card:#1c2228;--accent:#4cc3d3;--warn-bg:#2a2414;--warn-line:#d9a63a;--ok:#6fcf97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem;margin:32px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}h3{font-size:1rem;margin:18px 0 4px}
+.muted{color:var(--muted)}code{font-size:.85em;background:var(--card);padding:1px 4px;border-radius:4px;word-break:break-all}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.card b{display:block;font-size:1.25rem}.card span{font-size:.82rem;color:var(--muted)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--card)}
+td.n{text-align:right;white-space:nowrap}
+.notice{border-left:4px solid var(--warn-line);background:var(--warn-bg);padding:8px 12px;margin:10px 0;border-radius:0 6px 6px 0}
+.notice strong:first-child{margin-right:4px}
+.finding{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+.finding h3{margin-top:2px}.tag{font-size:.75rem;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--muted)}
+.na{font-style:italic;color:var(--muted)}
+.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+<h1>Diagnóstico de costos: DEV Vehicentro</h1>
+<p class="muted">Proyecto DEV Vehicentro (brain 01KYX1WCS2GBQXT355BK6ZHVMD), company 13744. Bot DEV Vehicentro. Revisión de solo lectura tomada el 2026-11-30 (hora de Ecuador). Ventana medida: <b>2026-11-16 a 2026-11-29</b> (datos hasta 2026-11-29). Skills aplicadas: jelou-cost-workflows, con las reglas de costos de jelou-audit-workflows y el alcance de ventanas de jelou-metrics.</p>
+
+<div class="notice"><strong>Aviso.</strong> El bot no está en producción: la ventana solo contiene <b>conversaciones de prueba</b> (14 usuarios de prueba, 45 ejecuciones con IA, casi todas el 2026-11-17, 2026-11-18 y 2026-11-24). Las cifras sirven para estimar el tamaño de una conversación, no el gasto real que vendrá. El prompt de Ventas que corrió en esas pruebas (unos 6.100 caracteres) es más corto que el actual del borrador (9.851 caracteres), así que el costo por turno de hoy será mayor que el medido.</div>
+
+<h2>Cabecera de dinero</h2>
+<p><b>Período medido: 2026-11-16 a 2026-11-29 (datos hasta 2026-11-29).</b></p>
+<div class="cards">
+ <div class="card"><b>USD 0.00</b><span>Costo de mensajes de servicio si nada cambia (0 mensajes facturables), 2026-11-16 a 2026-11-29</span></div>
+ <div class="card"><b>USD 0.00</b><span>Ahorro por corregir hallazgos de entrega (0 mensajes evitables medidos)</span></div>
+ <div class="card"><b>138</b><span>Mensajes del bot entregados, 2026-11-16 a 2026-11-29</span></div>
+</div>
+<p>Factura completa de mensajes del bot en el mismo período: USD 0.00 sobre 0 mensajes facturables (proyección anual: USD 0.00, base de 14 días).</p>
+<div class="notice"><strong>Aviso.</strong> Meta no facturó 138 mensajes de servicio durante el período: no tienen costo de Meta ni cargo de Jelou.</div>
+<p class="muted">Este es el costo de entregar mensajes. No incluye el costo de generar respuestas (tokens de IA), que se muestra aparte. Montos en USD: estimaciones a tarifa de lista de Jelou, con margen incluido. Las cifras son referenciales; Meta emite la factura final.</p>
+
+<h2>Factura de IA (la otra factura)</h2>
+<p>Costo facturado de IA por workflow, 2026-11-16 a 2026-11-29 (precio facturado, con margen; la métrica llega hasta el workflow, nunca al nodo).</p>
+<div class="notice"><strong>Aviso.</strong> La company tiene <b>dos workflows llamados «Ventas» y dos llamados «Bienvenida y Enrutamiento»</b> (el otro par vive en otro proyecto de la misma company). La métrica filtra por nombre, así que ninguna fila puede atribuirse con certeza a DEV: son lo que esos workflows homónimos facturaron.</div>
+<div class="tbl"><table>
+<tr><th>Workflow (nombre)</th><th>Costo facturado de IA</th><th>% de lo listado</th></tr>
+<tr><td>Ventas (fila 1)</td><td class="n">USD 0.06</td><td class="n">48,62 %</td></tr>
+<tr><td>Bienvenida y Enrutamiento (fila 1)</td><td class="n">USD 0.03</td><td class="n">23,93 %</td></tr>
+<tr><td>Ventas (fila 2)</td><td class="n">USD 0.02</td><td class="n">18,78 %</td></tr>
+<tr><td>Bienvenida y Enrutamiento (fila 2)</td><td class="n">USD 0.01</td><td class="n">8,66 %</td></tr>
+</table></div>
+<p class="muted">Crédito Directo, Repuestos y Talleres no devolvieron fila: no se ejecutaron en la ventana (no es que cuesten cero).</p>
+
+<h3>Tokens por conversación (estimación con pruebas de DEV)</h3>
+<div class="tbl"><table>
+<tr><th>Workflow (nombre)</th><th>Entrada</th><th>En caché</th><th>Salida</th><th>Usuarios con IA</th><th>Tokens por usuario</th></tr>
+<tr><td>Ventas</td><td class="n">734K</td><td class="n">538K</td><td class="n">13K</td><td class="n">15</td><td class="n">49.849</td></tr>
+<tr><td>Bienvenida y Enrutamiento</td><td class="n">298K</td><td class="n">249K</td><td class="n">14K</td><td class="n">20</td><td class="n">15.607</td></tr>
+</table></div>
+<p>Modelo: gpt-5.6-luna en todas las llamadas (el respaldo claude-haiku-5.5 no se activó en ninguna de las 76 ejecuciones revisadas). Una conversación de prueba que pasa por Bienvenida y Ventas consume del orden de <b>65 mil tokens</b>, casi todos de entrada: la salida es menos del 2 %. Ventas se lleva unas tres cuartas partes. El caché de OpenAI funciona: la mayor parte de la entrada se sirve desde caché.</p>
+<p class="muted">Cifras filtradas por nombre de workflow (incluyen el homónimo de otro proyecto). En los registros de DEV hay unas 76 llamadas al modelo en Ventas y 65 en Bienvenida. Eso da del orden de 9–10 mil tokens de entrada por llamada en Ventas y 4–5 mil en Bienvenida: es una proporción muestreada, no una cifra exacta.</p>
+
+<h2>Hallazgos de tokens (costo de producir la respuesta), por impacto</h2>
+
+<div class="finding">
+<h3>1. «Consultar modelos Vehicentro» devuelve la ficha completa de todos los modelos aunque solo se necesite una lista <span class="tag">tokens · Ventas</span></h3>
+<p><b>Dónde:</b> tool «Consultar modelos Vehicentro» (8424, v1.0.2), nodo «Parsear modelos» (<code>6vLPfVEahtTz-9uf1mG89</code>). La invoca el nodo «Agente Ventas» (<code>cVZbg6GCEAINPmb9tnxx1</code>) del workflow Ventas.</p>
+<p><b>Qué pasa:</b> sin <code>busqueda</code>, la tool devuelve cada modelo de la marca con <code>ficha</code>, <code>caracteristicas</code> y <code>videos</code>. El resultado queda en la sesión del agente y se reenvía en cada llamada siguiente al modelo. En las pruebas, 3 de 9 llamadas fueron sin búsqueda; las 9 sumaron 26.667 caracteres y la mayor llegó a 8.216 caracteres. Camiones (id_marca 1) no se probó. Ahí el prompt manda llamar a la tool dos veces: una para sacar las categorías (línea «Antes de cualquier carrusel de camiones») y otra para listar los modelos de la categoría. Con hasta 42 modelos de hasta 4.000 caracteres de ficha cada uno, el peor caso es del orden de 170 mil caracteres por llamada (unos 40 mil tokens o más), reenviados en cada turno posterior.</p>
+<p><b>Cambio:</b> en «Parsear modelos», cuando la búsqueda no identifique 1 o 2 modelos, devolver solo <code>id_modelo, nombre_modelo, nombre_segmento, precio_venta, moneda, url_ficha</code>, sin <code>ficha</code>, <code>caracteristicas</code> ni <code>videos</code>. La ficha solo va cuando la búsqueda deja 1 o 2 modelos. Opcional: un modo que devuelva solo los segmentos distintos, para armar la lista de categorías.</p>
+<p><b>Costo del cambio / riesgo de calidad:</b> bajo a medio. Para preguntas de ficha, el agente tendrá que hacer una llamada extra con el nombre del modelo. Hay que ajustar el prompt para que pida la ficha por modelo y no confíe en la lista.</p>
+</div>
+
+<div class="finding">
+<h3>2. Camiones: filtrar por segmento en vez de traer la marca entera <span class="tag">tokens · Ventas</span></h3>
+<p><b>Dónde:</b> instrucciones de «Agente Ventas» (<code>cVZbg6GCEAINPmb9tnxx1</code>), sección «Camiones».</p>
+<p><b>Cambio:</b> con la categoría ya elegida, llamar a «Consultar modelos» con <code>busqueda</code> = el segmento (por ejemplo «ultra liviano»). La tool ya filtra por <code>nombre_segmento</code>. Así solo vuelven los modelos de esa categoría.</p>
+<p><b>Riesgo:</b> bajo. Hay que verificar que el texto del segmento coincida (la tool cae a una coincidencia parcial si no hay exacta). Esto se suma al hallazgo 1, no lo reemplaza.</p>
+</div>
+
+<div class="finding">
+<h3>3. La búsqueda directa se hace dos veces: en Bienvenida y otra vez en Ventas <span class="tag">tokens · Bienvenida + Ventas</span></h3>
+<p><b>Dónde:</b> «Agente Bienvenida y Enrutamiento» (<code>7HdIuUx5gNTsbm-z_tiUu</code>) tiene conectada «Buscar vehículos Vehicentro». La instrucción «Búsqueda directa» de «Agente Ventas» (<code>cVZbg6GCEAINPmb9tnxx1</code>) manda repetirla en el primer turno.</p>
+<p><b>Medido:</b> 9 llamadas en Bienvenida (11.398 caracteres de resultado) y 7 en Ventas (9.188 caracteres), con resultados de hasta 2.724 caracteres cada uno.</p>
+<p><b>Cambio:</b> que Bienvenida solo capture <code>consulta</code> (o la marca) y enrute sin buscar, dejando la búsqueda a Ventas. La alternativa es guardar los resultados en memoria y que Ventas los lea en vez de volver a llamar.</p>
+<p><b>Riesgo:</b> medio. Bienvenida usa la búsqueda para confirmar la marca antes de enrutar. Sin ella, puede enrutar a Ventas consultas ambiguas. Requiere regresión de enrutamiento.</p>
+</div>
+
+<div class="finding">
+<h3>4. Modelo de Bienvenida: hay uno de menor precio de lista <span class="tag">tokens · Bienvenida</span></h3>
+<p><b>Dónde:</b> «Agente Bienvenida y Enrutamiento» (<code>7HdIuUx5gNTsbm-z_tiUu</code>), modelo openai/gpt-5.6-luna.</p>
+<p><b>Dato:</b> gpt-5.6-luna ya está en la gama económica. openai/gpt-6-luna tiene la mitad del precio de lista de entrada (0,5x) y 0,42x el de salida y de lectura de caché. El respaldo claude-haiku-5.5 tiene el mismo precio que gpt-6-luna, más barato que el principal: bien.</p>
+<p><b>Riesgo:</b> medio. Bienvenida decide el consentimiento de datos, la intención y la marca. Un cambio de modelo exige repetir las pruebas de enrutamiento y de LOPDP. Impacto menor que los hallazgos 1–3, porque Bienvenida es cerca de un cuarto de los tokens.</p>
+</div>
+
+<div class="finding">
+<h3>5. Prompt de Ventas: datos variables a mitad del prompt <span class="tag">tokens · Ventas · menor</span></h3>
+<p><b>Dónde:</b> instrucciones de «Agente Ventas» (<code>cVZbg6GCEAINPmb9tnxx1</code>): el bloque «# Contexto» con <code>{{$memory.marca_nombre_ventas}}</code>, <code>{{$memory.id_marca_ventas}}</code> y <code>{{$memory.consulta_vehiculo}}</code> empieza en el carácter 1.966 de 9.851.</p>
+<p><b>Cambio:</b> mover «# Contexto» al final de las instrucciones. El prefijo que comparten conversaciones distintas pasa de unos 2 mil a unos 9,5 mil caracteres.</p>
+<p><b>Riesgo:</b> bajo. Dentro de una misma conversación el caché ya funciona, así que la ganancia es moderada.</p>
+</div>
+
+<h3>Sin cambio necesario (tokens)</h3>
+<ul>
+<li><b>Historial:</b> <code>messageHistory</code> está desactivado en «Agente Ventas» y en «Agente Bienvenida y Enrutamiento». No hay historial que recortar. El contexto que crece es el de los resultados de tools dentro de la sesión (máximo medido: 11.538 caracteres en Ventas), y eso se ataca con los hallazgos 1–3.</li>
+<li><b>Caché:</b> funciona en las dos sesiones (proveedor OpenAI, caché automático). Hoy no se ve un fallo de caché.</li>
+<li><b>Agrupación de mensajes de 10 s:</b> en los dos agentes reduce llamadas al modelo cuando el usuario escribe en ráfaga. Mantenerla.</li>
+<li>Crédito Directo (<code>3IeNT7INXAGnLaO4S1m4s</code>), Repuestos (<code>6hLaFippGOcYn1-vthXD9</code>) y Talleres (<code>c-cp99nOCY1VoeR4F3qE7</code>): sin problema estructural detectado. No corrieron en la ventana, así que no se midieron en ejecución.</li>
+</ul>
+
+<h2>Hallazgos de entrega (mensajes), por impacto</h2>
+<div class="tbl"><table>
+<tr><th>Remitente</th><th>Mensajes</th><th>Conversaciones</th><th>Ejecuciones</th><th>Evitables</th><th>Seguidos</th><th>Msg / ejecución</th></tr>
+<tr><td>Bot</td><td class="n">138</td><td class="n">4</td><td class="n">57</td><td class="n">0</td><td class="n">4</td><td class="n">2,42</td></tr>
+<tr><td>Operador</td><td class="n">0</td><td class="n">–</td><td class="n">–</td><td class="na">no medido: la detección de mensajes evitables aplica solo al bot</td><td class="n">–</td><td class="n">–</td></tr>
+</table></div>
+<p class="muted">El monto evitable está en la cabecera, porque se valora solo sobre mensajes facturables; esta tabla cuenta todo mensaje saliente.</p>
+<div class="tbl"><table>
+<tr><th>Workflow</th><th>Mensajes del bot</th><th>% del total</th><th>Evitables</th><th>Seguidos</th></tr>
+<tr><td>Ventas</td><td class="n">50</td><td class="n">36,23 %</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Bienvenida y Enrutamiento</td><td class="n">48</td><td class="n">34,78 %</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Derivar a Asesor</td><td class="n">14</td><td class="n">10,14 %</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>Sin atribuir (sin ejecución)</td><td class="n">26</td><td class="n">18,84 %</td><td class="n">0</td><td class="n">0</td></tr>
+</table></div>
+<ul>
+<li><b>splitMessages activo</b> en los 5 AI_TASK. En la ventana hubo 0 respuestas partidas en dos (0 evitables), así que no hay nada que cambiar. Apagarlo no ahorra tokens, y las respuestas largas llegarían en un solo bloque.</li>
+<li><b>Ventas, cotización:</b> tiene 3 nodos de pregunta: «Pedir cédula» (<code>KiqtwfKxlGOZ08p0Z-d5R</code>), «Pedir cédula otra vez» (<code>3dny_XZ7AOumv7nh3sDnD</code>, reintento) y «Pedir entrada» (<code>r_DxfQgybW5dXUSMD8o2b</code>). Un WhatsApp Flow podría juntarlos, pero las preguntas dependen de la forma de pago, así que no es un cambio directo. Prioridad baja: no se midió mensaje evitable ahí. Ahorraría solo mensajes, no tokens, porque esa parte no pasa por IA.</li>
+<li><b>Derivar a Asesor:</b> 4 mensajes seguidos medidos, pero 0 evitables. Sin acción.</li>
+<li>Operador: 0 mensajes en la ventana.</li>
+</ul>
+
+<h2>Cobertura</h2>
+<p>Workflows revisados: Bienvenida y Enrutamiento, Ventas, Crédito Directo, Repuestos, Talleres, Derivar a Asesor, veh-prueba-bdc y [Deprecado] DEV Vehicentro. Tools revisadas: Consultar modelos, Buscar vehículos, Consultar marcas. Archivos locales del proyecto ya enlazado (no se volvió a traer el proyecto para no tocar el disco del repositorio). Muestra de ejecución: 76 ejecuciones de nodos de IA de 14 usuarios de prueba, sin datos personales en este reporte. No se calculó ningún monto: los montos citados vienen ya valorados por la plataforma.</p>
+</main>
+</body>
+</html>
