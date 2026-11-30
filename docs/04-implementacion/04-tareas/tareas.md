@@ -83,7 +83,7 @@ Horas del SOW: 126 (21 días × 6 h) · F0 a F8 sin estabilización: 340 h · **
 | T027 | por crear | Jelou | 3 | | | to do |
 | T009 | 1dfg0rkn7cv | Jelou (H. T.) | 3 | 3 | | hecho (verificado por WhatsApp 24/11) |
 | T010 | 1dfg0rkn7cw | Jelou (H. T.) | 5 | 8 | | hecho (verificado por WhatsApp 24/11; V-09 b en pruebas conjuntas) |
-| T011 | 1dfg0rkn7cx | Jelou (H. T.) | 3 | | | en curso (D-29 provisional; falta V-03) |
+| T011 | 1dfg0rkn7cx | Jelou (H. T.) | 3 | | | construido en draft 30/11 (CONNECT por operador + cola general); falta publicar y V-03 (correos del BDC en PMA) |
 | T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | | | to do |
 | T013 | 1dfg0rkn7cz | Jelou (H. T.) | 3 | | | hecho 30/11 (agrupar 10 s D-39; cierre ante no interés en agentes y cédula; verificado por WhatsApp) |
 | T014 | 1dfg0rkn7d0 | Jelou (H. T.) | 2 | | | hecho |

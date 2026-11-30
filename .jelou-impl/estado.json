@@ -877,6 +877,14 @@
     {
       "fecha": "2026-11-30",
       "evento": "T015 (jelou-cost-workflows, 16–29/11, solo tráfico de prueba): entrega sin costo evitable; IA ~65 mil tokens por conversación (3/4 Ventas), casi todo entrada. Aplicado: camiones con búsqueda por segmento y bloque de contexto al final del prompt de Ventas (publicado). Pendiente decidir: recortar la salida de Consultar modelos (ficha solo con 1–2 modelos; cambio de tool: push/publish la persona), quitar la búsqueda duplicada Bienvenida→Ventas, modelo más barato para Bienvenida. Reporte: 05-construccion/costos-t015-2026-11-30.html"
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "T011 construido en el draft (main faf3ca5): Datum operadores_pma (14 operadores, script scripts/pma-operadores/sincronizar.py); «Derivar a Asesor» busca asesor_correo → operator_id y asigna con un CONNECT por operador (el nodo exige operatorId numérico fijo, no acepta variable); sin correo, sin operador o con falla → cola general (queue/general, createConversationNotAttendedOnFailure). Push verificado, chequeo 0. NO publicado: en DEV crearía conversaciones reales en la bandeja de Vehicentro (operadores del cliente en línea); espera confirmación de la persona."
+    },
+    {
+      "fecha": "2026-11-30",
+      "evento": "T012: el bot DEV no tiene plantillas de WhatsApp. Diseño con las tools de Tools Factory ([Recordatorios] Definir envíos v96, Cancelar Mensajes v19, Analizar interacción v16), que no están en la organización de Vehicentro: hay que pedirlas a D. B. / Julio Rivera. Plantillas por crear (requieren aprobación de Meta)."
     }
   ],
   "puntos": {
