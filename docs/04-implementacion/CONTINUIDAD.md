@@ -17,7 +17,7 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | CLI | Perfil con la company 13744 (en la máquina de quien retoma: `vehicentro`; antes `dev-vehicentro`). Todo comando con `--profile` |
 
 ## 3. Estado actual
-- **Fase: F5 (construcción), lista para la puerta salvo los bloqueos de abajo.** Puertas F0–F4 aprobadas el 16/11 (TL D. B.; PM J. C.). F3 reabierta por D-30 (ratifica el TL en la puerta de F5).
+- **Fase: F6 (QA/UAT).** Puertas F0–F5 aprobadas (F5 por el TL D. B. el 01/12, Slack DM). La enmienda de F3 (D-30) quedó ratificada con esa puerta.
 - **Hecho (al 01/12):** T001–T015, T026, T027; acuerdos de la minuta 24/11 (D-40 a D-45). DEV publicado y probado por WhatsApp: consentimiento sin botones (D-41, aprobado por el TL), cotización contado/crédito, asesor completo, camiones por segmento, ficha, recordatorios cada 60 min (sin HSM), lead no gestionado a las 4 h (veh-bdc desplegado), asignación por API de PMA con cola general.
 - **Pre-auditoría F5 (01/12):** 0 críticos/altos en flujos activos. **Bloquean la puerta:** H-23 (AP-34: `viajes` se guarda antes del consentimiento, crítico, sin excepción), H-24 (AP-35: el lead no gestionado no consulta 4.5 antes de enviar), H-25 (AP-36: conector de IA activo en `veh-fase1`, registrar riesgo). No bloquea: H-28 (lint con 2 críticos en tools sin uso).
 - **Matriz QA (01/12):** 72 casos · 30 PASS · 19 PARCIAL · **1 FAIL** (QA-06-04: agencias sin horario, H-26) · 22 NO PROBADO (contingencia, audios, ventana de recordatorios, límites del agente). Cobertura: los 37 pasos del SOW + 3 P0 tienen nodo construido.
@@ -64,7 +64,7 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | F8 | Plantillas en el bot de producción, `BDC_CONEXION_POR_MARCA` con 5 marcas, `BDC_ENVIAR_ASESOR`, forma de promover DEV → producción | TL / implementador |
 | — | Esfuerzo 90 SP / 360 h contra 126 h del cronograma; go-live del 08/12 en riesgo | PM |
 
-**Siguiente paso:** visto bueno del TL para la puerta F5 (pedido 01/12) y pasar a F6 con la UAT del 02–03/12. registrar H-25; mandar al TL la decisión de H-27 y pedir la puerta F5 (o una excepción registrada para las pruebas del 02–03/12).
+**Siguiente paso:** UAT con Vehicentro 02–03/12 y QA interna en paralelo (22 casos sin probar y 19 parciales de la matriz).
 
 ## 6. Dónde está cada cosa
 | Archivo | Para qué |

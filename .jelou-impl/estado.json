@@ -128,7 +128,7 @@
     "9": "tech-lead+pm",
     "10": "pm"
   },
-  "fase_actual": 5,
+  "fase_actual": 6,
   "puertas": [
     {
       "fase": 0,
@@ -159,6 +159,12 @@
       "fecha": "2026-11-16",
       "aprobado_por": "pm (J. C.)",
       "evidencia": "04-tareas/tareas.md, 06-qa/matriz.md"
+    },
+    {
+      "fase": 5,
+      "fecha": "2026-12-01",
+      "aprobado_por": "tech-lead (D. B.)",
+      "evidencia": "Slack DM 01/12 18:01 (-05); 05-construccion/construccion.md, 06-qa/matriz.md, pre-auditoría (H-23..H-29), jelou-lint alto = 0 con .jelou-lint-ignore; main e5ab9ba, DEV 01M8SVPST71JD87EVGPKH66BSG, veh-bdc deploy_01m8strn7qedzsf5rk1mp4hwk3"
     }
   ],
   "excepciones": [
@@ -463,14 +469,7 @@
       "evidencia": "estado.json H-25, H-27; main, commit «F1:P7 → P20»"
     }
   ],
-  "bloqueos": [
-    {
-      "fecha": "2026-12-01",
-      "bloquea": "puerta F5",
-      "que": "Aprobación de la puerta por el Tech Lead (pedida por Slack DM el 01/12)",
-      "quien": "TL (D. B.)"
-    }
-  ],
+  "bloqueos": [],
   "sow": {
     "version": "1.3",
     "estado": "aprobado",
@@ -1089,6 +1088,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "H-27 (a) y (b) aceptados como desvío por el implementador. Pedido al TL por Slack DM el visto bueno de la puerta F5, con las decisiones ya tomadas (H-25, H-27)."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Puerta F5 aprobada por el TL (D. B., Slack DM 18:01). Pasa a F6 (QA/UAT): las pruebas asistidas con Vehicentro del 02–03/12 son la UAT; la QA interna (22 casos sin probar, 19 parciales) se corre en paralelo."
     }
   ],
   "puntos": {
@@ -1594,7 +1597,7 @@
       "fecha": "2026-11-17",
       "motivo": "D-30 cambia la herramienta de catálogo del plan (F5 no decide herramientas)",
       "entregable": "plan.md con enmienda D-30; spec.md HU-05 c4 y S-04 anotados",
-      "estado": "enmienda escrita; ratifica el TL"
+      "estado": "enmienda D-30 ratificada por el TL con la puerta de F5 (01/12)"
     }
   ],
   "mejoras_sugeridas": [
