@@ -1,0 +1,5 @@
+# Excepciones de jelou-lint (puerta F5, 2026-12-01). Ver estado.json H-28.
+# Tools heredadas del proyecto anterior: ningún flujo activo (Bienvenida, Ventas, Derivar) las llama.
+# Se retiran o se corrigen antes de F8; si se vuelven a conectar, se quita la línea y se corrige.
+AP-29 RjN7IR-K7SvI1ka4l6VnY   # verificar-cliente-vehicentro (8423) sin uso; reemplazada por veh-bdc /existe-asesor con bearer
+AP-30 2nDwG_lBLrHCUQ-XODy0N   # verificador-campanas (8420) sin uso; guardrail propuesto en H-28 si se reconecta
