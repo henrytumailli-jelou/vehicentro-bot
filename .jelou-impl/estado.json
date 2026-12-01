@@ -308,7 +308,7 @@
       "fase": 5,
       "tipo": "limitación de plataforma",
       "descripcion": "Tras search_and_send_products_webview (carrusel del Shop) el turno del AI Agent termina aunque la herramienta falle (no_products_found): el usuario queda sin respuesta. Visto 4 de 4 con camiones (30/11). Camiones pasan a lista interactiva (D-42). En las otras marcas el riesgo sigue si el Shop no tiene la categoría.",
-      "estado": "mitigado 01/12 (8269789): el mensaje con botones va antes del carrusel; falta verlo por WhatsApp"
+      "estado": "aceptado como limitación 01/12: send_interactive_message pausa el turno y el carrusel lo cierra; no caben ambos en un turno. El carrusel va como última acción; los botones Cotizar/Agencias se ofrecen en el turno siguiente. Verificado por WhatsApp."
     },
     {
       "id": "H-19",
@@ -322,7 +322,7 @@
       "fase": 5,
       "tipo": "defecto (IA)",
       "descripcion": "El botón de la lista de marcas del agente de Bienvenida sigue saliendo cortado («¿Qué»): la IA usa la pregunta como texto del botón pese a la instrucción.",
-      "estado": "abierto: propuesta lista de marcas determinista (regla 12); decide la persona"
+      "estado": "abierto, después de las pruebas: lista fija (bloqueante pierde el texto libre; no bloqueante sin probar)"
     },
     {
       "id": "H-21",
@@ -330,6 +330,13 @@
       "tipo": "defecto (Ventas)",
       "descripcion": "(a) El agente terminaba cotizar sin id_modelo y se saltaba la cédula; (b) Derivar usaba el asesor_correo de una cotización anterior.",
       "estado": "corregido y publicado 01/12 (b0fdb8b)"
+    },
+    {
+      "id": "H-22",
+      "fase": 5,
+      "tipo": "dato del BDC",
+      "descripcion": "El celular del asesor puede venir con dos números juntos («0939… 0984…»); el mensaje mostraba 20 dígitos.",
+      "estado": "corregido y publicado 01/12: se toma el primer celular 09XXXXXXXX"
     }
   ],
   "skills": {
@@ -959,6 +966,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "TL aprobó D-41 (consentimiento sin botones): H-17 y H-01 cerrados; ya no bloquean la puerta de F6."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "H-18 probado por WhatsApp: los botones antes del carrusel pausan el turno y el carrusel no sale; se vuelve a carrusel como última acción (verificado). H-22 corregido. T012 c5 (lead no gestionado) conectado y publicado; falta desplegar veh-bdc (la persona)."
     }
   ],
   "puntos": {
