@@ -9,9 +9,10 @@ workflows:
     channel: WHATSAPP
     default: true
     description: "Da la bienvenida, identifica la marca y la intención del prospecto y lo enruta a Ventas o a un asesor"
-    hash: "sha256:37ec39d52884b55114350329c5f6ba98e9544f392ac24609f06977dffebb4ace"
-    lastPulledAt: "2026-12-01T22:25:11.048Z"
+    hash: "sha256:58f88455733379f73cb33a902f1ae9cc1ad577d0928372050f9520fdd4d0d79f"
+    lastPulledAt: "2026-12-01T22:30:41.104Z"
     name: "Bienvenida y Enrutamiento"
+    publishedHash: "sha256:58f88455733379f73cb33a902f1ae9cc1ad577d0928372050f9520fdd4d0d79f"
     skillId: 46693
     workflowId: 64836
   workflows/credito-directo.whatsapp.json:
@@ -21,6 +22,7 @@ workflows:
     hash: "sha256:7e5b0ff6d7fc8dcd736c72ed40d2fba6405bf14fe806e378927b2fb1abeda1ab"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: "Crédito Directo"
+    publishedHash: "sha256:7e5b0ff6d7fc8dcd736c72ed40d2fba6405bf14fe806e378927b2fb1abeda1ab"
     skillId: 46703
     workflowId: 64847
   workflows/deprecado-dev-vehicentro.whatsapp.json:
@@ -30,6 +32,7 @@ workflows:
     hash: "sha256:34d6f636d7fb6481f4329f9c42ff88b2df63edf31f8e1db87b89dd5b06fc4be6"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: "[Deprecado] DEV Vehicentro"
+    publishedHash: "sha256:34d6f636d7fb6481f4329f9c42ff88b2df63edf31f8e1db87b89dd5b06fc4be6"
     skillId: 43023
     workflowId: 59576
   workflows/derivar-a-asesor.whatsapp.json:
@@ -39,6 +42,7 @@ workflows:
     hash: "sha256:a0837f12558cf713fdcc07c3215b3b5839f6b2b95f8a9803758f127792cf8191"
     lastPulledAt: "2026-12-01T20:04:44.807Z"
     name: "Derivar a Asesor"
+    publishedHash: "sha256:a0837f12558cf713fdcc07c3215b3b5839f6b2b95f8a9803758f127792cf8191"
     skillId: 46809
     workflowId: 64994
   workflows/repuestos.whatsapp.json:
@@ -48,6 +52,7 @@ workflows:
     hash: "sha256:60175bd76da53cbbae1d6aed1dd2f433f31d0506ed9b0e7d1c89e028e4e0ad1a"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: Repuestos
+    publishedHash: "sha256:60175bd76da53cbbae1d6aed1dd2f433f31d0506ed9b0e7d1c89e028e4e0ad1a"
     skillId: 46701
     workflowId: 64845
   workflows/talleres.whatsapp.json:
@@ -57,6 +62,7 @@ workflows:
     hash: "sha256:142ee00af664542d7c38ebd58f974c00707b710a0e3222b1617aa1006150d214"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: Talleres
+    publishedHash: "sha256:142ee00af664542d7c38ebd58f974c00707b710a0e3222b1617aa1006150d214"
     skillId: 46702
     workflowId: 64846
   workflows/veh-prueba-bdc.whatsapp.json:
@@ -66,6 +72,7 @@ workflows:
     hash: "sha256:b7b26244bf8bc1a0b9db57f3fe67f16f08745406bac63f0a3b18a897325ee7c1"
     lastPulledAt: "2026-12-01T13:50:59.718Z"
     name: veh-prueba-bdc
+    publishedHash: "sha256:b7b26244bf8bc1a0b9db57f3fe67f16f08745406bac63f0a3b18a897325ee7c1"
     skillId: 54614
     workflowId: 75020
   workflows/ventas.whatsapp.json:
@@ -75,6 +82,7 @@ workflows:
     hash: "sha256:1783bb134b9f843c6c0e1cc0f6f132dbffe47a182ec90038869db9cc10124a0b"
     lastPulledAt: "2026-12-01T22:25:11.193Z"
     name: Ventas
+    publishedHash: "sha256:1783bb134b9f843c6c0e1cc0f6f132dbffe47a182ec90038869db9cc10124a0b"
     skillId: 46694
     workflowId: 64837
 tools:
