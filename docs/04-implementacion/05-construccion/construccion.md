@@ -2,6 +2,7 @@
 
 Archivo: `docs/04-implementacion/05-construccion/construccion.md` · Fase 5
 Entrada: `03-plan/plan.md` v0.1 (aprobado 2026-11-16) · `01-sow/sow.json` v1.3 · `02-spec/spec.md` v0.2 · CLI **4.29.0** (actualizado al iniciar F5)
+**Actualizado 2026-12-01** (camino a la puerta de F5): inventario (§4), cobertura por paso con los nodos reales (§9), desvíos D-40 a D-45, H-18 y H-20 (§10), pruebas del 30/11 y 01/12 (§11) y bitácora (§13). Las filas de la matriz que ya se podían llenar están en `06-qa/matriz.md`.
 
 > F5 ejecuta el plan. Primero este diseño, después la plataforma. Lo que no coincida con el plan va a «Desvíos» y, si cambia una herramienta o capacidad, vuelve a F3.
 
@@ -10,8 +11,8 @@ Entrada: `03-plan/plan.md` v0.1 (aprobado 2026-11-16) · `01-sow/sow.json` v1.3 
 |---|---|---|---|---|---|
 | BDC (OAuth) | Client ID y Secret | sí (D-20) | `veh-bdc /estado` → token (V-02, 16/11) | — (mismo servidor) | **cargado** (V-02 confirmado) |
 | BDC lead | `TESTCLARO` | sí (doc 11/11) | POST de prueba (V-01) | `id_conexion` por marca ([C] `1dfg0rkn7d3`) | entregado (pruebas) |
-| Términos | links + versión | no ([C] `1dfg0rkn7d2`) | abrir los links | el mismo | **pendiente**: P0 se construye con un link marcado `PROVISIONAL` en configuración; no pasa la puerta de F5 sin el link real |
-| PMA | teleasesores con correo | no ([C] `1dfg0rkn7d4`) | V-03 con un operador de prueba | los reales | pendiente (se exige antes de la UAT) |
+| Términos | links + versión | sí (D-31, 24/11; [C] `1dfg0rkn7d2` cerrada) | link abierto; en el aviso del P0 desde el 24/11 | el mismo | **comprobado** (un solo link, versión v1) |
+| PMA | teleasesores con correo | no ([C] `1dfg0rkn7d4`) | 30/11: el BDC entrega el correo (4.4/4.5) pero no coincide con ninguno de los 14 operadores de la company | los reales | **pendiente del cliente (C-06)**; se exige antes de la UAT. Mientras tanto, cola general |
 
 Sin mock: todos los servicios del BDC existen y tienen contrato confirmado.
 
@@ -29,10 +30,12 @@ Sin mock: todos los servicios del BDC existen y tienen contrato confirmado.
 |---|---|---|---|---|
 | V-01 | Lead con `id_agencias` sin `id_asesor` + 4.5 devuelve el asesor de esa agencia | POST TESTCLARO **sin** `id_agencias` (la doc del cliente prohíbe enviarlo en pruebas) + 4.5 | **Falla parcial**: POST → 201; 4.5 inmediatamente después → 0 resultados. El BDC no asigna asesor al momento | **Sí → D-28**: asesor por 4.4 antes del POST; `id_asesor` solo en producción. Desplegado (13 pruebas OK). 4.4 en vivo queda para la UAT (A-09) |
 | V-02 | Puerto 9443 + token OAuth desde la Function | workflow `veh-prueba-bdc` → `veh-bdc /estado`, `/marcas`, `/modelos` + logs de la Function | **Confirmado**: token OK (3600 s), marcas 200 (4), modelos 200 | no |
-| V-03 | `CONNECT` a un operador por correo | workflow de 2 nodos | pendiente | |
-| V-04 | Recordatorio por inactividad nativo (4 envíos, franja) | configuración en DEV con 1 min | pendiente | |
-| V-05 | Agrupación de mensajes de 2 s | 3 mensajes seguidos | pendiente | |
-| V-06 | Origen Meta / TikTok en el mensaje de entrada | anuncio de prueba | pendiente | |
+| V-03 | `CONNECT` a un operador por correo | workflow de 2 nodos → T011 en DEV | **Parcial (01/12):** el nodo `CONNECT` exige un `operatorId` fijo; se asigna por la API de Jelou (operador por correo + `conversations/start`). Búsqueda por correo y cola general OK; los asesores de los leads de prueba no son operadores de PMA (C-06) | **Sí** → T011 por API (§4, §10) |
+| V-04 | Recordatorio por inactividad nativo (4 envíos, franja) | intervalo de 2 min en DEV (01/12) | **Confirmado con tools de Tools Factory** (no hay recordatorio nativo con estos límites): llegan, «No me interesa» corta los siguientes; sin HSM (D-45) | **Sí** → tools compradas + plantillas (§4) |
+| V-05 | Agrupación de mensajes de 2 s | 3 mensajes seguidos | **Resuelto 24/11:** nativo del AI Agent (`messageGrouping`), 10 s por D-39 | no |
+| V-06 | Origen Meta / TikTok en el mensaje de entrada | anuncio de prueba | pendiente: `$memory._referral` (Meta); anuncio real en fase posterior (D-36); TikTok sin documentación | |
+| V-08 | Carrusel del Shop con 1 tarjeta (KEYTON) | WhatsApp | **Confirmado 01/12** | no |
+| V-09 | Segunda cotización de la misma marca sin lead nuevo | WhatsApp / pruebas con el cliente | (a) confirmado 24/11; (b) con el cliente (TESTCLARO deja 4.5 vacío) | no |
 | V-07 | Interior de las 5 tools | `jelou tool pull` | parcial: «Consultar marcas», «Consultar modelos» y «Enviar carrusel» pasadas a `veh-bdc`; «Verificador Campañas» ya no se usa | no |
 
 ## 3. Pasos humanos (pedidos de una vez)
@@ -59,7 +62,19 @@ Sin mock: todos los servicios del BDC existen y tienen contrato confirmado.
 | Workflows de prueba de V-03 y V-04 (se borran al terminar) | workflow | `jelou-build-workflows` | B | — | proyecto DEV | |
 | `qualityRules: basico` | ajuste de la company | `jelou-settings` | — | — | **company (todos los proyectos)** | |
 | Catálogo de Jelou Shop: 10 productos `VEH-*`, 4 categorías (marcas), 43 fotos; «Sample Product» desactivado (D-30) | catálogo del Shop | `jelou-shop` | B | incluido en el plan ENTERPRISE (sin límite de productos) | **company** (lo comparte el brain de producción, que no lo usa) | 2026-11-17 |
-| Function de sincronización BDC → Shop con job cada hora (D-30, **después**) | Function + cron | `jelou-functions` | B | por ejecución | organización | |
+| Function de sincronización BDC → Shop con job cada hora (D-30, **después**) | Function + cron | `jelou-functions` | B | por ejecución | organización | **no se creó:** ruta `sincronizarShop` de `veh-bdc`, cron diario (D-35, T027) |
+
+**Agregado después de la aprobación (2026-11-17 a 2026-12-01)** — fuera del inventario aprobado el 16/11; cada fila dice quién lo autorizó.
+| Recurso | Tipo | Skill | Carril | Costo | Alcance | Creado |
+|---|---|---|---|---|---|---|
+| Rutas de `veh-bdc`: `buscar` (PR #1), `sincronizarShop` (cron `0 6 * * *` America/Guayaquil), y para el lead no gestionado (HU-07 c5) `programarNoGestionado` → `/programar-no-gestionado`, `cancelarNoGestionado` → `/cancelar-no-gestionado` y `leadNoGestionado` → `/lead-no-gestionado` (diferido de 240 min con `ctx.jelou.schedule`, clave `no-gestionado:<usuario>:<marca>`; se cancela al registrar el lead, al derivar y en las despedidas) | rutas de una Function existente | `jelou-functions` | A | por ejecución | organización (la misma Function) | 23/11 (buscar), 24/11 (sync), 01/12 (no gestionado, `deploy_01m8snnbnned8b05ct2fxfcg6x`) |
+| Secreto `SHOP_API_KEY` (clave de API con permiso de ecommerce) | secreto de Function | `jelou-functions` | A | — | Function | 24/11 (la cargó la persona) |
+| Tool «Buscar vehículos Vehicentro» (9170) y versiones nuevas de «Consultar modelos» (8424, 1.0.2) | tools de la organización | `jelou-build-workflows` | B | — | organización (producción no las usa) | 23/11 y 30/11 (publicadas por la persona). Bienvenida sigue en 9170 v1.0.0; Ventas en v1.0.1 (`url_ficha`) |
+| Tools de **Tools Factory** compradas para T012: **[Recordatorios] Definir envíos v100** (toolId 6956; nodos «Programar recordatorios» y «Reprogramar (cotización)»), **[Recordatorios] Cancelar Mensajes v19** (toolId 6998; 5 nodos «Cancelar recordatorios…») y **[Recordatorios] Analizar interacción v16** (comprada; ningún nodo de DEV la llama: la ventana de 24 h se resolvió con `permitirHsm: false`, D-45) | tools de la organización (marketplace interno) | `jelou-build-workflows` | B | la compra de Tools Factory (sin costo por ejecución adicional conocido) | organización | 30/11–01/12; pedidas al TL (D. B.). No están en `jelou.lock`: no se pueden probar sueltas con el CLI |
+| Plantillas de WhatsApp **`vh_recordatorio_1..4`** (ids 47847–47850), botones Continuar / No me interesa, parámetro = vehículo. Meta las aprobó el 01/12: la 1 como **UTILITY** y la 2, 3 y 4 reclasificadas a **MARKETING**. Se usan como texto con `permitirHsm: false` (D-45): salen como mensaje de sesión dentro de 24 h, sin costo de plantilla | plantillas HSM del bot DEV | `jelou-whatsapp` | B | ninguno mientras `permitirHsm` sea false (con HSM serían de pago, 3 de marketing) | bot DEV | enviadas 30/11, aprobadas 01/12. **F8:** crearlas también en el bot de producción. Payloads en `scripts/recordatorios/plantillas/` (main) |
+| Servicios de la **API de Jelou** usados por «Derivar a Asesor» (T011): `GET https://api.jelou.ai/v2/operators?searchBy=email` (nodo `HXTJzvYQlRXCoEAjcjVje` «Buscar operador (PMA)») y `POST https://api.jelou.ai/v1/bots/{botId}/conversations/start` (nodo `6lOYz2isuSSxE9aLRIHp_` «Asignar al asesor (PMA)»), con Basic de `$company.clientId` / `$company.clientSecret` (variables de la plataforma; ningún secreto en el workflow). Fallas → `CONNECT` cola general | uso de API (sin recurso nuevo) | `jelou-build-workflows` | B | — | company | 30/11 (main `dd013b6`). La firma `#only-implementation` del endpoint queda para la pre-auditoría |
+| Colección Datum `operadores_pma` (14 operadores) | colección de `veh-fase1` | `jelou-databases` | A | — | base | creada 30/11 (`faf3ca5`) y **borrada 01/12** con confirmación de la persona: la reemplazó la búsqueda por API |
+| Permiso del agente para publicar DEV (`.claude/settings.local.json`, solo el proyecto DEV) | ajuste local | — | — | — | máquina del implementador | 30/11 (la persona) |
 
 **No se toca:** EC-02-113-01 Vehicentro, EC Vehicentro Cobranzas, CO Vehicentro, (Jelou Shop: desde D-30 solo su catálogo), los workflows Repuestos, Talleres y Crédito Directo (solo pierden la entrada desde el router).
 
@@ -187,50 +202,52 @@ Contexto en la nota del handoff: marca, intención, modelos consultados, agencia
 | Agrupación | 2 s | — | 3 mensajes seguidos |
 
 ## 9. Cobertura por paso
-Pasos del SOW: **37** (F1: 15, F2: 14, T1: 8) + P0 por agente entrante (F1, F2, T1) = **40 filas**.
-| Paso | Recurso | Nodo o ruta | Carril | Estado |
+**Leída en vivo el 2026-12-01** de los archivos de `projects/dev-vehicentro/workflows/` en `main` `bfb34b1` (espejo de DEV tras el último `jelou pull`): «Bienvenida y Enrutamiento» (workflow 64836), «Ventas» (64837) y «Derivar a Asesor» (64994). Los nodos van como `id` «título». Reemplaza la tabla del 16/11, que apuntaba a los números del diseño (§7).
+Pasos del SOW: **37** (F1: 15, F2: 14, T1: 8) + un P0 por cada agente que recibe conversaciones (F1, F2 y T1 tienen `entrada: inbound` en el SOW) = **40 filas**.
+| Paso (SOW) | Recurso | Nodo o ruta que lo construye | Carril | Estado |
 |---|---|---|---|---|
-| F1:P0 | Bienvenida | 4–6 | B | hecho |
-| F2:P0 | Bienvenida (Ventas solo se alcanza después del P0 de F1) | 4–6 | B | hecho |
-| T1:P0 | No aplica pedirlo en el recordatorio (QA-C07); se cubre con F1:P0 | — | B | hecho |
-| F1:P1 | Bienvenida | 1 | B | hecho |
-| F1:P2 | Bienvenida + Datum `viajes` | 3 | B | hecho |
-| F1:P3 | Bienvenida | 5 | B | hecho |
-| F1:P4 | Bienvenida | 2, 11 | B | hecho |
-| F1:P5 | Bienvenida | 12 | B | hecho |
-| F1:P6 | Bienvenida + `veh-bdc /existe-asesor` | 13 | A/B | hecho |
-| F1:P7 | Bienvenida | 13 (ramas) | B | hecho |
-| F1:P8 | Bienvenida | 13 → mensaje | B | hecho |
-| F1:P9 | Bienvenida (`AI_TASK`) | 7–9 | B | hecho |
-| F1:P10 | Bienvenida | 10 | B | hecho |
-| F1:P11 | Bienvenida | 10 (respuesta) | B | hecho |
-| F1:P12 | Bienvenida → Ventas | 14 | B | hecho |
-| F1:P13 | Bienvenida | 16 | B | hecho |
-| F1:P20 | Derivar a Asesor | 15 → 1–6 | B | provisional (D-29) |
-| F1:P21 | Fin | — | B | hecho |
-| F2:Q1 | Ventas (`AI_TASK`) | 2 | B | hecho |
-| F2:Q2 | Tool «Consultar modelos» → `veh-bdc /modelos` | 2 | A/B | hecho |
-| F2:Q3 | Ventas | 2–4 | B | hecho |
-| F2:Q4 | Ventas + MCP Jelou Shop (D-30) | 2 → carrusel del Shop | B | hecho (falta KEYTON, V-08) |
-| F2:Q5 | Ventas | 5 | B | pendiente |
-| F2:Q6 | Ventas | 5 (respuesta) | B | pendiente |
-| F2:Q7 | Ventas | 7 | B | pendiente |
-| F2:Q8 | Ventas + `veh-bdc /agencias` | 7 | A/B | pendiente |
-| F2:Q9 | Ventas | 8 | B | pendiente |
-| F2:Q10 | Ventas + `veh-bdc /lead` + Datum `leads` | 9–10 | A/B | pendiente |
-| F2:Q11 | Ventas | 11 | B | pendiente |
-| F2:Q12 | Derivar a Asesor | 3 | B | pendiente |
-| F2:Q20 | Derivar a Asesor | 4, 6 | B | pendiente |
-| F2:Q21 | Fin | — | B | pendiente |
-| T1:R1 | Recordatorio | detector de inactividad | B | pendiente |
-| T1:R2 | Recordatorio | franja y ventana | B | pendiente |
-| T1:R3 | Recordatorio | mensaje con 2 botones | B | pendiente |
-| T1:R4 | Recordatorio | respuesta | B | pendiente |
-| T1:R5 | Recordatorio | retoma | B | pendiente |
-| T1:R6 | Recordatorio + `veh-bdc /lead` | no gestionado | A/B | pendiente |
-| T1:R7 | Recordatorio | cierre | B | pendiente |
-| T1:R8 | Fin | — | B | pendiente |
-Filas: **40**.
+| F1:P0 | Bienvenida + Datum `consentimientos` | `MMWPo9jatpxGpkIOMTe_I` «Buscar consentimiento» → `Qg6iIjBzIMWmDoj6yokBK` «¿Consentimiento vigente?» → `iTtcmT90FDUQcSdraqU7r` «¿Pedir términos?» → `j5Gy8IdiUwl8Tn2e7hm9g` «Aviso de privacidad (P0)»; tras el agente: `WmUUkBX-LvfCWz7TeS-o1` «¿Registrar consentimiento?» → `qvxdY2XL-g5nQhfBjokIU` «Guardar aceptación» / `q-TTsR6P7I4JSmKdBO7Kj` «Guardar rechazo» → `BzeqN8tBiviWWD6kE1J0b` «Acuse sin consentimiento» → `CfrDI8DSYJBZpncoiaxD8` «Motivo: sin consentimiento» → `3SyZiwordIKhhlkQao7Zd` «Ir a Derivar a Asesor» | B | construido (D-41, sin botones); probado CLI/WA 30/11 |
+| F2:P0 | Bienvenida (Ventas solo se alcanza después del P0 de F1) | `eqmiP0cAIwBPGuztnYUCS` «Ir a Ventas» solo sale de `Hr0aLVVcjjnPdkU31gzot` «Enrutar por intención», después de «Guardar aceptación» o con consentimiento vigente | B | construido (heredado de F1:P0) |
+| T1:P0 | Recordatorios (no piden consentimiento, QA-C07) | Se programan en Ventas (`40zvQaEDlLsb8jRhGRs1a` «Programar recordatorios»), que solo se alcanza con el P0 resuelto | B | construido; probado WA 01/12 |
+| F1:P1 | Bienvenida | `hT7ZgF5is9eQtyEX8Vm9a` «Start» → `Fdy9n81HrFZoejA1cZW9-` «Contexto inicial» → `579NWbU8F9R_Z7DHGGDpV` «Guardar mensaje inicial» | B | construido; probado |
+| F1:P2 | Bienvenida + Datum `viajes` | `tWiDeFW22Cmq5QqyuG5l0` «Guardar origen» (`$memory._referral`) → `Afh12YPqclwO9ScxnpMbY` «Registrar viaje (origen)» | B | construido; origen desde anuncio sin probar (V-06) |
+| F1:P3 | Bienvenida | `j5Gy8IdiUwl8Tn2e7hm9g` «Aviso de privacidad (P0)» (link D-31, en usted) | B | construido; probado |
+| F1:P4 | Bienvenida | `1HO05YsTXLUEraAu5tzMC` «¿Celular del canal?» (`celular_canal` de «Contexto inicial») | B | construido; probado |
+| F1:P5 | Bienvenida + Datum `usuarios` | `NaaKlOAOe4dZ-KxgRmNJF` «Pedir celular» → `0ZsjroKoD45t5P5lUgLLd` «Validar celular» → `q71SAupe1wp2xiYhKDVEO` «¿Celular válido?» → `sLbHsy6OIzbF4P6G17tIm` «Pedir celular otra vez» → `sQehAixuVIlYDpMN3oZD-` «Validar celular (2)» → `juG8Rvj90aeNdf996q0UK` «¿Celular válido (2)?» → `QUKdTGheI7uJ16k5stkVl` «Registrar usuario» | B | construido; reintento sin probar |
+| F1:P6 | Bienvenida + `veh-bdc /existe-asesor` | `Kh3dAzocoziEmLiNUA96Z` «¿Hay marca?» → `1dFIWroO5AkR1EA0x-W2U` «¿Ya tiene asesor? (4.5)» | A/B | construido; probado (vacío) |
+| F1:P7 | Bienvenida | `vEPGtnRONN6b6jnrO4liR` «Leer asesor» → `hHNfhlW3vVTomlw6mxAyc` «¿Tiene asesor?» (sin asesor o con falla → Ventas, diseño §7 fila 13) | B | construido; la rama «servicio no responde» no deriva a P20 (ver §10) |
+| F1:P8 | Bienvenida | `q_BEiGi0qTC7ZCKSgklln` «Asesor asignado (F1:P8)» (D-43) | B | construido; sin probar (UAT) |
+| F1:P9 | Bienvenida (`AI_TASK`) + tools 8417 y 9170 | `7HdIuUx5gNTsbm-z_tiUu` «Agente Bienvenida y Enrutamiento» → `v64_XzOF9nSyw7e9yy6uD` «Guardar decisión de enrutamiento» → `Hr0aLVVcjjnPdkU31gzot` «Enrutar por intención» | B | construido; probado |
+| F1:P10 | Bienvenida (`AI_TASK`, `send_interactive_message`) | `7HdIuUx5gNTsbm-z_tiUu` arma la lista de marcas de «Consultar marcas» (H-08: no determinista) | B | construido; H-20 abierto (botón cortado) |
+| F1:P11 | Bienvenida (`AI_TASK`) | `7HdIuUx5gNTsbm-z_tiUu` (respuesta a la lista → `end_function`) | B | construido; probado |
+| F1:P12 | Bienvenida → Ventas | `Aq6DL-WfO1azQWu8Jikpu` «Pasar contexto a Ventas» → `eqmiP0cAIwBPGuztnYUCS` «Ir a Ventas» | B | construido; probado |
+| F1:P13 | Bienvenida | `D9qwFXNNe1Q_aCVfoFtsP` «Despedida» → `Ag9ogC835FWV4foFqqY52` «Cancelar recordatorios (despedida)» | B | construido; probado |
+| F1:P20 | Bienvenida → Derivar a Asesor | `8FQIWC_L-AocrowSXhZ1q` «Pasar contexto a Derivar» → `3SyZiwordIKhhlkQao7Zd` «Ir a Derivar a Asesor» → Derivar: `uiVCn4SHOBcsWzlfr-coK` «Aviso de derivación» → `5KK48EdNxhCNQhbYU41pR` «Cola general de PMA» | B | construido (T011, reemplaza D-29); probado WA 01/12 |
+| F1:P21 | Fin | Sin nodo propio: terminan `q_BEiGi0qTC7ZCKSgklln`, `Ag9ogC835FWV4foFqqY52` o Derivar; `VL_cJrJIfbWb7U0VjzPRC` «Tiempo agotado» si el agente expira | B | construido |
+| F2:Q1 | Ventas | `0jZJL1I25ZdKpz8MUm6Ek` «Start» → `d4w-mjoBxpvL7L7wii7kG` «Inicializar contexto ventas» → `cVZbg6GCEAINPmb9tnxx1` «Agente Ventas» | B | construido; probado |
+| F2:Q2 | Ventas + tools 8424 «Consultar modelos» (1.0.2) y 9170 «Buscar vehículos» (1.0.1) → `veh-bdc /modelos`, `/buscar` | `cVZbg6GCEAINPmb9tnxx1` «Agente Ventas» | A/B | construido; probado |
+| F2:Q3 | Ventas | `cVZbg6GCEAINPmb9tnxx1` (respuesta + botones Ver catálogo / Cotizar / Agencias) → `0zen78RVmexCMfwO1CIDQ` «Guardar acción ventas» → `YI-DArt-K8ODiFoFT8evY` «Acción post-ventas» | B | construido; H-18 (botones en el turno siguiente al carrusel) |
+| F2:Q4 | Ventas + MCP Jelou Shop (D-30) | `cVZbg6GCEAINPmb9tnxx1` con `search_and_send_products_webview` (`presentation: carousel`, `category` = marca) y `clean_cart`; camiones con lista de modelos (D-42) | B | construido; probado (KEYTON 1 tarjeta, V-08) |
+| F2:Q5 | Ventas | `BH6-2QDmHV5vlMBMW2-0z` «¿Cotizar?» → `M6aOwJpOpAvwGbJdL0xW4` «Preparar cotización» → `IY2NYGR7zTzgZvorQ2r12` «Reprogramar recordatorios» → … → `34vSd3s1yBfcZ6i-UO8o8` «¿Sigue la cotización?» → `KiqtwfKxlGOZ08p0Z-d5R` «Pedir cédula» | B | construido; probado |
+| F2:Q6 | Ventas + `veh-bdc /existe-asesor` (D-38) | `2jr9QL1UeSZE9hB4-OY_5` «Validar cédula» → `GU-VmrvQJhdujwmvflFHz` «¿Cédula válida?» → `3dny_XZ7AOumv7nh3sDnD` «Pedir cédula otra vez»; válida → `jXpYn1DDtRpObbgvKIY55` «¿Ya tiene asesor en la marca? (4.5)» → `O3nen0X-H_-w3YTaVdt47` «Leer asesor 4.5» → `gYtfidmhVuZxxgvGJyr-i` «¿Ya tiene asesor?» | A/B | construido; segundo error sin probar |
+| F2:Q7 | Ventas | `dbtHz-zwZdQRqnu28CYtc` «Preparar ciudades» → `awbtPCiGhTfczI_GyCzxw` «¿Hay ciudades?» → `2jcDyil_f3mNH7BzKw7dz` «¿Más de una página?» → `_RXaKpVWjVNO-9A5aBN3D` «Elegir ciudad» / `iujSVM7gYCA2MKjscnLXh` «Elegir ciudad (con más)» → `cSD8-SvrM1PTPlJOYiPwJ` «Siguiente página de ciudades» | B | construido; paginación sin probar |
+| F2:Q8 | Ventas + `veh-bdc /agencias` | `usKI2s9rJHXs_uoENJSie` «Agencias de la marca (4.3)» → `D7qFosqZiRfT_hk1Zvrtq` «Agencias de la ciudad» | A/B | construido; probado |
+| F2:Q9 | Ventas | `s9coSHr0DzjA2jl8gmpUw` «Elegir agencia» (lista dinámica, `dynamic-button`) | B | construido; **falta el horario** (QA-06-04 FAIL) |
+| F2:Q10 | Ventas + `veh-bdc /lead` (4.4 + POST) + Datum `leads` | D-40: `tKEfJuI-6UK2PbxYy86TX` «Forma de pago» → `r_DxfQgybW5dXUSMD8o2b` «Pedir entrada» → `BhclfFJxmijDiToJ4MjEW` «Plazo de financiamiento»; `0vuYAMvvLLqr0dLtYt-6W` «Armar lead» → `uCALQLD3XDlbM6XYmwdVs` «Registrar lead» → `InROrejwmiaUv4WQDGbiG` «Leer resultado del lead» → `ouQd_TgK_ahTSiuQvuSAl` «Guardar lead (Datum)» | A/B | construido; probado (contado y crédito) |
+| F2:Q11 | Ventas | `mfNDwz6WYZwJ91DlYcHwc` «Cierre de cotización» (mensaje D-43) | B | construido; probado |
+| F2:Q12 | Ventas → Derivar a Asesor + API de Jelou | `MMVRrOLd62_bxTk0F24-G` «Pasar contexto a Derivar» → `RBv5-zWKwDc7a-pTuP3hH` «Ir a Derivar a Asesor» → Derivar: `BpovXhFiVHkfJAIaHMFBG` «Correo del asesor» → `4_J9CT2OfdwwAxnFc9hKZ` «¿Hay correo del asesor?» → `HXTJzvYQlRXCoEAjcjVje` «Buscar operador (PMA)» → `upWvOabpXluz2IV50Fb1o` «Leer operador» → `GVYl4Gx0h7sWMVIQr5a2Q` «¿El asesor está en PMA?» → `6lOYz2isuSSxE9aLRIHp_` «Asignar al asesor (PMA)» → `NRrO3N0RyNZ-5y039Q_ym` «¿Asignación confirmada?» → `Su9Ud33wclgVWPz98U-Xi` «¿Quedó con el asesor?» → `kdwXdda08XVD4ufITEd0u` «Derivación al asesor» | B | construido (T011); asignación al asesor sin probar (C-06) |
+| F2:Q20 | Derivar a Asesor (+ mensajes de contingencia de Ventas) | `5KK48EdNxhCNQhbYU41pR` «Cola general de PMA» (4 salidas) → `AulCDqmgjCu2dazlurUCQ` «Solicitud registrada» / `PIBEVEi2VIR1Wcq2yRW_8` «Derivación a la cola»; contingencia en `InROrejwmiaUv4WQDGbiG` (incierto, indisponible, listas negras) y `dbtHz-zwZdQRqnu28CYtc` (agencias) | B | construido; cola general probada WA 01/12; caída de API sin probar |
+| F2:Q21 | Fin | `qn_3IG9XZ_QEiLRaZ6Oj4` «Despedida ventas» → `zGYVfHs4QIOj6uxlrwpDk` «Cancelar recordatorios (despedida)» → `0nRkt3MQ6eas6utcV-C5L` «Cancelar lead no gestionado» → `tQrqcVycmOkMBbwyWNVgA` «Fin despedida»; `zeQ_HzY6FMbjYSBsva-H2` «Tiempo agotado ventas»; o Derivar | B | construido |
+| T1:R1 | Ventas + tool 6956 «[Recordatorios] Definir envíos» v100 | `IW7an9CNfoWHKjOkfNEWP` «Preparar recordatorios» → `w5IdAHHuNnHG1cn6uyM4_` «Cancelar recordatorios previos» → `40zvQaEDlLsb8jRhGRs1a` «Programar recordatorios»; en la cotización `IY2NYGR7zTzgZvorQ2r12` «Reprogramar recordatorios» → `1fZ5xdnXRxbrDVTuxwrZB` «Cancelar recordatorios (cotización)» → `yw-JfcjLm_CvSH-PWr9qo` «Reprogramar (cotización)» | B | construido; probado WA 01/12 (solo desde Ventas, ver §10) |
+| T1:R2 | Ventas (configuración de la tool 6956) | `rec_horarios` = `8-20` todos los días, `America/Guayaquil`; `permitirHsm: false` (ventana de 24 h, D-45) en `IW7an9CNfoWHKjOkfNEWP` / `IY2NYGR7zTzgZvorQ2r12` | B | construido; sin probar (franja y 24 h) |
+| T1:R3 | Plantillas `vh_recordatorio_1..4` (texto de sesión) | Las envía la tool 6956 según `rec_config` (4 niveles de 60 min) | B | construido; probado WA 01/12 |
+| T1:R4 | Ventas | La respuesta (Continuar / No me interesa) llega al nodo que espera, normalmente `cVZbg6GCEAINPmb9tnxx1` «Agente Ventas» → `0zen78RVmexCMfwO1CIDQ` «Guardar acción ventas» | B | construido; «No me interesa» probado |
+| T1:R5 | Ventas | `cVZbg6GCEAINPmb9tnxx1` retoma en el punto (H-19 mitigado: se reprograma al iniciar la cotización) | B | construido; «Continuar» sin prueba limpia |
+| T1:R6 | Ventas + `veh-bdc` `/programar-no-gestionado` → diferido 240 min → `/lead-no-gestionado` | `W_Y_6R8Ghd7Y7fkW0oUyI` «¿Programar no gestionado?» → `S9WNGEScnen7XBFVP_i1-` «Programar lead no gestionado»; se cancela en `0nRkt3MQ6eas6utcV-C5L` (Ventas) y `DjYlTBxeAHPvBR3izJhq7` (Derivar) «Cancelar lead no gestionado» | A/B | construido; programar y cancelar probados 01/12; registro a las 4 h sin ver |
+| T1:R7 | Ventas / Bienvenida / Derivar + tool 6998 «[Recordatorios] Cancelar Mensajes» v19 | `qn_3IG9XZ_QEiLRaZ6Oj4` «Despedida ventas» → `zGYVfHs4QIOj6uxlrwpDk` «Cancelar recordatorios (despedida)»; en Bienvenida `D9qwFXNNe1Q_aCVfoFtsP` → `Ag9ogC835FWV4foFqqY52`; en Derivar `unpwYkb9BZjwfjEDw2kHr` «Cancelar recordatorios» | B | construido; probado WA 01/12 |
+| T1:R8 | Fin | `tQrqcVycmOkMBbwyWNVgA` «Fin despedida» | B | construido |
+
+Pasos del SOW: **37** + P0: **3** · filas: **40** (cuadra). Todas tienen un recurso construido; las que no tienen prueba completa están en `06-qa/matriz.md`.
 
 ## 10. Desvíos del plan
 | Qué | Plan decía | Se encontró | Decisión |
@@ -270,6 +287,26 @@ Filas: **40**.
 | Qué | Plan decía | Hoy | Decisión |
 |---|---|---|---|
 | Derivar a Asesor | `CONNECT` al operador por correo + cola general, 4 salidas | Un mensaje «Aquí va la asignación a PMA.» (el `CONNECT` y sus 2 mensajes se quitaron; respaldo local del archivo anterior) | Implementador, 2026-11-16, hasta V-03. **Bloquea la puerta de F5** si sigue así |
+
+**Cerrado el 01/12 (T011):** el mensaje provisional salió del flujo (30/11, `f4083b6`) y «Derivar a Asesor» asigna por la API de Jelou con respaldo `CONNECT` a la cola general (publicado `01M8RWKDWHB27B3EE5FXHV48R0`). Ya no bloquea la puerta. Lo que falta es del cliente (C-06).
+
+### Desvíos del 24/11 al 01/12 (minuta del 24/11, pruebas y T011/T012)
+| Qué | Plan / spec decía | Ahora | Decisión (quién, cuándo) | ¿Vuelve a F2/F3? |
+|---|---|---|---|---|
+| D-40 Forma de pago | No se pregunta forma de pago ni entrada (D-14/D-15; spec «Fuera de alcance») | Tras la agencia: De contado / Con crédito; con crédito, entrada (texto) y plazo (12–60 meses o «Aún no lo sé»), todo en `notas`; sin respuesta → «sin respuesta» | Minuta 24/11; implementador 30/11, sin aviso al PM | Spec: sí (HU-06 c5 y «Fuera de alcance») |
+| D-41 Consentimiento sin botones | P0 con Acepto / No acepto (regla 17, HU-02) | Aviso informativo con el enlace; aceptación al continuar; rechazo escrito → `no_acepto` y derivación | Cliente (minuta 24/11); **TL (D. B.) aprobó el 01/12**; H-01 y H-17 cerrados | Spec: sí (HU-02, RF-000, tono) |
+| D-42 SINOTRUK CAMIONES | 4 marcas (D-12) | 5.ª marca (id 1, 42 modelos); categoría por segmento y lista de modelos sin carrusel; categorías `SINOTRUK CAMIONES · <segmento>` en el Shop. El cliente dice (01/12) que es solo para pruebas; la persona decide dejarla | Minuta 24/11; implementador 30/11; persona 01/12 | Spec: sí (HU-04 c2, HU-05 c2/c4) |
+| D-43 Mensaje del asesor | «Le atenderá {nombre} de la agencia {agencia}» (F2:Q11) / «Puede escribirle al {contacto}» (F1:P8) | Nombre, agencia, dirección y teléfono (primer celular `09…`, H-22) | Minuta 24/11 | Spec: textos fijos |
+| D-44 Ficha técnica | Ficha en texto desde 4.2 | Ficha completa en la descripción del Shop; `url_ficha` (PDF) cuando el BDC la traiga; hoy un solo modelo con un valor de prueba | Minuta 24/11; implementador | no (misma capacidad) |
+| D-45 Recordatorios sin HSM | 4 recordatorios dentro de 24 h (D-16); HSM opcional fuera de 24 h | Tools de Tools Factory con `permitirHsm: false`: plantillas `vh_recordatorio_n` como mensaje de sesión; con la ventana cerrada no salen. Se reprograman al iniciar la cotización (H-19) | Implementador 01/12 | Plan: **sí, herramienta nueva** (tools compradas; V-04 no era nativo) → registrar en F3 |
+| T011 por API | `CONNECT` al operador por correo (V-03) | El nodo `CONNECT` exige un `operatorId` fijo; se busca el operador por correo y se asigna con `conversations/start` (API de Jelou); fallas → `CONNECT` cola general | Implementador 30/11 | Plan: forma distinta, misma capacidad (asignación en PMA) |
+| Recordatorios: dónde empiezan | «El usuario deja de responder en **cualquier punto**» (HU-07 c1) | Se programan al entrar a Ventas y al iniciar la cotización; un abandono en Bienvenida (aviso, celular, lista de marcas) no recibe recordatorio | Implementador (T012) | Por decidir con el TL |
+| Recordatorios: franja | 21:00 a 07:59 sin envíos (spec, S-03) | `horarios_permitidos` `8-20` America/Guayaquil | Implementador (T012) | Confirmar la semántica de `8-20` o alinear a 21:00 |
+| Lead no gestionado | Al agotar los 4 recordatorios o vencer la ventana (HU-07 c5) | Diferido fijo de 240 min desde el inicio de la cotización (con modelo); se cancela al registrar el lead, al derivar o en las despedidas | Implementador 01/12 | no (equivalente en tiempo; anotar en la spec) |
+| F1:P7 «servicio no responde» | → P20 (SOW, HU-09) | Si 4.5 falla, sigue a Ventas sin la consulta (diseño §7 fila 13) | Implementador (16/11) | Spec: alinear HU-09 con el diseño |
+| Agencias sin horario | Nombre, dirección y horario (HU-06 c4, RF-006) | La lista muestra nombre y dirección (diseño §7 «detalle T009/T010» fila 8b ya lo omitía) | — | **Bug** (QA-06-04 FAIL): corregir o pedir la excepción |
+| **H-18** (limitación aceptada 01/12) | Botones Ver catálogo / Cotizar / Agencias con cada respuesta (HU-05 c3) | Tras el carrusel del Shop el turno del AI Agent termina (también si la tool falla) y `send_interactive_message` pausa el turno: no caben ambos. El carrusel va como última acción y los botones se ofrecen en el turno siguiente; camiones sin carrusel (D-42) | Implementador 01/12, verificado por WhatsApp | no (limitación de plataforma; reportar a producto) |
+| **H-20** (abierto) | Lista de marcas con un botón legible | El agente de Bienvenida usa la pregunta como texto del botón de la lista («¿Qué»), pese a la instrucción | Abierto; después de las pruebas del 02–03/12: lista fija (bloqueante pierde el texto libre; no bloqueante sin probar) | no |
 
 ## 11. Pruebas por carril
 ### T006 — Agente de bienvenida (tester del CLI, draft de DEV, 2026-11-16)
@@ -354,6 +391,24 @@ Lo que el tester no muestra: el carrusel del Shop (la tool MCP falla con `send_m
 | 14:36 | Segunda cotización Lynk & Co; SINOTRUK AUTOS → Repuestos; → «cotizar» | V-09 (a) OK; Repuestos deriva (esperado); «cotizar» sin modelo derivó (H-14) |
 | 14:52 | SINOTRUK AUTOS → «cotizar» → U70 FULL → Cuenca | OK: carrito vaciado (clean_cart), carrusel, un producto, lead registrado sin id_agencias/id_asesor (TESTCLARO), Datum, cierre |
 
+### Pruebas del 30/11 y 01/12 (minuta 24/11, T011, T012, T013)
+Tester del CLI sobre el borrador (sesiones sintéticas del canal DEV, cédulas y celulares ficticios) y rondas por WhatsApp Web (Claude in Chrome) desde el número del implementador. Detalle por criterio en `06-qa/matriz.md`.
+| Fecha | Ruta | Qué se probó | Resultado | Evidencia |
+|---|---|---|---|---|
+| 30/11 | CLI | Rechazo escrito del consentimiento («no acepto que usen mis datos») | Rechazo guardado, acuse, derivación; no pide celular | sesiones `0ad33bde-13f7-454b-8e70-3430b775390f` (`KCG_Wkm34g5bcZZlJvXhd`), `eb50da1b-32bc-46b4-b8ae-e41324b4002b` (`uXbXJpOQpKJwHnQfO8gfV`) |
+| 30/11 | CLI | Camiones: categorías (6) en lista, modelos con precio y ficha, «Ver más modelos» | OK tras corregir títulos ≤ 24 (`04c6a50`) | `F-LFvouWhBwA-Itdl9vBL`, `6HqeQUOVlJ1FrP2E_Xc3-`, `8GjykW_eYJ2ENAD_w93Eb` |
+| 30/11 | CLI | Cotización con crédito de punta a punta (cédula → Quito → agencia → crédito → entrada → plazo → lead) | Lead TESTCLARO con pago, entrada y plazo en `notas`; el mensaje provisional de D-29 todavía salía (corregido en `f4083b6`) | sesión `e347b2ab-45d7-45f0-80f2-1d444ff52343`, ejecución `owLXG_e7LIg_je0DKP8jz` |
+| 30/11 | WA (1) | Marcas (5), camiones por categoría, lista tracto con «Ver más», ficha, contexto del modelo | OK; la IA ponía conteos falsos en las categorías → corregido (`21820d3`) y verificado | publicaciones `01M8Q4AY2QZ94A3Z3C3JWQPGJ2`, `01M8Q54RA396WJ026QW825BV06` |
+| 30/11 | WA (2) | Cotización con crédito; mensaje del asesor completo (D-43); aviso sin botones con el consentimiento borrado (D-41); carrusel LYNK & CO | OK; tras el carrusel no llegaban los botones (H-18); botón de listas cortado y «En breve continuará» repetido → corregidos | `01M8Q5WBWZKP6WSN4MYTYBW8VG` |
+| 30/11 | WA | T013 parte 2: no interés / agresivo en la cédula | Despedida con disculpa, sin repetir la pregunta | `01M8Q6SCECMGYA3EVEVRYV3K3M` |
+| 30/11 | CLI | T011: búsqueda de operador por correo (`GET /v2/operators`) | Devuelve el operador | nodo `HXTJzvYQlRXCoEAjcjVje` |
+| 01/12 | LOG | Sincronización del Shop (H-16) | Cron de las 11:00 UTC: camiones creados, 6 categorías por segmento (53 productos) | logs de `veh-bdc` |
+| 01/12 | WA | Cotización de contado; Derivar con asesor que no es operador | Lead registrado; el POST devuelve solo `id_prospecto` y `resultado`; cola general | `01M8RWKDWHB27B3EE5FXHV48R0` |
+| 01/12 | WA | Recordatorios a 2 min (solo prueba) | 1.º 12:45, 2.º 12:47; «No me interesa» despide y corta; vuelto a 60 min | `37e70fd` → `9476aa4` |
+| 01/12 | WA | H-21, H-19, H-18, H-22 | H-21 y H-22 corregidos; H-19 mitigado; H-18 aceptado como limitación | publicaciones hasta `01M8SK6GPBJKTB9G5RKQ29JZJB` y las de `8269789`/`bfb34b1` |
+| 01/12 | WA + LOG | T012 c5: lead no gestionado (KEYTON, sin llegar a PMA) | `no_gestionado_programado` (240 min) al pedir la cédula; `no_gestionado_cancelado` (1) con «no me interesa» | `deploy_01m8snnbnned8b05ct2fxfcg6x` |
+| 01/12 | WA | Carrusel KEYTON (1 tarjeta, V-08) | Llega | — |
+
 ## 12. Pre-auditoría
 (se llena antes de la puerta)
 
@@ -383,6 +438,21 @@ Lo que el tester no muestra: el carrusel del Shop (la tool MCP falla con `send_m
 | 2026-11-24 | H-15: carrusel por categoría de la marca | main (ver git log) | 0 hallazgos (8 workflows) | publicado en DEV por la persona: `01M873M153XAV58688RKAC97H5` (15:43 UTC) | T026 | Ronda 15:34 UTC; tester: category = queries = marca |
 | 2026-11-24 | T013 (1/2): agrupar mensajes 2 s en los agentes de Bienvenida y Ventas (V-05) | main (ver git log) | 0 hallazgos (8 workflows) | publicado en DEV por la persona: `01M874FFRS4MT2P0ZYFQMS42GM` (15:58 UTC) | T013 | Nativo del AI Agent (messageGrouping); no se usa el acumulador del bot |
 | 2026-11-24 | D-39: espera de agrupación 10 s | main (ver git log) | 0 hallazgos (8 workflows) | publicado en DEV por la persona: `01M874M0CA8592CB2Y9WZ7JDD1` (16:01 UTC) | T013 | Antes 2 s |
+| 2026-11-30 | Minuta del 24/11 en Bienvenida y Ventas: D-40, D-41, D-43, camiones por segmento (D-42), ficha y contexto del vehículo; respaldo `claude-haiku-5.5` (H-09) | main `3a1a09e` | 0 hallazgos; `basico` sin infracciones | draft | — | H-16 hallado (sync del Shop con 404 desde el 25/11) |
+| 2026-11-30 | `veh-bdc`: H-16 (`upsert_by_sku`), ficha completa en el Shop, `url_ficha`, categoría por segmento | main `1b44a2e` (+ `c72fb23`, `55feade`, `f0e4ace`) | — | desplegado por la persona `deploy_01m8q31c26edctwws6svdrehj8`; tools Consultar modelos 1.0.2 y Buscar vehículos 1.0.1 publicadas por la persona; Ventas apunta a ellas (`314c8ff`) | T027 | 55 pruebas en verde |
+| 2026-11-30 | Correcciones de las pruebas con el tester (silencio sin productos en camiones, categorías, teléfono del asesor, marcador D-29 visible, fecha del consentimiento); camiones con lista; títulos ≤ 24 | main `f4083b6`, `b1a5415`, `04c6a50` | 0 hallazgos | draft | — | clean_cart responde 404 en el tester |
+| 2026-11-30 | Publicación de la minuta 24/11 + correcciones | — | 0 hallazgos | publicado por la persona: `01M8Q4AY2QZ94A3Z3C3JWQPGJ2` (21:03 UTC) | — | Sigue la ronda por WhatsApp Web |
+| 2026-11-30 | Categorías de camiones sin conteo inventado | main `21820d3` | 0 hallazgos | **publicado por el agente** (permiso solo para DEV): `01M8Q54RA396WJ026QW825BV06` (21:18 UTC) | — | Desde aquí el agente publica DEV |
+| 2026-11-30 | Botón de listas con texto fijo; cierre de cotización sin la línea repetida | main `543a7c3` | 0 hallazgos | `01M8Q5WBWZKP6WSN4MYTYBW8VG` | — | H-18 visto en la ronda (2) |
+| 2026-11-30 | T013 parte 2: cierre ante no interés en la cédula; despedidas con disculpa | main `1b56f80` | 0 hallazgos | `01M8Q6SCECMGYA3EVEVRYV3K3M` | T013 | Verificado por WhatsApp |
+| 2026-11-30 | T015: reporte de costos; camiones con búsqueda por segmento y bloque de contexto al final del prompt | main `894975a` | 0 hallazgos | publicado (con el lote del día) | T015 | `costos-t015-2026-11-30.html`; 2 de 5 recomendaciones aplicadas; la 1 (recortar Consultar modelos) no se aplica (persona, 01/12) |
+| 2026-11-30 | T011: Derivar asigna al teleasesor (primero con Datum `operadores_pma`, luego por la API de Jelou) con cola general de respaldo | main `faf3ca5` → `dd013b6` | 0 hallazgos | draft (no se publicó: crearía conversaciones reales en la bandeja del cliente) | T011 | `GET /v2/operators` verificado con el tester |
+| 2026-11-30 | T012: recordatorios con Tools Factory (Definir envíos v100, Cancelar Mensajes v19); plantillas `vh_recordatorio_1..4` enviadas a Meta (47847–47850) | main `031ab93` | 0 hallazgos | draft | — | Plantillas PENDING |
+| 2026-12-01 | H-16 verificado; plantillas aprobadas (1 UTILITY, 2–4 MARKETING); Datum `operadores_pma` borrada (con confirmación) | — | — | publicado DEV con T011 y T012: `01M8RWKDWHB27B3EE5FXHV48R0` | T011, T012 | La persona cierra a mano en PMA las conversaciones de prueba |
+| 2026-12-01 | C-06: `veh-bdc` registra los nombres de campos del POST (sin valores) y pasa `correo_asesor_bdc`; Ventas lo prefiere | main `a153973` | 0 hallazgos | Ventas publicado con el lote del día; `veh-bdc` lo lleva en `deploy_01m8snnbnned8b05ct2fxfcg6x` (desplegado desde `main` posterior) | — | Prueba: el POST devuelve solo `id_prospecto` y `resultado` |
+| 2026-12-01 | Recordatorios a 2 min (solo prueba) → de vuelta a 60 min con la marca de la conversación; `permitirHsm: false` (D-45); se reprograman al cotizar (H-19); H-21 | main `37e70fd`, `9476aa4`, `a2c5481`, `a765b58`, `b0fdb8b` | 0 hallazgos | publicaciones del día hasta `01M8SK6GPBJKTB9G5RKQ29JZJB` | T012 | 0 HSM en el bot DEV |
+| 2026-12-01 | TL (D. B.) aprobó D-41: H-01 y H-17 cerrados | — | — | — | — | Ya no bloquean F6 |
+| 2026-12-01 | H-18 (carrusel como última acción; limitación aceptada), H-22 (primer celular del asesor), T012 c5 (lead no gestionado a 240 min) | main `8269789`, `4d9aa82`, `bfb34b1` | 0 hallazgos | publicado en DEV (agente); `veh-bdc` desplegado por la persona `deploy_01m8snnbnned8b05ct2fxfcg6x` | T012 | Programar y cancelar verificados por WhatsApp y logs; falta ver un registro real a las 4 h |
 
 ### Prueba manual del implementador sobre la versión anterior de DEV (2026-11-16, 20:51–20:53 hora de Ecuador)
 Conversación por WhatsApp en el canal DEV (número de prueba del implementador, enmascarado). Ejecución de Bienvenida `GwHgZm1CpjVi0480hpVfG`.

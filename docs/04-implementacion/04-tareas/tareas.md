@@ -71,27 +71,26 @@ Horas del SOW: 126 (21 días × 6 h) · F0 a F8 sin estabilización: 340 h · **
 ## Espejo ClickUp
 | ID | ClickUp | Responsable | SP estimado | SP real | Sprint | Estado |
 |---|---|---|---|---|---|---|
-| T001 | 1dfg0rkn7ck | Jelou (H. T.) | 1 | | | hecho (espejo en main 55efa7b) |
+| T001 | 1dfg0rkn7ck | Jelou (H. T.) | 1 | 1 | | hecho (espejo en main 55efa7b) |
 | T002 | 1dfg0rkn7cm | Jelou (H. T.) | 5 | | | hecho (D-28 en 0aef523) |
 | T003 | 1dfg0rkn7cn | Jelou (H. T.) | 3 | | | hecho (link definitivo D-31, 24/11) |
-| T004 | 1dfg0rkn7cp | Jelou (H. T.) | 3 | | | hecho; V-06 abierto (anuncio real) |
+| T004 | 1dfg0rkn7cp | Jelou (H. T.) | 3 | 3 | | hecho; V-06 abierto (anuncio real) |
 | T005 | 1dfg0rkn7cq | Jelou (H. T.) | 5 | | | hecho |
 | T006 | 1dfg0rkn7cr | Jelou (H. T.) | 5 | | | hecho; H-08 abierto |
 | T007 | 1dfg0rkn7ct | Jelou (H. T.) | 3 | | | hecho |
-| T008 | 1dfg0rkn7cu | Jelou (H. T.) | 3 | | | hecho (reemplazado por T026) |
-| T026 | por crear | Jelou | 3 | | | hecho salvo KEYTON (V-08) |
-| T027 | por crear | Jelou | 3 | | | to do |
+| T008 | 1dfg0rkn7cu | Jelou (H. T.) | 3 | 3 | | hecho (reemplazado por T026) |
+| T026 | 1dfg0rkrpky | Jelou (H. T.) | 3 | 3 | | hecho (KEYTON verificado 01/12; H-18 limitación aceptada) |
 | T009 | 1dfg0rkn7cv | Jelou (H. T.) | 3 | 3 | | hecho (verificado por WhatsApp 24/11) |
 | T010 | 1dfg0rkn7cw | Jelou (H. T.) | 5 | 8 | | hecho (verificado por WhatsApp 24/11; V-09 b en pruebas conjuntas) |
-| T011 | 1dfg0rkn7cx | Jelou (H. T.) | 3 | | | hecho en DEV 01/12 (API de PMA por correo + cola general); falta que Vehicentro cree los teleasesores (C-06) |
-| T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | | | hecho en DEV 01/12: recordatorios sin HSM (reprogramados en cotización) y lead no gestionado a 4 h (programar/cancelar verificados) |
-| T013 | 1dfg0rkn7cz | Jelou (H. T.) | 3 | | | hecho 30/11 (agrupar 10 s D-39; cierre ante no interés en agentes y cédula; verificado por WhatsApp) |
+| T011 | 1dfg0rkn7cx | Jelou (H. T.) | 3 | 5 | | hecho en DEV 01/12 (API de PMA por correo + cola general); falta que Vehicentro cree los teleasesores (C-06) |
+| T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | 8 | | hecho en DEV 01/12: recordatorios sin HSM (reprogramados en cotización) y lead no gestionado a 4 h (programar/cancelar verificados) |
+| T013 | 1dfg0rkn7cz | Jelou (H. T.) | 3 | 2 | | hecho 30/11 (agrupar 10 s D-39; cierre ante no interés en agentes y cédula; verificado por WhatsApp) |
 | T014 | 1dfg0rkn7d0 | Jelou (H. T.) | 2 | | | hecho |
-| T015 | 1dfg0rkn7d1 | Jelou (H. T.) | 2 | | | hecho 30/11 (reporte de costos; 2 de 5 recomendaciones aplicadas) |
+| T015 | 1dfg0rkn7d1 | Jelou (H. T.) | 2 | 2 | | hecho 30/11 (reporte de costos; 2 de 5 recomendaciones aplicadas) |
 | [C] términos | 1dfg0rkn7d2 | Cliente | — | — | — | complete (D-31, 24/11) |
 | [C] id_conexion | 1dfg0rkn7d3 | Cliente | — | — | — | waiting on client |
 | [C] teleasesores PMA | 1dfg0rkn7d4 | Cliente | — | — | — | waiting on client |
 | T016–T024 | 1dfg0rkn7d5 … 1dfg0rkn7dd | Jelou (H. T.) | 2 c/u | | | to do |
 | T025 | 1dfg0rkn7de | Jelou (H. T.) | 3 | | | to do |
-| T027 | 1dfg0rkq4wd | Jelou (H. T.) | 3 | | | hecho (sync verificado 01/12: 52 vehículos, 5 marcas) |
+| T027 | 1dfg0rkq4wd | Jelou (H. T.) | 3 | 5 | | hecho (sync verificado 01/12: 52 vehículos, 5 marcas) |
 | F7 / F8 / F9 / F10 | 1dfg0rkjr64 / 65 / 66 / 67 | Jelou (H. T.) | 3 / 2 / 5 / 2 | | | to do |
