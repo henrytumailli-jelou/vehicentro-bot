@@ -84,7 +84,7 @@ Horas del SOW: 126 (21 días × 6 h) · F0 a F8 sin estabilización: 340 h · **
 | T009 | 1dfg0rkn7cv | Jelou (H. T.) | 3 | 3 | | hecho (verificado por WhatsApp 24/11) |
 | T010 | 1dfg0rkn7cw | Jelou (H. T.) | 5 | 8 | | hecho (verificado por WhatsApp 24/11; V-09 b en pruebas conjuntas) |
 | T011 | 1dfg0rkn7cx | Jelou (H. T.) | 3 | | | hecho en DEV 01/12 (API de PMA por correo + cola general); falta que Vehicentro cree los teleasesores (C-06) |
-| T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | | | en curso: recordatorios probados por WhatsApp 01/12 (sin HSM, reprogramados en cotización); falta lead no gestionado (c5) |
+| T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | | | hecho en DEV 01/12: recordatorios sin HSM (reprogramados en cotización) y lead no gestionado a 4 h (programar/cancelar verificados) |
 | T013 | 1dfg0rkn7cz | Jelou (H. T.) | 3 | | | hecho 30/11 (agrupar 10 s D-39; cierre ante no interés en agentes y cédula; verificado por WhatsApp) |
 | T014 | 1dfg0rkn7d0 | Jelou (H. T.) | 2 | | | hecho |
 | T015 | 1dfg0rkn7d1 | Jelou (H. T.) | 2 | | | hecho 30/11 (reporte de costos; 2 de 5 recomendaciones aplicadas) |

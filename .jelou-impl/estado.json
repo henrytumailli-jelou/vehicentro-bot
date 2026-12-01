@@ -970,6 +970,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "H-18 probado por WhatsApp: los botones antes del carrusel pausan el turno y el carrusel no sale; se vuelve a carrusel como última acción (verificado). H-22 corregido. T012 c5 (lead no gestionado) conectado y publicado; falta desplegar veh-bdc (la persona)."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "veh-bdc desplegado con lead no gestionado (deploy_01m8snnbnned8b05ct2fxfcg6x). Verificado por WhatsApp (KEYTON, sin llegar a PMA): al pedir la cédula no_gestionado_programado (240 min) y con «no me interesa» no_gestionado_cancelado (cancelados: 1). Falta ver un registro real a las 4 h."
     }
   ],
   "puntos": {
