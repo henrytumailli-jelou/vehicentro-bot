@@ -308,7 +308,28 @@
       "fase": 5,
       "tipo": "limitación de plataforma",
       "descripcion": "Tras search_and_send_products_webview (carrusel del Shop) el turno del AI Agent termina aunque la herramienta falle (no_products_found): el usuario queda sin respuesta. Visto 4 de 4 con camiones (30/11). Camiones pasan a lista interactiva (D-42). En las otras marcas el riesgo sigue si el Shop no tiene la categoría.",
-      "estado": "mitigado en camiones (b1a5415, 04c6a50); confirmar con producto/jelou-expert"
+      "estado": "mitigado 01/12 (8269789): el mensaje con botones va antes del carrusel; falta verlo por WhatsApp"
+    },
+    {
+      "id": "H-19",
+      "fase": 5,
+      "tipo": "defecto (recordatorios)",
+      "descripcion": "Los recordatorios se programaban una sola vez al entrar a Ventas y no se reiniciaban con la actividad: uno salió en plena cotización (prueba a 2 min) y, al tocar su botón mientras el bot esperaba la forma de pago, la plataforma respondió «Se ha cancelado la solicitud».",
+      "estado": "mitigado 01/12: se reprograman al iniciar la cotización (a765b58); con 60 min el riesgo es bajo. Pendiente: reprogramar en más pasos si hace falta."
+    },
+    {
+      "id": "H-20",
+      "fase": 5,
+      "tipo": "defecto (IA)",
+      "descripcion": "El botón de la lista de marcas del agente de Bienvenida sigue saliendo cortado («¿Qué»): la IA usa la pregunta como texto del botón pese a la instrucción.",
+      "estado": "abierto: propuesta lista de marcas determinista (regla 12); decide la persona"
+    },
+    {
+      "id": "H-21",
+      "fase": 5,
+      "tipo": "defecto (Ventas)",
+      "descripcion": "(a) El agente terminaba cotizar sin id_modelo y se saltaba la cédula; (b) Derivar usaba el asesor_correo de una cotización anterior.",
+      "estado": "corregido y publicado 01/12 (b0fdb8b)"
     }
   ],
   "skills": {
@@ -459,6 +480,12 @@
       "ver": "docs/00-cliente/decisiones.md D-40 a D-44",
       "decidio": "implementador (acuerdos de la minuta del 24/11 con el cliente)",
       "nota": "D-40 forma de pago/entrada/plazo en notas (reemplaza D-14/D-15); D-41 consentimiento sin botones, aceptación al continuar (choca con la regla 17); D-42 marca SINOTRUK CAMIONES con categorías por segmento; D-43 mensaje del asesor completo; D-44 ficha técnica en el Shop y PDF."
+    },
+    {
+      "fecha": "2026-12-01",
+      "ver": "docs/00-cliente/decisiones.md D-45",
+      "decidio": "implementador",
+      "nota": "Recordatorios sin HSM (permitirHsm false): solo dentro de la ventana de 24 h; sin costo de plantilla."
     }
   ],
   "insumos_pendientes": [
@@ -508,13 +535,13 @@
       "id": "C-06",
       "insumo": "Teleasesores como operadores de PMA con el correo del BDC",
       "responsable": "Cliente / Jelou",
-      "estado": "entregado",
+      "estado": "parcial",
       "modo": "esperar",
       "hu": [
         "HU-06"
       ],
       "clickup_tarea": "1dfg0rkn7d4",
-      "nota": "2026-11-18: el cliente indica que los teleasesores están creados en la bandeja de Jelou con el mismo correo del BDC y que el POST del lead devuelve el correo del asesor como variable de salida (D-33; documento actualizado adjunto al correo, sin revisar aún). La minuta del 18/11 deja «crear usuarios asesores en PMA» pendiente de definir qué usuarios. Se verifica en V-03. 2026-12-01: el cliente confirma que el POST del lead devuelve email_asesor; el asesor del ejemplo existe como operador en PMA. veh-bdc ya lo toma (correo_asesor_bdc, desplegado 01/12). Falta verlo en una cotización real."
+      "nota": "2026-11-18: el cliente indica que los teleasesores están creados en la bandeja de Jelou con el mismo correo del BDC y que el POST del lead devuelve el correo del asesor como variable de salida (D-33; documento actualizado adjunto al correo, sin revisar aún). La minuta del 18/11 deja «crear usuarios asesores en PMA» pendiente de definir qué usuarios. Se verifica en V-03. 2026-12-01: el cliente confirma que el POST del lead devuelve email_asesor; el asesor del ejemplo existe como operador en PMA. veh-bdc ya lo toma (correo_asesor_bdc, desplegado 01/12). Falta verlo en una cotización real. 2026-12-01 (prueba): solo el asesor del ejemplo existe en PMA; los de Quito Granados y Quito Naciones Unidas no."
     },
     {
       "id": "C-07",
@@ -913,6 +940,14 @@
     {
       "fecha": "2026-12-01",
       "evento": "Respuesta del cliente (J. R.): sin reunión de seguimiento, directo a pruebas 02–03/12; POST del lead devuelve email_asesor; camiones solo para pruebas (falta parametrizar en el BDC); fichas PDF de autos, camionetas y LYNK & CO hoy; campañas de prueba en camino; 4 participantes. Borrador al cliente para coordinar horario de las pruebas y pedir celulares."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Prueba por WhatsApp: recordatorios cada 2 min OK (1.º 12:45, 2.º 12:47), «No me interesa» se despide y corta; variable corregida (marca actual). 0 HSM en el bot DEV → salen como mensaje de sesión; se fija permitirHsm false (a2c5481). Recordatorios de vuelta a 60 min. Cotización de contado con lead registrado; Derivar → cola general (asesor no está en PMA). Corregidos H-21 y reprogramación al iniciar la cotización (H-19). H-18 mitigado. Publicaciones DEV de hoy hasta 01M8SK6GPBJKTB9G5RKQ29JZJB."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Decisiones de la persona: SINOTRUK CAMIONES se queda en el bot pese a que el cliente dice que es solo para pruebas; no se aplica la recomendación 1 de costos (recortar Consultar modelos). Aviso a TL por H-17 dejado como borrador de Slack."
     }
   ],
   "puntos": {
@@ -1223,13 +1258,13 @@
       "id": "V-03",
       "fase": 5,
       "que": "CONNECT asigna a un operador por su correo",
-      "estado": "pendiente"
+      "estado": "parcial 01/12: búsqueda por correo y cola general OK; los asesores de los leads de prueba (Quito Granados, Quito Naciones Unidas) no son operadores de PMA → cola general. Falta que Vehicentro cree los teleasesores."
     },
     {
       "id": "V-04",
       "fase": 5,
       "que": "Recordatorio por inactividad nativo con máximo 4 envíos y franja horaria",
-      "estado": "pendiente"
+      "estado": "confirmado 01/12 con tools de Tools Factory: recordatorios llegan, «No me interesa» corta los siguientes; permitirHsm false (0 HSM en DEV)"
     },
     {
       "id": "V-05",
@@ -1257,7 +1292,7 @@
       "fase": 5,
       "que": "El carrusel del Shop (search_and_send_products_webview con presentation=carousel, app Jelou Shop por MCP) llega por WhatsApp desde Ventas, también con 1 tarjeta (KEYTON)",
       "prueba": "Ronda por WhatsApp en el canal DEV: «ver catálogo» de KEYTON y de LYNK & CO",
-      "estado": "parcial: carrusel LYNK & CO y elección de modelo (H-07) confirmados por WhatsApp el 17/11; falta KEYTON (1 tarjeta) | 30/11: el Shop tendrá camiones por segmento (D-42); 32 de 42 camiones sin imagen",
+      "estado": "confirmado 01/12: KEYTON (1 tarjeta) llega por WhatsApp",
       "resultado": "2026-11-17: push OK y chequeo 0. En el tester, search_products respondió «No hay una tienda registrada»; el agente usó el respaldo (Consultar modelos) y respondió en texto. Falta publicar DEV y probar por WhatsApp para saber si es el tester o la asociación tienda-canal. | 2026-11-17 14:02–14:03 UTC, WhatsApp DEV: en el canal real search_products SÍ encuentra la tienda (lo del tester era limitación del tester) y devuelve los 5 LYNK & CO, pero solo como datos para el agente (sin imágenes y sin enviar mensaje). No hay carrusel. El agente respondió «Catálogo LYNK & CO enviado» porque el prompt decía que la tool envía el catálogo visual (defecto del prompt, D-30)."
     },
     {

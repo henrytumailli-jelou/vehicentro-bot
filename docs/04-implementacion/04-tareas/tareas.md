@@ -83,8 +83,8 @@ Horas del SOW: 126 (21 días × 6 h) · F0 a F8 sin estabilización: 340 h · **
 | T027 | por crear | Jelou | 3 | | | to do |
 | T009 | 1dfg0rkn7cv | Jelou (H. T.) | 3 | 3 | | hecho (verificado por WhatsApp 24/11) |
 | T010 | 1dfg0rkn7cw | Jelou (H. T.) | 5 | 8 | | hecho (verificado por WhatsApp 24/11; V-09 b en pruebas conjuntas) |
-| T011 | 1dfg0rkn7cx | Jelou (H. T.) | 3 | | | construido en draft 30/11 (CONNECT por operador + cola general); falta publicar y V-03 (correos del BDC en PMA) |
-| T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | | | en curso: construido en draft 30/11 (tools de recordatorios + plantillas PENDING); faltan validación 24 h y lead no gestionado |
+| T011 | 1dfg0rkn7cx | Jelou (H. T.) | 3 | | | hecho en DEV 01/12 (API de PMA por correo + cola general); falta que Vehicentro cree los teleasesores (C-06) |
+| T012 | 1dfg0rkn7cy | Jelou (H. T.) | 5 | | | en curso: recordatorios probados por WhatsApp 01/12 (sin HSM, reprogramados en cotización); falta lead no gestionado (c5) |
 | T013 | 1dfg0rkn7cz | Jelou (H. T.) | 3 | | | hecho 30/11 (agrupar 10 s D-39; cierre ante no interés en agentes y cédula; verificado por WhatsApp) |
 | T014 | 1dfg0rkn7d0 | Jelou (H. T.) | 2 | | | hecho |
 | T015 | 1dfg0rkn7d1 | Jelou (H. T.) | 2 | | | hecho 30/11 (reporte de costos; 2 de 5 recomendaciones aplicadas) |
@@ -93,5 +93,5 @@ Horas del SOW: 126 (21 días × 6 h) · F0 a F8 sin estabilización: 340 h · **
 | [C] teleasesores PMA | 1dfg0rkn7d4 | Cliente | — | — | — | waiting on client |
 | T016–T024 | 1dfg0rkn7d5 … 1dfg0rkn7dd | Jelou (H. T.) | 2 c/u | | | to do |
 | T025 | 1dfg0rkn7de | Jelou (H. T.) | 3 | | | to do |
-| T027 | 1dfg0rkq4wd | Jelou (H. T.) | 3 | | | en curso (código en main 7088bd3; falta SHOP_API_KEY y despliegue) |
+| T027 | 1dfg0rkq4wd | Jelou (H. T.) | 3 | | | hecho (sync verificado 01/12: 52 vehículos, 5 marcas) |
 | F7 / F8 / F9 / F10 | 1dfg0rkjr64 / 65 / 66 / 67 | Jelou (H. T.) | 3 / 2 / 5 / 2 | | | to do |

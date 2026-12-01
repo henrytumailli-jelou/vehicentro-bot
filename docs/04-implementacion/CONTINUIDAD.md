@@ -1,6 +1,6 @@
 # Vehicentro · Dónde quedamos (para continuar el trabajo)
 
-Actualizado: 2026-11-30 · Personas por rol o iniciales (regla 5). El detalle de cada punto está en los archivos enlazados; este documento es el mapa.
+Actualizado: 2026-12-01 · Personas por rol o iniciales (regla 5). El detalle de cada punto está en los archivos enlazados; este documento es el mapa.
 
 ## 1. El proyecto en una línea
 Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»), Fase 1: bienvenida y enrutamiento por marca, catálogo (Jelou Shop) y agencias, registro del lead en el BDC del cliente y asignación al teleasesor en PMA. Va por **partner** (Claro).
@@ -18,9 +18,10 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 
 ## 3. Estado actual
 - **Fase: F5 (construcción).** Puertas F0–F4 aprobadas el 16/11 (TL D. B.; PM J. C.). F3 reabierta por D-30 (ratifica el TL en la puerta de F5).
-- **Hecho:** T001–T010, T014, T026, T027 (sync diario; arreglado el 30/11, H-16), D-32 en `veh-bdc`, T013 parte 1 (agrupar 10 s). El 30/11, acuerdos de la minuta del 24/11 en el draft de DEV (D-40 a D-44): aviso de privacidad sin botones, forma de pago/entrada/plazo, mensaje completo del asesor, SINOTRUK CAMIONES (quinta marca) por segmento, ficha técnica en el Shop. Probado con el tester el 30/11 (cotización con crédito, rechazo de datos, contexto).
-- **Pendiente de la persona:** desplegar `veh-bdc` (main 1b44a2e), push de las tools Consultar modelos y Buscar vehículos (`url_ficha`), publicar DEV, avisar al TL de D-41 (regla 17).
-- **Siguiente:** ronda por WhatsApp con Claude in Chrome (`jelou-qa-whatsapp`, ruta A), T011 (CONNECT real; falta V-03/C-06), T012 (recordatorios), T013 parte 2, T015, QA T016–T025. Pedir al cliente: imágenes de 32 camiones, URLs de fichas PDF, características KEYTON (C-07), personas para las pruebas (C-09), correos de teleasesores.
+- **Hecho (al 01/12):** T001–T011, T013–T015, T026, T027; acuerdos de la minuta 24/11 (D-40 a D-45). DEV publicado y probado por WhatsApp: consentimiento sin botones, cotización contado/crédito, asesor completo, camiones por segmento, ficha, recordatorios (sin HSM), asignación por API de PMA con cola general.
+- **Abierto:** T012 c5 (lead no gestionado, en construcción en veh-bdc), H-17 (TL), H-20 (botón de lista de marcas cortado), H-18 por verificar, C-06 (teleasesores en PMA), QA T016–T025.
+- **Cliente (01/12):** sin reunión; pruebas asistidas 02–03/12 con 4 personas de Vehicentro (horario por confirmar). Camiones solo para pruebas.
+- **Ojo en pruebas:** cada cotización deriva a PMA; si el asesor no es operador cae en la cola general y el número queda bloqueado hasta cerrar la conversación.
 - **Fechas comprometidas con el cliente (correo 05/11):** pruebas asistidas 02–03/12 · producción 08/12. Seguimiento con el cliente los martes 11:00–11:30.
 - **Repo:** `main` = espejo de DEV + `functions/veh-bdc` + `scripts/shop-catalogo`; `vehicentro-sow-hu` = docs y estado.
 
