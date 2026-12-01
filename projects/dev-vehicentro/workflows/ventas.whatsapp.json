@@ -84,6 +84,31 @@
       ]
     },
     {
+      "id": "1fZ5xdnXRxbrDVTuxwrZB",
+      "title": "Cancelar recordatorios (cotización)",
+      "configuration": {
+        "input": {
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Cancelar recordatorios (cotización)",
+        "toolId": 6998,
+        "version": "19",
+        "toolData": {
+          "toolId": 6998,
+          "toolName": "Cancelar recordatorios previos",
+          "thumbnail": 1,
+          "workflowId": 35972,
+          "versionIndex": 19
+        },
+        "variable": "recCancelResult"
+      },
+      "type": "TOOL",
+      "position": [
+        4202,
+        3533
+      ]
+    },
+    {
       "id": "2jcDyil_f3mNH7BzKw7dz",
       "title": "¿Más de una página?",
       "configuration": {
@@ -779,6 +804,20 @@
       ]
     },
     {
+      "id": "IY2NYGR7zTzgZvorQ2r12",
+      "title": "Reprogramar recordatorios",
+      "configuration": {
+        "title": "Reprogramar recordatorios",
+        "content": "// T012 (HU-07): 4 recordatorios cada 1 h, solo de 08:00 a 20:00 (Ecuador), con las plantillas vh_recordatorio_1..4.\n// Sin HSM: dentro de la ventana de 24 h salen como mensaje de sesión (no se cobran como plantilla);\n// con la ventana cerrada no se envían (HU-07 c3, sin costo de marketing).\nconst limpio = (s) => String(s || '').replace(/[\"\\\\\\r\\n\\t]/g, ' ').replace(/\\s+/g, ' ').trim();\n// Al iniciar la cotización el cliente está activo: se reinicia el reloj y ya hay modelo elegido.\nconst vehiculo = limpio($memory.get('modelo_nombre', '')) || limpio($memory.get('marca_nombre_ventas', '')) || limpio($memory.get('consulta_vehiculo', '')) || 'vehículo de su interés';\nconst MINUTOS = 60; // HU-07 c1 (en la prueba del 01/12 se usó 2)\nconst config = {};\n[1, 2, 3, 4].forEach((n) => {\n  config[String(n)] = { tiempoEnMinutos: MINUTOS, permitirHsm: false, nombrePlantilla: `vh_recordatorio_${n}`, parametrosPlantilla: [vehiculo.slice(0, 60)] };\n});\nconst horario = {};\nfor (let dia = 0; dia <= 6; dia++) horario[String(dia)] = ['8-20'];\n$memory.set('rec_config', JSON.stringify(config));\n$memory.set('rec_horarios', JSON.stringify(horario));",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        3814,
+        3083
+      ]
+    },
+    {
       "id": "jXpYn1DDtRpObbgvKIY55",
       "title": "¿Ya tiene asesor en la marca? (4.5)",
       "configuration": {
@@ -1334,6 +1373,34 @@
       ]
     },
     {
+      "id": "yw-JfcjLm_CvSH-PWr9qo",
+      "title": "Reprogramar (cotización)",
+      "configuration": {
+        "input": {
+          "zona_horaria": "America/Guayaquil",
+          "configuracion": "{{$memory.rec_config}}",
+          "horarios_permitidos": "{{$memory.rec_horarios}}",
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Reprogramar (cotización)",
+        "toolId": 6956,
+        "version": "100",
+        "toolData": {
+          "toolId": 6956,
+          "toolName": "Programar recordatorios",
+          "thumbnail": 1,
+          "workflowId": 35444,
+          "versionIndex": 100
+        },
+        "variable": "recDefinirResult"
+      },
+      "type": "TOOL",
+      "position": [
+        4590,
+        3533
+      ]
+    },
+    {
       "id": "zeQ_HzY6FMbjYSBsva-H2",
       "title": "Tiempo agotado ventas",
       "configuration": {
@@ -1385,6 +1452,12 @@
       "branch": "success"
     },
     {
+      "id": "_oAzn-A1TBHqmfvUtSZT8",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "output:r3uyp02PDdqiZzVKs6R0K:failed"
+    },
+    {
       "id": "-nH4pw4L0DrtcQHJdhS_U",
       "sourceId": "2jcDyil_f3mNH7BzKw7dz",
       "targetId": "iujSVM7gYCA2MKjscnLXh",
@@ -1395,6 +1468,18 @@
       "sourceId": "MMVRrOLd62_bxTk0F24-G",
       "targetId": "RBv5-zWKwDc7a-pTuP3hH",
       "branch": "default"
+    },
+    {
+      "id": "1OPOeOzhPDsV-SL9Z7x7t",
+      "sourceId": "1fZ5xdnXRxbrDVTuxwrZB",
+      "targetId": "yw-JfcjLm_CvSH-PWr9qo",
+      "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
+    },
+    {
+      "id": "213XGpbJ-m4aN9l0VAoDw",
+      "sourceId": "IY2NYGR7zTzgZvorQ2r12",
+      "targetId": "1fZ5xdnXRxbrDVTuxwrZB",
+      "branch": "success"
     },
     {
       "id": "21DAnOh87bdRbnoic8W0r",
@@ -1475,6 +1560,12 @@
       "branch": "option:p60"
     },
     {
+      "id": "8yX1rod6mGB2l8kZXfi0S",
+      "sourceId": "IY2NYGR7zTzgZvorQ2r12",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "failed"
+    },
+    {
       "id": "8zWIMLpbGun3EaWN5wU8Z",
       "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
       "targetId": "mfNDwz6WYZwJ91DlYcHwc",
@@ -1521,6 +1612,12 @@
       "sourceId": "GU-VmrvQJhdujwmvflFHz",
       "targetId": "3dny_XZ7AOumv7nh3sDnD",
       "branch": "condition:c_ced_reintento"
+    },
+    {
+      "id": "bFQxp6aEVKgv9G4ptqLdD",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "output:Bm_Rvh-bBLt5gGpS8NLoi:success"
     },
     {
       "id": "bhGVPzUXXZLJvjd1NTs_s",
@@ -1575,6 +1672,18 @@
       "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
       "targetId": "40zvQaEDlLsb8jRhGRs1a",
       "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
+    },
+    {
+      "id": "er3DLad2E9eZ0g7AtSsms",
+      "sourceId": "1fZ5xdnXRxbrDVTuxwrZB",
+      "targetId": "yw-JfcjLm_CvSH-PWr9qo",
+      "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
+    },
+    {
+      "id": "eTejhVKrre9fwCy07K614",
+      "sourceId": "1fZ5xdnXRxbrDVTuxwrZB",
+      "targetId": "yw-JfcjLm_CvSH-PWr9qo",
+      "branch": "output:4F-8sBeJyKSc2QlNv0uBe:failed"
     },
     {
       "id": "f8i3ZaGCx8dajHzsS4vvP",
@@ -1661,6 +1770,12 @@
       "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
     },
     {
+      "id": "KgXS1uWTPnBBShc423zcm",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "output:wEpzwv8EBVBy71KsIHxM4:failed"
+    },
+    {
       "id": "l6t_t9nHonf4tM9V17Y9O",
       "sourceId": "tKEfJuI-6UK2PbxYy86TX",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
@@ -1688,12 +1803,6 @@
       "id": "MRharWUwptCU-FXc9udMc",
       "sourceId": "jXpYn1DDtRpObbgvKIY55",
       "targetId": "O3nen0X-H_-w3YTaVdt47",
-      "branch": "success"
-    },
-    {
-      "id": "O4kwNJYBO3_-OBO_QgHYm",
-      "sourceId": "M6aOwJpOpAvwGbJdL0xW4",
-      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
       "branch": "success"
     },
     {
@@ -1733,10 +1842,22 @@
       "branch": "expire"
     },
     {
+      "id": "RazP-smxNAj3HR8qw7ANs",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "output:aKw0UgmWVT0gZ3AqirfR8:failed"
+    },
+    {
       "id": "Rcg-nCvTTZ_ob62HFAnIv",
       "sourceId": "0jZJL1I25ZdKpz8MUm6Ek",
       "targetId": "d4w-mjoBxpvL7L7wii7kG",
       "branch": "default"
+    },
+    {
+      "id": "RMt5MB4TRPjEy8ezEQl8Y",
+      "sourceId": "1fZ5xdnXRxbrDVTuxwrZB",
+      "targetId": "yw-JfcjLm_CvSH-PWr9qo",
+      "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
     },
     {
       "id": "RPyI1URfZmJCpOPOaU-MM",
@@ -1781,10 +1902,22 @@
       "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
     },
     {
+      "id": "TvF-G-FpScmvTCPYODOhn",
+      "sourceId": "M6aOwJpOpAvwGbJdL0xW4",
+      "targetId": "IY2NYGR7zTzgZvorQ2r12",
+      "branch": "success"
+    },
+    {
       "id": "UnVzVf3_qGtibXGrAnAX4",
       "sourceId": "40zvQaEDlLsb8jRhGRs1a",
       "targetId": "cVZbg6GCEAINPmb9tnxx1",
       "branch": "output:aKw0UgmWVT0gZ3AqirfR8:failed"
+    },
+    {
+      "id": "UpqB606mwpUp7qrt62_1Z",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "output:1A2UJmlG7-zqAOyLVSCKd:failed"
     },
     {
       "id": "uy00t4l6HBz80PDipt6CJ",
