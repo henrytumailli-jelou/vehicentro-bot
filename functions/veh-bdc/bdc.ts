@@ -302,7 +302,7 @@ export class Bdc {
       ...(conAsesor ? { id_agencias: String(asesorAgencia!.id_agencia), id_asesor: asesorAgencia!.id } : {}),
     });
     let estado: "registrado" | "incierto" | "negocio" | "listas_negras" = "incierto";
-    let cuerpo: { resultado?: string; id_prospecto?: string; id_usuario?: string } = {};
+    let cuerpo: { resultado?: string; id_prospecto?: string; id_usuario?: string; [k: string]: unknown } = {};
     for (let intento = 0; intento < 2; intento++) {
       const tok = await this.token();
       if (!tok) return res("indisponible", null, "sin token");
@@ -339,6 +339,8 @@ export class Bdc {
         resultado: resultado || null,
         // El detalle de un 400 llega en ERROR-MESSAGE; puede nombrar datos del cliente.
         error: r.status === 400 ? sinDigitos(r.headers.get("ERROR-MESSAGE")) : undefined,
+        // Solo los nombres de los campos (no los valores): para saber si el BDC devuelve el correo del asesor (C-06).
+        campos: Object.keys(cuerpo ?? {}),
         con_asesor: conAsesor,
         asesor_4_4: !!asesorAgencia,
         celular: enmascarar(cel),
@@ -347,7 +349,14 @@ export class Bdc {
     }
     if (estado === "listas_negras") return res("negocio", { asesor: null, motivo: "listas_negras" }, "cliente en listas negras");
     if (estado === "negocio") return res("negocio", null, "el BDC rechazó el lead");
-    const ids = { id_prospecto: cuerpo.id_prospecto ?? null, id_usuario_bdc: cuerpo.id_usuario ?? null };
+    // Si el POST trae el correo del asesor asignado (documento del cliente, 18/11), se pasa al flujo.
+    const kCorreo = Object.keys(cuerpo ?? {}).find((k) => /mail|correo/i.test(k));
+    const correoBdc = kCorreo ? String(cuerpo[kCorreo] ?? "").trim().toLowerCase() : "";
+    const ids = {
+      id_prospecto: cuerpo.id_prospecto ?? null,
+      id_usuario_bdc: cuerpo.id_usuario ?? null,
+      correo_asesor_bdc: correoBdc || null,
+    };
     if (estado === "registrado") return res("ok", { asesor: asesorAgencia, ...ids });
     // Incierto: no se reenvía. Si 4.5 ya devuelve asesor, el lead entró.
     const v = await this.existeAsesor(l.id_marca, cel, l.cedula);
@@ -373,6 +382,7 @@ export interface LeadSalida {
   id_prospecto?: string | null;
   id_usuario_bdc?: string | null;
   motivo?: "listas_negras";
+  correo_asesor_bdc?: string | null;
 }
 
 const sinDigitos = (v: string | null) =>

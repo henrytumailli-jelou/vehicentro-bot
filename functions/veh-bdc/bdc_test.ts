@@ -388,3 +388,19 @@ Deno.test("urlFicha: devuelve lo que venga del BDC sin filtrar; vacío → null"
   assertEquals(urlFicha({ URL_FICHA_TECNICA: "" }), null);
   assertEquals(urlFicha({}), null);
 });
+
+Deno.test("lead: si el POST trae el correo del asesor (C-06) se pasa como correo_asesor_bdc", async () => {
+  const { f } = bdcFalso({
+    "oauth/token": token,
+    "botwa/TESTCLARO": { status: 201, body: { resultado: "OK", id_prospecto: "9", id_usuario: "7", email_usuario: " Asesor@Vehicentro.com " } },
+  });
+  const r = await nuevo(f).lead({ id_marca: 3, celular: "0991234567", id_modelo: 82, notas: "x" });
+  assertEquals(r.tipo, "ok");
+  assertEquals(r.data?.correo_asesor_bdc, "asesor@vehicentro.com");
+});
+
+Deno.test("lead: sin correo en el POST, correo_asesor_bdc es null", async () => {
+  const { f } = bdcFalso({ "oauth/token": token, "botwa/TESTCLARO": { status: 201, body: { resultado: "OK", id_prospecto: "9" } } });
+  const r = await nuevo(f).lead({ id_marca: 3, celular: "0991234567", id_modelo: 82, notas: "x" });
+  assertEquals(r.data?.correo_asesor_bdc, null);
+});
