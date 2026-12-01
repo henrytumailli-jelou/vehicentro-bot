@@ -48,9 +48,9 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 ## 5. Pendientes y riesgos abiertos
 | Id | Qué | Quién |
 |---|---|---|
-| H-23 | AP-34: escribir `viajes` solo después de la aceptación (bloquea F5, sin excepción) | Implementador |
-| H-24 | AP-35: `leadNoGestionado` consulta 4.5 antes de enviar (bloquea F5) | Implementador; deploy la persona |
-| H-26 | QA-06-04: horario en la lista de agencias (FAIL) | Implementador |
+| H-23 | AP-34: `viajes` solo después de la aceptación — corregido y publicado 01/12; falta verificar por WhatsApp | Implementador |
+| H-24 | AP-35: `leadNoGestionado` consulta 4.5 antes de enviar — corregido en main; **falta deploy de veh-bdc** | La persona |
+| H-26 | QA-06-04: horario de la agencia — corregido y publicado 01/12; falta verificar por WhatsApp | Implementador |
 | H-25 | AP-36: conector de IA activo en `veh-fase1`; registrar riesgo o desactivar | TL |
 | H-27 | Spec vs. construcción: (a) ventana 8–20, (b) abandono en Bienvenida, (c) F1:P7 → P20; spec v0.5 | TL / implementador |
 | H-28 | Retirar o ignorar tools sin uso (8420, 8423) y flujos heredados con gpt-4.1-mini | Implementador |
@@ -63,7 +63,7 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | F8 | Plantillas en el bot de producción, `BDC_CONEXION_POR_MARCA` con 5 marcas, `BDC_ENVIAR_ASESOR`, forma de promover DEV → producción | TL / implementador |
 | — | Esfuerzo 90 SP / 360 h contra 126 h del cronograma; go-live del 08/12 en riesgo | PM |
 
-**Siguiente paso:** arreglar H-23, H-24 y H-26; registrar H-25; mandar al TL la decisión de H-27 y pedir la puerta F5 (o una excepción registrada para las pruebas del 02–03/12).
+**Siguiente paso:** deploy de veh-bdc (H-24) y verificar H-23/H-26 por WhatsApp; registrar H-25; mandar al TL la decisión de H-27 y pedir la puerta F5 (o una excepción registrada para las pruebas del 02–03/12).
 
 ## 6. Dónde está cada cosa
 | Archivo | Para qué |

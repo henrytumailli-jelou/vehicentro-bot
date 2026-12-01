@@ -343,14 +343,14 @@
       "fase": 5,
       "tipo": "pre-auditoría AP-34 (crítico)",
       "descripcion": "Bienvenida: «Registrar viaje (origen)» (Afh12YPqclwO9ScxnpMbY) escribe en viajes id_whatsapp, plataforma, anuncio y fecha ANTES de «Buscar consentimiento». Si rechaza o se agota el tiempo, el registro con su teléfono queda guardado. D-41 no lo cubre.",
-      "estado": "abierto, bloquea F5 (sin excepción): dejar el origen en memoria y escribir viajes tras «Guardar aceptación» o en la rama vigente"
+      "estado": "corregido y publicado 01/12 (4a396cd, DEV 01M8SS1XN6T4VP0R33EPBY49G3): viajes se escribe tras «Guardar aceptación» o con consentimiento vigente; falta verificar por WhatsApp"
     },
     {
       "id": "H-24",
       "fase": 5,
       "tipo": "pre-auditoría AP-35 (alto)",
       "descripcion": "veh-bdc leadNoGestionado (diferido 240 min) hace el POST del lead sin consultar 4.5. Si la cancelación desde Derivar o la despedida falla (su rama failed sigue igual) o hay carrera, sale un lead duplicado al BDC.",
-      "estado": "abierto, bloquea F5 salvo excepción: llamar existeAsesor (4.5) antes de lead() y no enviar si ya hay asesor; lo despliega la persona"
+      "estado": "corregido en main 01/12 (4a396cd): leadNoGestionado consulta 4.5 y no envía si ya hay asesor; 66 pruebas en verde. Falta el deploy de veh-bdc (la persona)"
     },
     {
       "id": "H-25",
@@ -364,7 +364,7 @@
       "fase": 5,
       "tipo": "QA (FAIL QA-06-04)",
       "descripcion": "La lista de agencias muestra nombre y dirección pero no el horario: el nodo D7qFosqZiRfT_hk1Zvrtq lo descarta aunque veh-bdc devuelve horario (RF-006).",
-      "estado": "abierto: agregar el horario a la descripción de la fila"
+      "estado": "corregido y publicado 01/12 (4a396cd): «Datos de la agencia» muestra nombre, dirección y horario antes de la forma de pago; falta verificar por WhatsApp"
     },
     {
       "id": "H-27",
@@ -445,20 +445,14 @@
     {
       "fecha": "2026-12-01",
       "bloquea": "puerta F5",
-      "que": "H-23 (AP-34 crítico, sin excepción)",
-      "quien": "implementador"
-    },
-    {
-      "fecha": "2026-12-01",
-      "bloquea": "puerta F5",
-      "que": "H-24 (AP-35 alto) y H-26 (FAIL QA-06-04)",
-      "quien": "implementador (el deploy de veh-bdc lo hace la persona)"
-    },
-    {
-      "fecha": "2026-12-01",
-      "bloquea": "puerta F5",
       "que": "H-25 (AP-36) registrado y aceptado como riesgo; decisión sobre H-27 (a)(b)(c)",
       "quien": "TL (D. B.)"
+    },
+    {
+      "fecha": "2026-12-01",
+      "bloquea": "puerta F5",
+      "que": "Deploy de veh-bdc con H-24 y verificación por WhatsApp de H-23 y H-26",
+      "quien": "la persona (deploy) / implementador (prueba)"
     }
   ],
   "sow": {
@@ -1047,6 +1041,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "Correos de asesores devueltos por el BDC en pruebas (6, agencias 9, 15, 19, 20, 22, 32): ninguno es operador en PMA; de los 14 operadores de la company solo coincide el ejemplo del cliente. Por avisar al cliente (C-06)."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "H-23, H-24 y H-26 corregidos (main 4a396cd). DEV publicado 01M8SS1XN6T4VP0R33EPBY49G3. veh-bdc: 66 pruebas en verde, falta deploy."
     }
   ],
   "puntos": {
