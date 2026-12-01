@@ -51,8 +51,8 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | H-23 | AP-34: `viajes` solo después de la aceptación — corregido y publicado 01/12; falta verificar por WhatsApp | Implementador |
 | H-24 | AP-35: `leadNoGestionado` consulta 4.5 antes de enviar — corregido y desplegado 01/12 | — |
 | H-26 | QA-06-04: horario de la agencia — corregido y publicado 01/12; falta verificar por WhatsApp | Implementador |
-| H-25 | AP-36: conector de IA activo en `veh-fase1`; registrar riesgo o desactivar | TL |
-| H-27 | Spec vs. construcción: (a) ventana 8–20 se queda (decidido); (b) abandono en Bienvenida y (c) F1:P7 → P20 consultados al TL el 01/12; spec v0.5 | TL / implementador |
+| H-25 | AP-36: conector de IA activo en `veh-fase1` — riesgo aceptado 01/12 (no se puede desactivar) | — |
+| H-27 | Spec vs. construcción: (a) ventana 8–20 se queda (decidido); (c) F1:P7 → P20 corregido 01/12; (b) abandono en Bienvenida por decidir; spec v0.5 | TL / implementador |
 | H-28 | Tools sin uso (8420, 8423) con excepción en `.jelou-lint-ignore` (lint alto = 0); retirarlas antes de F8 | Implementador |
 | H-29 | Botón «Ver marcas» como opción única y mensajes perdidos — corregido y verificado 01/12; vigilar mensajes perdidos en la UAT | Implementador |
 | H-08 | Menú de intención armado por la IA (H-20 del botón cortado ya corregido) | TL |
