@@ -1,6 +1,7 @@
 import { app, define, z } from "@jelou/functions";
 import { Bdc } from "./bdc.ts";
 import { Shop, sincronizar } from "./shop.ts";
+import { cancelarNoGestionado, leadNoGestionado, programarNoGestionado } from "./no_gestionado.ts";
 
 // Adaptador del BDC de Vehicentro. Toda respuesta: {ok, tipo, data, mensaje?}
 // con tipo ok | vacio | negocio | indisponible | incierto.
@@ -27,6 +28,17 @@ function bdc(ctx: Ctx) {
 }
 
 const idMarca = z.coerce.number().int().positive();
+
+// Datos del lead no gestionado (HU-07 c5). `clave` identifica usuario+marca en el flujo.
+const noGestionado = z.object({
+  id_marca: idMarca,
+  id_modelo: z.union([z.string(), z.number()]),
+  celular: z.string(),
+  cedula: z.string().optional(),
+  nombres: z.string().optional(),
+  notas: z.string().optional(),
+  clave: z.string().min(1).max(200),
+});
 
 export default app({
   config: { timeout: 25_000, mcp: false },
@@ -93,6 +105,30 @@ export default app({
       }),
       config: { methods: ["POST"] },
       handler: (i, ctx) => bdc(ctx).lead(i),
+    }),
+    programarNoGestionado: define({
+      description:
+        "HU-07 c5: cancela el diferido previo de la misma clave y difiere leadNoGestionado a en_minutos (240 por defecto). " +
+        "Devuelve data.id_diferido",
+      input: noGestionado.extend({ en_minutos: z.coerce.number().positive().max(43_200).optional() }),
+      config: { methods: ["POST"] },
+      handler: (i, ctx) => programarNoGestionado(ctx.jelou, i, (m, e) => ctx.log(m, e ? JSON.stringify(e) : "")),
+    }),
+    cancelarNoGestionado: define({
+      description: "HU-07 c5: cancela el lead no gestionado diferido de esa clave; ok también si no había",
+      input: z.object({ clave: z.string().min(1).max(200) }),
+      config: { methods: ["POST"] },
+      handler: (i, ctx) => cancelarNoGestionado(ctx.jelou, i.clave, (m, e) => ctx.log(m, e ? JSON.stringify(e) : "")),
+    }),
+    leadNoGestionado: define({
+      description:
+        "HU-07 c5 (corre diferida): registra el lead sin agencia ni asesor (lo asigna el BDC) con la nota de lead no gestionado",
+      input: noGestionado,
+      config: { methods: ["POST"] },
+      handler: (i, ctx) => {
+        const b = bdc(ctx);
+        return leadNoGestionado((l) => b.lead(l), i, (m, e) => ctx.log(m, e ? JSON.stringify(e) : ""));
+      },
     }),
     sincronizarShop: define({
       description:

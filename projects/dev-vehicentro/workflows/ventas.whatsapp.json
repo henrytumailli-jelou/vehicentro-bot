@@ -57,6 +57,43 @@
       ]
     },
     {
+      "id": "0nRkt3MQ6eas6utcV-C5L",
+      "title": "Cancelar lead no gestionado",
+      "configuration": {
+        "url": "https://veh-bdc.fn.jelou.ai/cancelar-no-gestionado",
+        "body": {
+          "type": "application/json",
+          "content": "{\"clave\": \"{{$memory.id_whatsapp}}:{{$memory.id_marca_ventas}}\"}",
+          "enabled": true
+        },
+        "title": "Cancelar lead no gestionado",
+        "method": "POST",
+        "output": "ngCancelResp",
+        "headers": [
+          {
+            "id": "h_ct_cot_lead",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "timeout": 15000,
+          "sslCertificate": true
+        },
+        "authentication": {
+          "type": "bearer",
+          "token": "{{$secret.JELOU_FN_INVOKE_KEY}}",
+          "enabled": true
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        3977,
+        1152
+      ]
+    },
+    {
       "id": "0vuYAMvvLLqr0dLtYt-6W",
       "title": "Armar lead",
       "configuration": {
@@ -808,7 +845,7 @@
       "title": "Reprogramar recordatorios",
       "configuration": {
         "title": "Reprogramar recordatorios",
-        "content": "// T012 (HU-07): 4 recordatorios cada 1 h, solo de 08:00 a 20:00 (Ecuador), con las plantillas vh_recordatorio_1..4.\n// Sin HSM: dentro de la ventana de 24 h salen como mensaje de sesión (no se cobran como plantilla);\n// con la ventana cerrada no se envían (HU-07 c3, sin costo de marketing).\nconst limpio = (s) => String(s || '').replace(/[\"\\\\\\r\\n\\t]/g, ' ').replace(/\\s+/g, ' ').trim();\n// Al iniciar la cotización el cliente está activo: se reinicia el reloj y ya hay modelo elegido.\nconst vehiculo = limpio($memory.get('modelo_nombre', '')) || limpio($memory.get('marca_nombre_ventas', '')) || limpio($memory.get('consulta_vehiculo', '')) || 'vehículo de su interés';\nconst MINUTOS = 60; // HU-07 c1 (en la prueba del 01/12 se usó 2)\nconst config = {};\n[1, 2, 3, 4].forEach((n) => {\n  config[String(n)] = { tiempoEnMinutos: MINUTOS, permitirHsm: false, nombrePlantilla: `vh_recordatorio_${n}`, parametrosPlantilla: [vehiculo.slice(0, 60)] };\n});\nconst horario = {};\nfor (let dia = 0; dia <= 6; dia++) horario[String(dia)] = ['8-20'];\n$memory.set('rec_config', JSON.stringify(config));\n$memory.set('rec_horarios', JSON.stringify(horario));",
+        "content": "// T012 (HU-07): 4 recordatorios cada 1 h, solo de 08:00 a 20:00 (Ecuador), con las plantillas vh_recordatorio_1..4.\n// Sin HSM: dentro de la ventana de 24 h salen como mensaje de sesión (no se cobran como plantilla);\n// con la ventana cerrada no se envían (HU-07 c3, sin costo de marketing).\nconst limpio = (s) => String(s || '').replace(/[\"\\\\\\r\\n\\t]/g, ' ').replace(/\\s+/g, ' ').trim();\n// Al iniciar la cotización el cliente está activo: se reinicia el reloj y ya hay modelo elegido.\nconst vehiculo = limpio($memory.get('modelo_nombre', '')) || limpio($memory.get('marca_nombre_ventas', '')) || limpio($memory.get('consulta_vehiculo', '')) || 'vehículo de su interés';\nconst MINUTOS = 60; // HU-07 c1 (en la prueba del 01/12 se usó 2)\nconst config = {};\n[1, 2, 3, 4].forEach((n) => {\n  config[String(n)] = { tiempoEnMinutos: MINUTOS, permitirHsm: false, nombrePlantilla: `vh_recordatorio_${n}`, parametrosPlantilla: [vehiculo.slice(0, 60)] };\n});\nconst horario = {};\nfor (let dia = 0; dia <= 6; dia++) horario[String(dia)] = ['8-20'];\n$memory.set('rec_config', JSON.stringify(config));\n$memory.set('rec_horarios', JSON.stringify(horario));\n// HU-07 c5: con modelo elegido se programa el lead «no gestionado» a 4 h (se cancela si el lead entra antes).\nconst estadoCot = String($memory.get('cot_estado', ''));\nconst modelo = String($memory.get('id_modelo', '') || '').trim();\n$memory.set('ng_programar', estadoCot === 'nuevo' && modelo ? 'si' : '');\nconst origenNg = ['origen_plataforma', 'origen_campana', 'origen_anuncio'].map((k) => limpio($memory.get(k, ''))).filter(Boolean).join(' / ');\n$memory.set('ng_notas', [`Marca: ${limpio($memory.get('marca_nombre_ventas', ''))}`, `Modelo: ${limpio($memory.get('modelo_nombre', ''))}`,\n  origenNg ? `Origen: ${origenNg}` : 'Origen: directo', 'Canal: WhatsApp'].join('. ').slice(0, 800));",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -1196,6 +1233,43 @@
       ]
     },
     {
+      "id": "S9WNGEScnen7XBFVP_i1-",
+      "title": "Programar lead no gestionado",
+      "configuration": {
+        "url": "https://veh-bdc.fn.jelou.ai/programar-no-gestionado",
+        "body": {
+          "type": "application/json",
+          "content": "{\"id_marca\": \"{{$memory.id_marca_ventas}}\", \"id_modelo\": \"{{$memory.id_modelo}}\", \"celular\": \"{{$memory.celular}}\", \"nombres\": \"{{$memory.lead_nombres}}\", \"notas\": \"{{$memory.ng_notas}}\", \"clave\": \"{{$memory.id_whatsapp}}:{{$memory.id_marca_ventas}}\"}",
+          "enabled": true
+        },
+        "title": "Programar lead no gestionado",
+        "method": "POST",
+        "output": "ngProgResp",
+        "headers": [
+          {
+            "id": "h_ct_cot_lead",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "timeout": 15000,
+          "sslCertificate": true
+        },
+        "authentication": {
+          "type": "bearer",
+          "token": "{{$secret.JELOU_FN_INVOKE_KEY}}",
+          "enabled": true
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        5366,
+        3963
+      ]
+    },
+    {
       "id": "tKEfJuI-6UK2PbxYy86TX",
       "title": "Forma de pago",
       "configuration": {
@@ -1245,6 +1319,20 @@
       "position": [
         9246,
         3735
+      ]
+    },
+    {
+      "id": "tQrqcVycmOkMBbwyWNVgA",
+      "title": "Fin despedida",
+      "configuration": {
+        "title": "Fin despedida",
+        "content": "$memory.set('cierre_ventas', 'despedida');",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        4365,
+        1152
       ]
     },
     {
@@ -1319,6 +1407,32 @@
       "position": [
         6530,
         2833
+      ]
+    },
+    {
+      "id": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "title": "¿Programar no gestionado?",
+      "configuration": {
+        "conditions": [
+          {
+            "id": "c_ng",
+            "name": "Con modelo",
+            "terms": [
+              {
+                "id": "c_ng_t",
+                "type": "string",
+                "value1": "{{$memory.ng_programar}}",
+                "value2": "si",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        4978,
+        3533
       ]
     },
     {
@@ -1452,12 +1566,6 @@
       "branch": "success"
     },
     {
-      "id": "_oAzn-A1TBHqmfvUtSZT8",
-      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
-      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
-      "branch": "output:r3uyp02PDdqiZzVKs6R0K:failed"
-    },
-    {
       "id": "-nH4pw4L0DrtcQHJdhS_U",
       "sourceId": "2jcDyil_f3mNH7BzKw7dz",
       "targetId": "iujSVM7gYCA2MKjscnLXh",
@@ -1468,6 +1576,12 @@
       "sourceId": "MMVRrOLd62_bxTk0F24-G",
       "targetId": "RBv5-zWKwDc7a-pTuP3hH",
       "branch": "default"
+    },
+    {
+      "id": "0HmxNvsdLm08W2rd3dQxk",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "branch": "output:Bm_Rvh-bBLt5gGpS8NLoi:success"
     },
     {
       "id": "1OPOeOzhPDsV-SL9Z7x7t",
@@ -1492,6 +1606,12 @@
       "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
       "targetId": "KiqtwfKxlGOZ08p0Z-d5R",
       "branch": "condition:c_nuevo"
+    },
+    {
+      "id": "2olw__N0K_ZEEwCMCDbOZ",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "branch": "output:wEpzwv8EBVBy71KsIHxM4:failed"
     },
     {
       "id": "2qWby9oRKIxEnY7ugtH7-",
@@ -1548,10 +1668,22 @@
       "branch": "success"
     },
     {
+      "id": "7HtReYHbj2s-FmL3WcBeF",
+      "sourceId": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "else"
+    },
+    {
       "id": "7VDPHdShzNqPAL83vtFza",
       "sourceId": "IW7an9CNfoWHKjOkfNEWP",
       "targetId": "w5IdAHHuNnHG1cn6uyM4_",
       "branch": "success"
+    },
+    {
+      "id": "82GG7DL-iMdCgjGKspeEN",
+      "sourceId": "zGYVfHs4QIOj6uxlrwpDk",
+      "targetId": "0nRkt3MQ6eas6utcV-C5L",
+      "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
     },
     {
       "id": "8TcK0P-xc-zaoUp9fEuKK",
@@ -1614,12 +1746,6 @@
       "branch": "condition:c_ced_reintento"
     },
     {
-      "id": "bFQxp6aEVKgv9G4ptqLdD",
-      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
-      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
-      "branch": "output:Bm_Rvh-bBLt5gGpS8NLoi:success"
-    },
-    {
       "id": "bhGVPzUXXZLJvjd1NTs_s",
       "sourceId": "jXpYn1DDtRpObbgvKIY55",
       "targetId": "O3nen0X-H_-w3YTaVdt47",
@@ -1636,6 +1762,12 @@
       "sourceId": "YI-DArt-K8ODiFoFT8evY",
       "targetId": "BH6-2QDmHV5vlMBMW2-0z",
       "branch": "condition:c_asesor"
+    },
+    {
+      "id": "cCoQeYNTlrQGn6d9HmrCO",
+      "sourceId": "zGYVfHs4QIOj6uxlrwpDk",
+      "targetId": "0nRkt3MQ6eas6utcV-C5L",
+      "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
     },
     {
       "id": "CozlTn06y_iy30V5T4fnC",
@@ -1698,6 +1830,12 @@
       "branch": "option:p36"
     },
     {
+      "id": "frZnqA5V9JbGEr0_SB3WX",
+      "sourceId": "0nRkt3MQ6eas6utcV-C5L",
+      "targetId": "tQrqcVycmOkMBbwyWNVgA",
+      "branch": "success"
+    },
+    {
       "id": "FS6Jvaneko6fn6ZLS2FlT",
       "sourceId": "awbtPCiGhTfczI_GyCzxw",
       "targetId": "2jcDyil_f3mNH7BzKw7dz",
@@ -1714,6 +1852,12 @@
       "sourceId": "r_DxfQgybW5dXUSMD8o2b",
       "targetId": "BhclfFJxmijDiToJ4MjEW",
       "branch": "success"
+    },
+    {
+      "id": "h9-vHK6ynkOeugPOfO7TY",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "branch": "output:1A2UJmlG7-zqAOyLVSCKd:failed"
     },
     {
       "id": "HKFLMPfIyGBPw-dSsECZS",
@@ -1770,12 +1914,6 @@
       "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
     },
     {
-      "id": "KgXS1uWTPnBBShc423zcm",
-      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
-      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
-      "branch": "output:wEpzwv8EBVBy71KsIHxM4:failed"
-    },
-    {
       "id": "l6t_t9nHonf4tM9V17Y9O",
       "sourceId": "tKEfJuI-6UK2PbxYy86TX",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
@@ -1806,10 +1944,22 @@
       "branch": "success"
     },
     {
+      "id": "nH3iZigiG1uixg6YmikFj",
+      "sourceId": "S9WNGEScnen7XBFVP_i1-",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "failed"
+    },
+    {
       "id": "odvRWRa33FYeRsQMDWnRw",
       "sourceId": "GU-VmrvQJhdujwmvflFHz",
       "targetId": "mfNDwz6WYZwJ91DlYcHwc",
       "branch": "else"
+    },
+    {
+      "id": "OSAQFWDT9ZiTbV5SvFgdm",
+      "sourceId": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "targetId": "S9WNGEScnen7XBFVP_i1-",
+      "branch": "condition:c_ng"
     },
     {
       "id": "p7_pCMt8nolKsjcDRzbRB",
@@ -1830,6 +1980,12 @@
       "branch": "success"
     },
     {
+      "id": "qCMiuSBfrcCVZvLFg0Z57",
+      "sourceId": "S9WNGEScnen7XBFVP_i1-",
+      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
+      "branch": "success"
+    },
+    {
       "id": "qj4HsrcfsVzcBtL4v0xD1",
       "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
       "targetId": "40zvQaEDlLsb8jRhGRs1a",
@@ -1840,12 +1996,6 @@
       "sourceId": "s9coSHr0DzjA2jl8gmpUw",
       "targetId": "zeQ_HzY6FMbjYSBsva-H2",
       "branch": "expire"
-    },
-    {
-      "id": "RazP-smxNAj3HR8qw7ANs",
-      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
-      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
-      "branch": "output:aKw0UgmWVT0gZ3AqirfR8:failed"
     },
     {
       "id": "Rcg-nCvTTZ_ob62HFAnIv",
@@ -1908,22 +2058,34 @@
       "branch": "success"
     },
     {
+      "id": "U95u16SKkSQ71lSIpTZTH",
+      "sourceId": "zGYVfHs4QIOj6uxlrwpDk",
+      "targetId": "0nRkt3MQ6eas6utcV-C5L",
+      "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
+    },
+    {
+      "id": "Ub-pvL9gzHfy8wEWq1FJu",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "branch": "output:r3uyp02PDdqiZzVKs6R0K:failed"
+    },
+    {
       "id": "UnVzVf3_qGtibXGrAnAX4",
       "sourceId": "40zvQaEDlLsb8jRhGRs1a",
       "targetId": "cVZbg6GCEAINPmb9tnxx1",
       "branch": "output:aKw0UgmWVT0gZ3AqirfR8:failed"
     },
     {
-      "id": "UpqB606mwpUp7qrt62_1Z",
-      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
-      "targetId": "34vSd3s1yBfcZ6i-UO8o8",
-      "branch": "output:1A2UJmlG7-zqAOyLVSCKd:failed"
-    },
-    {
       "id": "uy00t4l6HBz80PDipt6CJ",
       "sourceId": "YI-DArt-K8ODiFoFT8evY",
       "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
       "branch": "else"
+    },
+    {
+      "id": "vlEzyrHQ8BkiegqOQC7vk",
+      "sourceId": "yw-JfcjLm_CvSH-PWr9qo",
+      "targetId": "W_Y_6R8Ghd7Y7fkW0oUyI",
+      "branch": "output:aKw0UgmWVT0gZ3AqirfR8:failed"
     },
     {
       "id": "vsYErrja2gVNR5jHjIq7P",
@@ -1962,6 +2124,12 @@
       "branch": "condition:c_con_asesor"
     },
     {
+      "id": "ylOWRJ-BfLDAMimb254-1",
+      "sourceId": "zGYVfHs4QIOj6uxlrwpDk",
+      "targetId": "0nRkt3MQ6eas6utcV-C5L",
+      "branch": "output:4F-8sBeJyKSc2QlNv0uBe:failed"
+    },
+    {
       "id": "ymOT5Uv4UQSWSxRHw3wMA",
       "sourceId": "tKEfJuI-6UK2PbxYy86TX",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
@@ -1978,6 +2146,12 @@
       "sourceId": "BH6-2QDmHV5vlMBMW2-0z",
       "targetId": "MMVRrOLd62_bxTk0F24-G",
       "branch": "else"
+    },
+    {
+      "id": "Z5vvzZkS1UNXiU7WgdC74",
+      "sourceId": "0nRkt3MQ6eas6utcV-C5L",
+      "targetId": "tQrqcVycmOkMBbwyWNVgA",
+      "branch": "failed"
     },
     {
       "id": "Z8vYmDYzFExfsUTgt6QxE",

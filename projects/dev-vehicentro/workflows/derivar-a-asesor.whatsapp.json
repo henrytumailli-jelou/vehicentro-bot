@@ -128,6 +128,43 @@
       ]
     },
     {
+      "id": "DjYlTBxeAHPvBR3izJhq7",
+      "title": "Cancelar lead no gestionado",
+      "configuration": {
+        "url": "https://veh-bdc.fn.jelou.ai/cancelar-no-gestionado",
+        "body": {
+          "type": "application/json",
+          "content": "{\"clave\": \"{{$memory.id_whatsapp}}:{{$memory.id_marca_ventas}}\"}",
+          "enabled": true
+        },
+        "title": "Cancelar lead no gestionado",
+        "method": "POST",
+        "output": "ngCancelResp",
+        "headers": [
+          {
+            "id": "h_ct_cot_lead",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "timeout": 15000,
+          "sslCertificate": true
+        },
+        "authentication": {
+          "type": "bearer",
+          "token": "{{$secret.JELOU_FN_INVOKE_KEY}}",
+          "enabled": true
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        1594,
+        788
+      ]
+    },
+    {
       "id": "GVYl4Gx0h7sWMVIQr5a2Q",
       "title": "¿El asesor está en PMA?",
       "configuration": {
@@ -339,12 +376,6 @@
       "branch": "else"
     },
     {
-      "id": "-XWxRIc2pBTffZa7uELS8",
-      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
-      "targetId": "uiVCn4SHOBcsWzlfr-coK",
-      "branch": "output:4F-8sBeJyKSc2QlNv0uBe:failed"
-    },
-    {
       "id": "36vBsz_anvtR5qXOeygaM",
       "sourceId": "5KK48EdNxhCNQhbYU41pR",
       "targetId": "AulCDqmgjCu2dazlurUCQ",
@@ -357,22 +388,40 @@
       "branch": "success"
     },
     {
+      "id": "8kTJLB0xUEkAvozLtRWvr",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "DjYlTBxeAHPvBR3izJhq7",
+      "branch": "output:4F-8sBeJyKSc2QlNv0uBe:failed"
+    },
+    {
       "id": "aulbG5cNa2fa5RabMqe_3",
       "sourceId": "uiVCn4SHOBcsWzlfr-coK",
       "targetId": "BpovXhFiVHkfJAIaHMFBG",
       "branch": "default"
     },
     {
+      "id": "auTNV9YoIBCODbcghVz__",
+      "sourceId": "DjYlTBxeAHPvBR3izJhq7",
+      "targetId": "uiVCn4SHOBcsWzlfr-coK",
+      "branch": "failed"
+    },
+    {
+      "id": "BDpKKuzBFoFPJY5h4qLSq",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "DjYlTBxeAHPvBR3izJhq7",
+      "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
+    },
+    {
+      "id": "BLvAgCb2X8SEKNVJc6C6y",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "DjYlTBxeAHPvBR3izJhq7",
+      "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
+    },
+    {
       "id": "Ck2rEpsB9b9tE04Bmvo1w",
       "sourceId": "BpovXhFiVHkfJAIaHMFBG",
       "targetId": "5KK48EdNxhCNQhbYU41pR",
       "branch": "failed"
-    },
-    {
-      "id": "FPI8O6xvfpBRuDXLXK0Ph",
-      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
-      "targetId": "uiVCn4SHOBcsWzlfr-coK",
-      "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
     },
     {
       "id": "hL3tLP2K98VwOn--MZeiR",
@@ -387,16 +436,16 @@
       "branch": "else"
     },
     {
-      "id": "Ic2wQBjhh7ZYvRPISO227",
-      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
-      "targetId": "uiVCn4SHOBcsWzlfr-coK",
-      "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
-    },
-    {
       "id": "idrx-pd_OJxhLclD_XvNa",
       "sourceId": "6lOYz2isuSSxE9aLRIHp_",
       "targetId": "5KK48EdNxhCNQhbYU41pR",
       "branch": "failed"
+    },
+    {
+      "id": "jE-tP9IV96MVSezWy38aU",
+      "sourceId": "DjYlTBxeAHPvBR3izJhq7",
+      "targetId": "uiVCn4SHOBcsWzlfr-coK",
+      "branch": "success"
     },
     {
       "id": "k9zihS5OvcL1yfwiyU3gH",
@@ -429,12 +478,6 @@
       "branch": "failed"
     },
     {
-      "id": "QeZkb7BWrQSxC4dTNpmU6",
-      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
-      "targetId": "uiVCn4SHOBcsWzlfr-coK",
-      "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
-    },
-    {
       "id": "SGe6r20rq-4qyReZRqhVj",
       "sourceId": "6lOYz2isuSSxE9aLRIHp_",
       "targetId": "NRrO3N0RyNZ-5y039Q_ym",
@@ -451,6 +494,12 @@
       "sourceId": "4_J9CT2OfdwwAxnFc9hKZ",
       "targetId": "5KK48EdNxhCNQhbYU41pR",
       "branch": "else"
+    },
+    {
+      "id": "tW6JV9t7nk53cuaxLh1ZY",
+      "sourceId": "unpwYkb9BZjwfjEDw2kHr",
+      "targetId": "DjYlTBxeAHPvBR3izJhq7",
+      "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
     },
     {
       "id": "ujTyqGWjA8KVjlZBps1SY",
