@@ -122,12 +122,13 @@ export default app({
     }),
     leadNoGestionado: define({
       description:
-        "HU-07 c5 (corre diferida): registra el lead sin agencia ni asesor (lo asigna el BDC) con la nota de lead no gestionado",
+        "HU-07 c5 (corre diferida): si 4.5 ya devuelve asesor no envía nada (AP-35); si no, registra el lead sin agencia ni asesor " +
+        "(lo asigna el BDC) con la nota de lead no gestionado",
       input: noGestionado,
       config: { methods: ["POST"] },
       handler: (i, ctx) => {
         const b = bdc(ctx);
-        return leadNoGestionado((l) => b.lead(l), i, (m, e) => ctx.log(m, e ? JSON.stringify(e) : ""));
+        return leadNoGestionado((l) => b.lead(l), i, (m, e) => ctx.log(m, e ? JSON.stringify(e) : ""), (m, c, d) => b.existeAsesor(m, c, d));
       },
     }),
     sincronizarShop: define({

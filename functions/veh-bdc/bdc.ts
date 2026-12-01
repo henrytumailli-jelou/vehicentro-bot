@@ -383,6 +383,8 @@ export interface LeadSalida {
   id_usuario_bdc?: string | null;
   motivo?: "listas_negras";
   correo_asesor_bdc?: string | null;
+  // Lead no gestionado omitido porque 4.5 ya devolvía asesor (AP-35).
+  ya_registrado?: boolean;
 }
 
 const sinDigitos = (v: string | null) =>

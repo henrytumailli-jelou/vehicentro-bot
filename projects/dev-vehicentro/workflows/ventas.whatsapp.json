@@ -268,6 +268,20 @@
       ]
     },
     {
+      "id": "5HoTyoByY-B7lsl4SvBpX",
+      "title": "Datos de la agencia",
+      "configuration": {
+        "title": "Datos de la agencia",
+        "content": "// RF-006 / QA-06-04: la fila de la lista solo admite 72 caracteres; al elegir se confirma nombre, dirección y horario.\nconst leerSel = (k) => {\n  let v = '';\n  try { v = $memory.get(k, ''); } catch (e) { try { v = $memory.getJson(k, {}); } catch (e2) { v = ''; } }\n  return v;\n};\nconst selA = leerSel('agencia_sel');\nconst idAg = String(typeof selA === 'object' && selA ? (selA.id || '') : selA);\nconst ag = ($memory.getJson('agencias_ciudad', []) || []).find((a) => String(a.id) === idAg) || {};\nconst lineas = [];\nif (ag.nombre) lineas.push(`📍 *${ag.nombre}*`);\nif (ag.direccion) lineas.push(ag.direccion);\nconst horario = String(ag.horario || '').split('\\n').map((s) => s.trim()).filter(Boolean).join('\\n');\nif (horario) lineas.push(`🕘 Horario:\\n${horario}`);\n$memory.set('agencia_info', lineas.length ? lineas.join('\\n') + '\\n\\n' : '');",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        9246,
+        4433
+      ]
+    },
+    {
       "id": "awbtPCiGhTfczI_GyCzxw",
       "title": "¿Hay ciudades?",
       "configuration": {
@@ -652,7 +666,7 @@
       "title": "Agencias de la ciudad",
       "configuration": {
         "title": "Agencias de la ciudad",
-        "content": "// HU-06 c4: solo las agencias de la marca en la ciudad elegida (máx. 10 filas de WhatsApp).\nconst corto = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);\nconst norm = (s) => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();\nconst leerSel = (k) => {\n  let v = '';\n  try { v = $memory.get(k, ''); } catch (e) { try { v = $memory.getJson(k, {}); } catch (e2) { v = ''; } }\n  return v;\n};\nconst sel = leerSel('ciudad_sel');\nconst ciudadValor = String(typeof sel === 'object' && sel ? (sel.valor || sel.nombre || '') : sel);\n$memory.set('ciudad_elegida', ciudadValor);\nconst ciudad = norm(ciudadValor);\nconst todas = $memory.getJson('agencias_marca', []) || [];\nconst filas = todas.filter((a) => norm(a.ciudad) === ciudad).slice(0, 10).map((a) => ({\n  id: a.id, nombre: a.nombre, titulo: corto(a.nombre, 24), detalle: corto(a.direccion, 72) }));\n$memory.setJson('agencias_ciudad', filas, 86400);\n$memory.set('ciudad_nombre', ($memory.get('ciudad_elegida', '') || '').toLowerCase().replace(/(^|\\s)\\S/g, (c) => c.toUpperCase()));",
+        "content": "// HU-06 c4: solo las agencias de la marca en la ciudad elegida (máx. 10 filas de WhatsApp).\nconst corto = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);\nconst norm = (s) => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();\nconst leerSel = (k) => {\n  let v = '';\n  try { v = $memory.get(k, ''); } catch (e) { try { v = $memory.getJson(k, {}); } catch (e2) { v = ''; } }\n  return v;\n};\nconst sel = leerSel('ciudad_sel');\nconst ciudadValor = String(typeof sel === 'object' && sel ? (sel.valor || sel.nombre || '') : sel);\n$memory.set('ciudad_elegida', ciudadValor);\nconst ciudad = norm(ciudadValor);\nconst todas = $memory.getJson('agencias_marca', []) || [];\nconst filas = todas.filter((a) => norm(a.ciudad) === ciudad).slice(0, 10).map((a) => ({\n  id: a.id, nombre: a.nombre, titulo: corto(a.nombre, 24), detalle: corto(a.direccion, 72),\n  direccion: a.direccion, horario: a.horario }));\n$memory.setJson('agencias_ciudad', filas, 86400);\n$memory.set('ciudad_nombre', ($memory.get('ciudad_elegida', '') || '').toLowerCase().replace(/(^|\\s)\\S/g, (c) => c.toUpperCase()));",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -1211,7 +1225,7 @@
                     "agencia_sel": "{{$item.id}}"
                   },
                   "skillId": "46694",
-                  "targetId": "tKEfJuI-6UK2PbxYy86TX"
+                  "targetId": "5HoTyoByY-B7lsl4SvBpX"
                 },
                 "iterable": "{{$memory.agencias_ciudad}}",
                 "description": "{{$item.detalle}}"
@@ -1276,7 +1290,7 @@
         "messages": [
           {
             "id": "jmACVG3fE2-2y1VsQLZsO",
-            "text": "¡Excelente elección! Para preparar una cotización a su medida, ¿cómo le gustaría realizar la compra?",
+            "text": "{{$memory.agencia_info}}¡Excelente elección! Para preparar una cotización a su medida, ¿cómo le gustaría realizar la compra?",
             "type": "buttons",
             "options": [
               {
@@ -1770,6 +1784,12 @@
       "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
     },
     {
+      "id": "cE4z4Fp7P3HiaVRoPuO2F",
+      "sourceId": "5HoTyoByY-B7lsl4SvBpX",
+      "targetId": "tKEfJuI-6UK2PbxYy86TX",
+      "branch": "failed"
+    },
+    {
       "id": "CozlTn06y_iy30V5T4fnC",
       "sourceId": "r_DxfQgybW5dXUSMD8o2b",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
@@ -1920,6 +1940,12 @@
       "branch": "expire"
     },
     {
+      "id": "lgB2wEjKM3TLpQN-Q7Ir8",
+      "sourceId": "s9coSHr0DzjA2jl8gmpUw",
+      "targetId": "5HoTyoByY-B7lsl4SvBpX",
+      "branch": "option:dynamic-button"
+    },
+    {
       "id": "lGFXKj8LuvSXDFT12R8uh",
       "sourceId": "ouQd_TgK_ahTSiuQvuSAl",
       "targetId": "mfNDwz6WYZwJ91DlYcHwc",
@@ -1996,6 +2022,12 @@
       "sourceId": "s9coSHr0DzjA2jl8gmpUw",
       "targetId": "zeQ_HzY6FMbjYSBsva-H2",
       "branch": "expire"
+    },
+    {
+      "id": "QrkR22Vm4AZhha_aQJ_oo",
+      "sourceId": "5HoTyoByY-B7lsl4SvBpX",
+      "targetId": "tKEfJuI-6UK2PbxYy86TX",
+      "branch": "success"
     },
     {
       "id": "Rcg-nCvTTZ_ob62HFAnIv",
@@ -2098,12 +2130,6 @@
       "sourceId": "r_DxfQgybW5dXUSMD8o2b",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
       "branch": "exit"
-    },
-    {
-      "id": "Wt48Ly7ViU0pIU-uviUSu",
-      "sourceId": "s9coSHr0DzjA2jl8gmpUw",
-      "targetId": "tKEfJuI-6UK2PbxYy86TX",
-      "branch": "option:dynamic-button"
     },
     {
       "id": "xkkcZBpPtitdSW5PCaIHl",

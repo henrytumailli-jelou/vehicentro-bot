@@ -112,3 +112,41 @@ Deno.test("leadNoGestionado: lead sin agencia, con nota, y log sin datos persona
   assertEquals(l.id_modelo, 82);
   assertEquals(logs, [["lead_no_gestionado", { id_marca: 3, estado: "ok", ok: true }]]);
 });
+
+Deno.test("leadNoGestionado (AP-35): si 4.5 ya devuelve asesor no envía el lead", async () => {
+  let enviados = 0;
+  const logs: string[] = [];
+  const asesor = { id: "1", nombre: "A", correo: "a@x", celular: "", id_agencia: 9, agencia: "", direccion: "", horario: "" };
+  const r = await leadNoGestionado(
+    () => {
+      enviados++;
+      return Promise.resolve({ ok: true, tipo: "ok", data: { asesor: null } });
+    },
+    base,
+    (m) => logs.push(m),
+    () => Promise.resolve({ ok: true, tipo: "ok", data: asesor }),
+  );
+  assertEquals(enviados, 0);
+  assert(r.ok);
+  assertEquals(r.data?.ya_registrado, true);
+  assertEquals(logs, ["lead_no_gestionado_omitido"]);
+});
+
+Deno.test("leadNoGestionado (AP-35): sin asesor en 4.5, o 4.5 caído, registra el lead", async () => {
+  for (const tipo of ["vacio", "indisponible"] as const) {
+    let enviados = 0;
+    const logs: string[] = [];
+    const r = await leadNoGestionado(
+      () => {
+        enviados++;
+        return Promise.resolve({ ok: true, tipo: "ok", data: { asesor: null, id_prospecto: "9" } });
+      },
+      base,
+      (m) => logs.push(m),
+      () => Promise.resolve({ ok: tipo === "vacio", tipo, data: null }),
+    );
+    assertEquals(enviados, 1);
+    assert(r.ok);
+    assertEquals(logs, tipo === "vacio" ? ["lead_no_gestionado"] : ["lead_no_gestionado_sin_verificar", "lead_no_gestionado"]);
+  }
+});

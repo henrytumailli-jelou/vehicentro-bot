@@ -4,7 +4,7 @@
 // registrar el lead. La cancelación es por `key` del diferido (cancelDefer({ key })), así
 // que el flujo no necesita guardar el id. Sin dependencias del runtime para probarlo solo.
 
-import type { LeadEntrada, LeadSalida, Resultado } from "./bdc.ts";
+import type { Asesor, LeadEntrada, LeadSalida, Resultado } from "./bdc.ts";
 
 // Subconjunto de ctx.jelou que se usa (el SDK lo provee en una función desplegada).
 export interface Diferidor {
@@ -107,11 +107,23 @@ export async function cancelarNoGestionado(
 }
 
 // Corre diferida: registra el lead sin agencia (ni asesor) con la nota de no gestionado.
+// AP-35: antes consulta 4.5; si ya hay asesor, el lead entró (cancelación fallida o carrera)
+// y no se envía otro. Si 4.5 no responde se registra igual: perder el lead es peor que un
+// posible duplicado, que el BDC ve con el mismo celular y marca.
 export async function leadNoGestionado(
   lead: (l: LeadEntrada) => Promise<Resultado<LeadSalida>>,
   e: NoGestionadoEntrada,
   log?: Log,
+  existe?: (idMarca: number, celular: string, cedula?: string | null) => Promise<Resultado<Asesor | null>>,
 ): Promise<Resultado<LeadSalida>> {
+  if (existe) {
+    const v = await existe(e.id_marca, e.celular, e.cedula);
+    if (v.tipo === "ok" && v.data) {
+      log?.("lead_no_gestionado_omitido", { id_marca: e.id_marca, motivo: "ya_tiene_asesor" });
+      return res("ok", { asesor: v.data, ya_registrado: true });
+    }
+    if (v.tipo !== "vacio") log?.("lead_no_gestionado_sin_verificar", { id_marca: e.id_marca, estado_4_5: v.tipo });
+  }
   const r = await lead({
     id_marca: e.id_marca,
     id_modelo: e.id_modelo,
