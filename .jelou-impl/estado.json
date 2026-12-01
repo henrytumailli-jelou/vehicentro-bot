@@ -905,6 +905,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "C-06: el POST del lead no registraba qué campos devuelve. veh-bdc ahora registra los nombres de campos (sin valores) y pasa correo_asesor_bdc si viene; Ventas lo prefiere sobre el de 4.4 (main). Falta desplegar veh-bdc (la persona) y hacer un lead de prueba para ver los campos."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Prueba por WhatsApp: cotización de contado OK; el POST del lead devuelve solo id_prospecto y resultado (sin correo ni id_usuario, lead sin asesor en DEV); T011 llevó la conversación a la cola general (el asesor 4.4 no es operador de PMA). Recordatorios a 2 min solo para la prueba (publicado)."
     }
   ],
   "puntos": {
@@ -1278,6 +1282,11 @@
       "canal": "#team-deployment",
       "tema": "SOW aprobado (hito F1) + excepciones de F1",
       "decidio": "implementador lo deja para después (2026-11-16)"
+    },
+    {
+      "tipo": "golive",
+      "tema": "Restaurar recordatorios a 60 min (Ventas → Preparar recordatorios, const MINUTOS) antes de F8",
+      "decidio": "implementador (prueba 01/12)"
     }
   ],
   "construccion": {
