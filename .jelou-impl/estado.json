@@ -358,7 +358,7 @@
       "fase": 5,
       "tipo": "pre-auditoría AP-35 (alto)",
       "descripcion": "veh-bdc leadNoGestionado (diferido 240 min) hace el POST del lead sin consultar 4.5. Si la cancelación desde Derivar o la despedida falla (su rama failed sigue igual) o hay carrera, sale un lead duplicado al BDC.",
-      "estado": "corregido en main 01/12 (4a396cd): leadNoGestionado consulta 4.5 y no envía si ya hay asesor; 66 pruebas en verde. Falta el deploy de veh-bdc (la persona)"
+      "estado": "corregido y desplegado 01/12 (main 4a396cd, deploy_01m8strn7qedzsf5rk1mp4hwk3 activo): leadNoGestionado consulta 4.5 y no envía si ya hay asesor; 66 pruebas en verde"
     },
     {
       "id": "H-25",
@@ -457,12 +457,6 @@
     }
   ],
   "bloqueos": [
-    {
-      "fecha": "2026-12-01",
-      "bloquea": "puerta F5",
-      "que": "Deploy de veh-bdc con H-24",
-      "quien": "la persona"
-    },
     {
       "fecha": "2026-12-01",
       "bloquea": "pruebas del 02/12",
@@ -1078,6 +1072,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "Mensaje al TL por Slack (DM): estado de la puerta F5, pide aceptar AP-36 (H-25), decidir H-27 (b) y (c) y una excepción para las pruebas asistidas 02–03/12 como UAT de F6 con F5 abierta. Se avisa de H-29."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "veh-bdc desplegado por la persona con H-24 (deploy_01m8strn7qedzsf5rk1mp4hwk3, activo)."
     }
   ],
   "puntos": {
