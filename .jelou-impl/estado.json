@@ -185,7 +185,7 @@
       "fase": 0,
       "tipo": "decisión del cliente",
       "descripcion": "Brief v1.2: consentimiento LOPDP implícito sin botones y posterior a pedir cédula; incumple regla 17 — DM al Tech Lead en borrador de Slack (2026-11-04)",
-      "estado": "abierto: el cliente pidió quitar los botones (minuta 24/11) y se construyó (D-41); lo decide el TL con el cliente"
+      "estado": "cerrado 2026-12-01: el TL (D. B.) aprobó por Slack el consentimiento sin botones pedido por el cliente (D-41)"
     },
     {
       "id": "H-02",
@@ -301,7 +301,7 @@
       "fase": 5,
       "tipo": "decisión del cliente (regla 17)",
       "descripcion": "D-41: el P0 ya no pide Acepto/No acepto; la aceptación se registra cuando el usuario continúa. Si el primer mensaje ya trae marca e intención, el agente de Bienvenida termina sin otra respuesta del usuario y la aceptación se guarda igual (no se piden datos personales antes de que responda).",
-      "estado": "abierto: avisar al TL; la puerta de F6 no avanza hasta que el TL lo acepte con el cliente"
+      "estado": "cerrado 2026-12-01: el TL (D. B.) aprobó por Slack el consentimiento sin botones pedido por el cliente (D-41)"
     },
     {
       "id": "H-18",
@@ -383,6 +383,13 @@
       "fecha": "2026-11-16",
       "aprobo": "tech-lead (D. B.)",
       "fuente": "comunicada por el implementador (16/11)"
+    },
+    {
+      "fecha": "2026-12-01",
+      "tema": "D-41 consentimiento sin botones (excepción a la regla 17 por decisión del cliente)",
+      "aprobo": "tech-lead (D. B.)",
+      "medio": "Slack DM",
+      "evidencia": "mensaje del 01/12 15:17 en el DM con el TL"
     }
   ],
   "bloqueos": [],
@@ -948,6 +955,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "Decisiones de la persona: SINOTRUK CAMIONES se queda en el bot pese a que el cliente dice que es solo para pruebas; no se aplica la recomendación 1 de costos (recortar Consultar modelos). Aviso a TL por H-17 dejado como borrador de Slack."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "TL aprobó D-41 (consentimiento sin botones): H-17 y H-01 cerrados; ya no bloquean la puerta de F6."
     }
   ],
   "puntos": {
