@@ -508,13 +508,13 @@
       "id": "C-06",
       "insumo": "Teleasesores como operadores de PMA con el correo del BDC",
       "responsable": "Cliente / Jelou",
-      "estado": "por verificar",
+      "estado": "entregado",
       "modo": "esperar",
       "hu": [
         "HU-06"
       ],
       "clickup_tarea": "1dfg0rkn7d4",
-      "nota": "2026-11-18: el cliente indica que los teleasesores están creados en la bandeja de Jelou con el mismo correo del BDC y que el POST del lead devuelve el correo del asesor como variable de salida (D-33; documento actualizado adjunto al correo, sin revisar aún). La minuta del 18/11 deja «crear usuarios asesores en PMA» pendiente de definir qué usuarios. Se verifica en V-03."
+      "nota": "2026-11-18: el cliente indica que los teleasesores están creados en la bandeja de Jelou con el mismo correo del BDC y que el POST del lead devuelve el correo del asesor como variable de salida (D-33; documento actualizado adjunto al correo, sin revisar aún). La minuta del 18/11 deja «crear usuarios asesores en PMA» pendiente de definir qué usuarios. Se verifica en V-03. 2026-12-01: el cliente confirma que el POST del lead devuelve email_asesor; el asesor del ejemplo existe como operador en PMA. veh-bdc ya lo toma (correo_asesor_bdc, desplegado 01/12). Falta verlo en una cotización real."
     },
     {
       "id": "C-07",
@@ -540,8 +540,8 @@
       "id": "C-09",
       "insumo": "Personas del cliente para las pruebas asistidas (02–03/12)",
       "responsable": "Cliente",
-      "estado": "pendiente",
-      "nota": "Pedido en el correo del 05/11; sin respuesta en los correos revisados al 24/11. Necesario para agendar la UAT (F6)."
+      "estado": "entregado",
+      "nota": "2026-12-01: participantes de Vehicentro para las pruebas: J. R., J. P., R. P. y J. Pa. (correos en el hilo del ticket). Horario por confirmar; se pidieron sus celulares para registrarlos como testers."
     }
   ],
   "golive": {
@@ -909,6 +909,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "Prueba por WhatsApp: cotización de contado OK; el POST del lead devuelve solo id_prospecto y resultado (sin correo ni id_usuario, lead sin asesor en DEV); T011 llevó la conversación a la cola general (el asesor 4.4 no es operador de PMA). Recordatorios a 2 min solo para la prueba (publicado)."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Respuesta del cliente (J. R.): sin reunión de seguimiento, directo a pruebas 02–03/12; POST del lead devuelve email_asesor; camiones solo para pruebas (falta parametrizar en el BDC); fichas PDF de autos, camionetas y LYNK & CO hoy; campañas de prueba en camino; 4 participantes. Borrador al cliente para coordinar horario de las pruebas y pedir celulares."
     }
   ],
   "puntos": {
