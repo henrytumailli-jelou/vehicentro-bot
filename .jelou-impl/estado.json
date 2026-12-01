@@ -893,6 +893,18 @@
     {
       "fecha": "2026-11-30",
       "evento": "T012 construido en el draft: plantillas UTILITY vh_recordatorio_1..4 enviadas a Meta (ids 47847–47850, PENDING); Ventas programa 4 recordatorios (60 min, 08–20 h, America/Guayaquil, identificador Proceso Pendiente) y se cancelan en Derivar y despedidas. Tools compradas: no se pueden probar sueltas (no están en jelou.lock). Sin publicar (el draft incluye T011). Pendiente: tool de validación para no pasar de 24 h (HU-07 c3) y lead no gestionado al agotar los 4 (c5); plantillas también en el bot de producción (F8)."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "H-16 verificado: el cron de las 11:00 UTC creó los camiones (Shop con 53 productos) y las 6 categorías SINOTRUK CAMIONES · <segmento>."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Plantillas vh_recordatorio_1..4 APROBADAS por Meta; 2, 3 y 4 reclasificadas a MARKETING (1 quedó UTILITY). Colección Datum operadores_pma borrada (confirmó la persona). DEV publicado con T011 y T012 (01M8RWKDWHB27B3EE5FXHV48R0); la persona cierra a mano las conversaciones de prueba en PMA."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "C-06: el POST del lead no registraba qué campos devuelve. veh-bdc ahora registra los nombres de campos (sin valores) y pasa correo_asesor_bdc si viene; Ventas lo prefiere sobre el de 4.4 (main). Falta desplegar veh-bdc (la persona) y hacer un lead de prueba para ver los campos."
     }
   ],
   "puntos": {
