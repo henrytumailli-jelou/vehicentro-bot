@@ -17,53 +17,59 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | CLI | Perfil con la company 13744 (en la máquina de quien retoma: `vehicentro`; antes `dev-vehicentro`). Todo comando con `--profile` |
 
 ## 3. Estado actual
-- **Fase: F5 (construcción).** Puertas F0–F4 aprobadas el 16/11 (TL D. B.; PM J. C.). F3 reabierta por D-30 (ratifica el TL en la puerta de F5).
-- **Hecho (al 01/12):** T001–T011, T013–T015, T026, T027; acuerdos de la minuta 24/11 (D-40 a D-45). DEV publicado y probado por WhatsApp: consentimiento sin botones, cotización contado/crédito, asesor completo, camiones por segmento, ficha, recordatorios (sin HSM), asignación por API de PMA con cola general.
-- **Abierto:** T012 c5 (lead no gestionado, en construcción en veh-bdc), H-17 (TL), H-20 (botón de lista de marcas cortado), H-18 por verificar, C-06 (teleasesores en PMA), QA T016–T025.
-- **Cliente (01/12):** sin reunión; pruebas asistidas 02–03/12 con 4 personas de Vehicentro (horario por confirmar). Camiones solo para pruebas.
-- **Ojo en pruebas:** cada cotización deriva a PMA; si el asesor no es operador cae en la cola general y el número queda bloqueado hasta cerrar la conversación.
+- **Fase: F5 (construcción), lista para la puerta salvo los bloqueos de abajo.** Puertas F0–F4 aprobadas el 16/11 (TL D. B.; PM J. C.). F3 reabierta por D-30 (ratifica el TL en la puerta de F5).
+- **Hecho (al 01/12):** T001–T015, T026, T027; acuerdos de la minuta 24/11 (D-40 a D-45). DEV publicado y probado por WhatsApp: consentimiento sin botones (D-41, aprobado por el TL), cotización contado/crédito, asesor completo, camiones por segmento, ficha, recordatorios cada 60 min (sin HSM), lead no gestionado a las 4 h (veh-bdc desplegado), asignación por API de PMA con cola general.
+- **Pre-auditoría F5 (01/12):** 0 críticos/altos en flujos activos. **Bloquean la puerta:** H-23 (AP-34: `viajes` se guarda antes del consentimiento, crítico, sin excepción), H-24 (AP-35: el lead no gestionado no consulta 4.5 antes de enviar), H-25 (AP-36: conector de IA activo en `veh-fase1`, registrar riesgo). No bloquea: H-28 (lint con 2 críticos en tools sin uso).
+- **Matriz QA (01/12):** 72 casos · 30 PASS · 19 PARCIAL · **1 FAIL** (QA-06-04: agencias sin horario, H-26) · 22 NO PROBADO (contingencia, audios, ventana de recordatorios, límites del agente). Cobertura: los 37 pasos del SOW + 3 P0 tienen nodo construido.
+- **Para el TL (H-27):** (a) ventana de recordatorios 8–20 vs. spec 8–21; (b) sin recordatorios si abandona en Bienvenida; (c) si 4.5 falla se sigue a Ventas y no a P20. Arreglar el bot o actualizar la spec (v0.5 con D-39..D-45).
+- **Cliente (01/12):** pruebas asistidas 02–03/12 con 4 personas de Vehicentro (horario por confirmar; borrador de correo con agenda y celulares pendiente de enviar). Camiones solo para pruebas. Avisar al cliente: los 6 asesores que devolvió el BDC en pruebas no están creados en PMA (C-06).
+- **Ojo en pruebas:** no llegar hasta la asignación con el número del implementador (cae en la cola de PMA). Para probar, terminar con «no me interesa» antes de Derivar.
 - **Fechas comprometidas con el cliente (correo 05/11):** pruebas asistidas 02–03/12 · producción 08/12. Seguimiento con el cliente los martes 11:00–11:30.
-- **Repo:** `main` = espejo de DEV + `functions/veh-bdc` + `scripts/shop-catalogo`; `vehicentro-sow-hu` = docs y estado.
+- **Repo:** `main` = espejo de DEV + `functions/veh-bdc` + `scripts/` (shop-catalogo, pma-operadores, recordatorios); `vehicentro-sow-hu` = docs y estado.
 
 ## 4. Decisiones vigentes (detalle en `docs/00-cliente/decisiones.md`)
 | # | Decisión |
 |---|---|
-| D-12 | 4 marcas: KEYTON, LYNK & CO, SINOTRUK AUTOS, SINOTRUK CAMIONETAS |
+| D-12 / D-42 | Marcas: KEYTON, LYNK & CO, SINOTRUK AUTOS, SINOTRUK CAMIONETAS + SINOTRUK CAMIONES (por segmento, lista interactiva) |
 | D-13 | `id_conexion` = TESTCLARO hasta tener los de producción por marca |
-| D-14 / D-15 | Origen en `notas` del lead y en Datum; no se pregunta forma de pago ni entrada |
-| D-16 | Recordatorios cada 1 h, máximo 4, dentro de 24 h |
+| **D-40** | Forma de pago, entrada y plazo se preguntan y van en `notas` del lead (reemplaza D-14/D-15) |
+| D-16 / D-45 | Recordatorios cada 1 h, máximo 4, dentro de 24 h · sin HSM (solo dentro de la ventana) |
 | D-17 / D-18 | Horario del contact center lo maneja PMA; retención indefinida (riesgo LOPDP, para el TL) |
-| D-25 | Un solo asistente para las 4 marcas |
-| **D-28** | Asesor por **4.4 antes del lead**; `id_agencias`/`id_asesor` solo en producción. Reemplaza D-23 y D-26 |
-| D-29 | «Derivar a Asesor» provisional (mensaje fijo) hasta V-03; **bloquea la puerta de F5** |
+| D-25 | Un solo asistente para todas las marcas |
+| **D-28** | Asesor por **4.4 antes del lead**; `id_agencias`/`id_asesor` solo en producción |
+| D-29 | Cerrada por T011: Derivar asigna al teleasesor por la API de Jelou (correo → operador) y si no, cola general |
 | D-31 | Un solo link para términos y política (`vehicentro.com/politicaprivacidad`), versión v1 |
+| **D-41** | Consentimiento sin botones: aviso informativo, aceptación al continuar, `no_acepto` si rechaza (aprobado por el TL 01/12) |
 | D-32 | `id_conexion` de producción = `codigo` de `botwa_marcas` por marca |
 | D-34 / D-35 | Pruebas de lead con `id_agencias`/`id_asesor` en null · catálogo sincronizado una vez al día |
-| **D-40 / D-41** | Forma de pago, entrada y plazo en `notas` (reemplaza D-14/D-15) · consentimiento sin botones, aceptación al continuar (H-17, lo decide el TL) |
-| D-42 / D-44 | SINOTRUK CAMIONES por segmento · ficha técnica en el Shop y PDF |
-| **D-30** | Catálogo en **Jelou Shop** cargado desde 4.2 y carrusel del Shop (MCP). Reemplaza D-27 |
+| D-43 / D-44 | Tono y textos de la minuta 24/11 · ficha técnica en el Shop y URL del BDC tal cual llega |
+| **D-30** | Catálogo en **Jelou Shop** cargado desde 4.2 y carrusel del Shop (MCP) |
 
 ## 5. Pendientes y riesgos abiertos
 | Id | Qué | Quién |
 |---|---|---|
-| H-01 | Consentimiento implícito del SOW vs. botones construidos (regla 17); bloquea F6 | TL con el cliente |
-| H-08 | Menú de intención armado por la IA (no determinista) | TL |
-| C-06 / V-03 | Teleasesores en PMA con el correo del BDC; operador de prueba para el CONNECT | Cliente / implementador |
+| H-23 | AP-34: escribir `viajes` solo después de la aceptación (bloquea F5, sin excepción) | Implementador |
+| H-24 | AP-35: `leadNoGestionado` consulta 4.5 antes de enviar (bloquea F5) | Implementador; deploy la persona |
+| H-26 | QA-06-04: horario en la lista de agencias (FAIL) | Implementador |
+| H-25 | AP-36: conector de IA activo en `veh-fase1`; registrar riesgo o desactivar | TL |
+| H-27 | Spec vs. construcción: (a) ventana 8–20, (b) abandono en Bienvenida, (c) F1:P7 → P20; spec v0.5 | TL / implementador |
+| H-28 | Retirar o ignorar tools sin uso (8420, 8423) y flujos heredados con gpt-4.1-mini | Implementador |
+| H-08 / H-20 | Menú de intención armado por la IA · botón de la lista de marcas cortado (después de las pruebas) | TL / implementador |
+| C-06 / V-03 | Teleasesores del BDC creados en PMA con el mismo correo (hoy ninguno de los 6 devueltos) | Cliente |
 | C-07 | Características de KEYTON (prometidas para el 19/11, sin confirmar) | Cliente |
-| C-09 | Personas del cliente para las pruebas del 02–03/12 | Cliente |
-| H-09 | Modelo de respaldo deprecado (gpt-4.1-mini) en Bienvenida | Implementador |
 | C-02 | `id_conexion` de producción por marca (antes de F8) | Cliente |
 | V-06 | Origen desde un anuncio real de Meta; TikTok sin documentación | Cliente / implementador |
-| V-08 | Carrusel de KEYTON (1 tarjeta) | Implementador |
-| — | Forma de promover DEV → producción (F8) sin definir | TL |
-| — | El avance del 17/11 al TL anunciaba D-27 (ya revertida por D-30) | Avisar al TL |
+| QA | 22 casos NO PROBADO y 19 PARCIAL de la matriz (cubrir en las pruebas 02–03/12) | Implementador |
+| F8 | Plantillas en el bot de producción, `BDC_CONEXION_POR_MARCA` con 5 marcas, `BDC_ENVIAR_ASESOR`, forma de promover DEV → producción | TL / implementador |
 | — | Esfuerzo 90 SP / 360 h contra 126 h del cronograma; go-live del 08/12 en riesgo | PM |
+
+**Siguiente paso:** arreglar H-23, H-24 y H-26; registrar H-25; mandar al TL la decisión de H-27 y pedir la puerta F5 (o una excepción registrada para las pruebas del 02–03/12).
 
 ## 6. Dónde está cada cosa
 | Archivo | Para qué |
 |---|---|
 | `.jelou-impl/estado.json` | Estado completo: fase, hallazgos, insumos, decisiones, puntos, historial |
-| `docs/00-cliente/decisiones.md` | Decisiones D-01..D-30 |
+| `docs/00-cliente/decisiones.md` | Decisiones D-01..D-45 |
 | `docs/04-implementacion/00-prekickoff/BRIEF.md` | Brief de trabajo v1.3 |
 | `docs/04-implementacion/01-sow/` | `sow.json` v1.3 (anonimizado) + paquete v1.3 |
 | `docs/04-implementacion/02-apis/` | Revisión de las APIs + colección Postman |
@@ -71,7 +77,7 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | `docs/04-implementacion/03-plan/plan.md` | Plan técnico v0.2 |
 | `docs/04-implementacion/04-tareas/tareas.md` | Tareas T001–T027 con SP y espejo de ClickUp |
 | `docs/04-implementacion/05-construccion/construccion.md` | Diseño de construcción, pruebas y bitácora |
-| `docs/04-implementacion/06-qa/matriz.md` | Matriz de QA (72 criterios) |
+| `docs/04-implementacion/06-qa/matriz.md` | Matriz de QA (72 casos con estado al 01/12) |
 
 ## 7. Cómo retomar
 - Login: `! jelou login --profile vehicentro` (company 13744) y `jelou update` (se trabaja con 4.29.0).
