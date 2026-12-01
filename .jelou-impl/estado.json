@@ -330,7 +330,7 @@
       "fase": 5,
       "tipo": "defecto (IA)",
       "descripcion": "El botón de la lista de marcas del agente de Bienvenida sigue saliendo cortado («¿Qué»): la IA usa la pregunta como texto del botón pese a la instrucción.",
-      "estado": "abierto, después de las pruebas: lista fija (bloqueante pierde el texto libre; no bloqueante sin probar)"
+      "estado": "corregido 01/12 junto con H-29 (botón de la lista en caption); verificado por WhatsApp"
     },
     {
       "id": "H-21",
@@ -351,7 +351,7 @@
       "fase": 5,
       "tipo": "pre-auditoría AP-34 (crítico)",
       "descripcion": "Bienvenida: «Registrar viaje (origen)» (Afh12YPqclwO9ScxnpMbY) escribe en viajes id_whatsapp, plataforma, anuncio y fecha ANTES de «Buscar consentimiento». Si rechaza o se agota el tiempo, el registro con su teléfono queda guardado. D-41 no lo cubre.",
-      "estado": "corregido y publicado 01/12 (4a396cd). Verificado por WhatsApp 01/12 22:00 UTC: con «hola» la ejecución pasa por Buscar consentimiento y el agente sin escribir en viajes (63 antes y después). El registro después de la decisión no se pudo ver por H-29."
+      "estado": "corregido, publicado y verificado por WhatsApp 01/12: nada en viajes antes de la decisión (63 → 63) y el registro aparece justo después de la decisión (22:24 UTC, 64)."
     },
     {
       "id": "H-24",
@@ -392,8 +392,8 @@
       "id": "H-29",
       "fase": 5,
       "tipo": "prueba por WhatsApp",
-      "descripcion": "01/12 22:00 UTC: el agente de Bienvenida respondió «¿Qué marca de vehículo le interesa?» con send_interactive_message de una sola opción «Ver marcas» (no la lista de marcas). Después ni el texto libre («no me interesa, gracias») ni la opción «Ver marcas» dispararon ninguna ejecución: los mensajes entran (logs chat) pero no hay ejecuciones ni fallos en más de 6 min. Ejecución ArKSnDknYlKFrA-OhHRPe (nodo del agente en SUCCESS, expirationTime 28800).",
-      "estado": "abierto, revisar antes de las pruebas del 02/12 (relacionado con H-20)"
+      "descripcion": "01/12 22:00 UTC: el agente de Bienvenida respondió «¿Qué marca de vehículo le interesa?» con send_interactive_message de una sola opción «Ver marcas» (no la lista de marcas). Después ni el texto libre («no me interesa, gracias») ni la opción «Ver marcas» dispararon ninguna ejecución: los mensajes entran (logs chat) pero no hay ejecuciones ni fallos en más de 6 min. Ejecución ArKSnDknYlKFrA-OhHRPe (nodo del agente en SUCCESS, expirationTime 28800). Causa: la regla del prompt pedía «Ver marcas» como texto del botón, pero send_interactive_message lo toma de `caption` (docs.jelou.ai, tools nativas); el modelo lo puso como única opción. Los dos mensajes perdidos (22:00 y 22:02 UTC) no llegaron al agente; desde las 22:22 todo mensaje se procesó y no se reprodujo.",
+      "estado": "corregido y publicado 01/12 (DEV 01M8SVCT0ZFAQJJRGQ52ET7BHV): «caption» = Ver marcas/Ver opciones, opciones = las marcas, en Bienvenida y Ventas. Verificado por WhatsApp 22:25 UTC: lista con 5 marcas y texto libre con la lista abierta → despedida. Los mensajes perdidos no se reprodujeron: vigilar en la UAT."
     }
   ],
   "skills": {
@@ -457,12 +457,6 @@
     }
   ],
   "bloqueos": [
-    {
-      "fecha": "2026-12-01",
-      "bloquea": "pruebas del 02/12",
-      "que": "H-29: el bot no responde después del botón «Ver marcas»",
-      "quien": "implementador"
-    },
     {
       "fecha": "2026-12-01",
       "bloquea": "puerta F5",
@@ -1076,6 +1070,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "veh-bdc desplegado por la persona con H-24 (deploy_01m8strn7qedzsf5rk1mp4hwk3, activo)."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "H-29 y H-20 corregidos (botón de lista en caption) y verificados por WhatsApp; H-23 verificado de punta a punta. DEV 01M8SVCT0ZFAQJJRGQ52ET7BHV."
     }
   ],
   "puntos": {

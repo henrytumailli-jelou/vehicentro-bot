@@ -54,8 +54,8 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | H-25 | AP-36: conector de IA activo en `veh-fase1`; registrar riesgo o desactivar | TL |
 | H-27 | Spec vs. construcción: (a) ventana 8–20 se queda (decidido); (b) abandono en Bienvenida y (c) F1:P7 → P20 consultados al TL el 01/12; spec v0.5 | TL / implementador |
 | H-28 | Tools sin uso (8420, 8423) con excepción en `.jelou-lint-ignore` (lint alto = 0); retirarlas antes de F8 | Implementador |
-| **H-29** | **El bot no responde después del botón «Ver marcas» (ni texto ni botón); revisar antes del 02/12** | Implementador |
-| H-08 / H-20 | Menú de intención armado por la IA · botón de la lista de marcas cortado (después de las pruebas) | TL / implementador |
+| H-29 | Botón «Ver marcas» como opción única y mensajes perdidos — corregido y verificado 01/12; vigilar mensajes perdidos en la UAT | Implementador |
+| H-08 | Menú de intención armado por la IA (H-20 del botón cortado ya corregido) | TL |
 | C-06 / V-03 | Teleasesores del BDC creados en PMA con el mismo correo (hoy ninguno de los 6 devueltos) | Cliente |
 | C-07 | Características de KEYTON (prometidas para el 19/11, sin confirmar) | Cliente |
 | C-02 | `id_conexion` de producción por marca (antes de F8) | Cliente |
@@ -64,7 +64,7 @@ Bot de WhatsApp para Vehicentro (company **13744** «EC-02-113-01 Vehicentro»),
 | F8 | Plantillas en el bot de producción, `BDC_CONEXION_POR_MARCA` con 5 marcas, `BDC_ENVIAR_ASESOR`, forma de promover DEV → producción | TL / implementador |
 | — | Esfuerzo 90 SP / 360 h contra 126 h del cronograma; go-live del 08/12 en riesgo | PM |
 
-**Siguiente paso:** resolver H-29 antes del 02/12; registrar H-25; mandar al TL la decisión de H-27 y pedir la puerta F5 (o una excepción registrada para las pruebas del 02–03/12).
+**Siguiente paso:** registrar H-25; mandar al TL la decisión de H-27 y pedir la puerta F5 (o una excepción registrada para las pruebas del 02–03/12).
 
 ## 6. Dónde está cada cosa
 | Archivo | Para qué |
