@@ -177,6 +177,14 @@
       "motivo": "No se emite una versión nueva del SOW; los campos POR DEFINIR están resueltos en decisiones.md D-12..D-24",
       "autorizo": "pm (J. C.)",
       "aviso_slack": "pendiente"
+    },
+    {
+      "fase": 5,
+      "fecha": "2026-12-01",
+      "criterio": "jelou-lint --min-severidad alto sin hallazgos",
+      "motivo": "AP-29 y AP-30 en tools heredadas sin uso (8423, 8420); se retiran antes de F8",
+      "autorizo": "implementador (H. T.); informado al TL por Slack 01/12",
+      "aviso_slack": "DM al TL 01/12"
     }
   ],
   "hallazgos": [
@@ -343,7 +351,7 @@
       "fase": 5,
       "tipo": "pre-auditoría AP-34 (crítico)",
       "descripcion": "Bienvenida: «Registrar viaje (origen)» (Afh12YPqclwO9ScxnpMbY) escribe en viajes id_whatsapp, plataforma, anuncio y fecha ANTES de «Buscar consentimiento». Si rechaza o se agota el tiempo, el registro con su teléfono queda guardado. D-41 no lo cubre.",
-      "estado": "corregido y publicado 01/12 (4a396cd, DEV 01M8SS1XN6T4VP0R33EPBY49G3): viajes se escribe tras «Guardar aceptación» o con consentimiento vigente; falta verificar por WhatsApp"
+      "estado": "corregido y publicado 01/12 (4a396cd). Verificado por WhatsApp 01/12 22:00 UTC: con «hola» la ejecución pasa por Buscar consentimiento y el agente sin escribir en viajes (63 antes y después). El registro después de la decisión no se pudo ver por H-29."
     },
     {
       "id": "H-24",
@@ -364,21 +372,28 @@
       "fase": 5,
       "tipo": "QA (FAIL QA-06-04)",
       "descripcion": "La lista de agencias muestra nombre y dirección pero no el horario: el nodo D7qFosqZiRfT_hk1Zvrtq lo descarta aunque veh-bdc devuelve horario (RF-006).",
-      "estado": "corregido y publicado 01/12 (4a396cd): «Datos de la agencia» muestra nombre, dirección y horario antes de la forma de pago; falta verificar por WhatsApp"
+      "estado": "corregido y publicado 01/12 (4a396cd). Verificado con el código real del nodo y datos con el formato del BDC (nombre, dirección y horario en 2 líneas; sin horario no muestra la línea). La vista en WhatsApp queda para la UAT (llegar a la forma de pago registra el lead al expirar)."
     },
     {
       "id": "H-27",
       "fase": 5,
       "tipo": "spec vs. construcción (decide el TL)",
       "descripcion": "(a) ventana de recordatorios: spec 08:00–21:00, construido 8-20; (b) quien abandona en Bienvenida no recibe recordatorios (HU-07 c1 «en cualquier punto»); (c) F1:P7: si 4.5 falla el flujo sigue a Ventas, el SOW y HU-09 dicen P20. Además: spec v0.4 sin D-39..D-45; lead no gestionado a 240 min fijos (no al agotar recordatorios); sin registro del paso de abandono (RF-014); agencias cortadas en 10; marca sin agencias muestra el mensaje de error; el acuse de rechazo ofrece «información general».",
-      "estado": "abierto: (a)(b)(c) los decide el TL (arreglar el bot o actualizar la spec); el resto, spec v0.5 o corrección"
+      "estado": "(a) decidido 01/12 por el implementador: la ventana 8–20 se queda, no bloquea, se ajusta luego. (b) y (c) consultados al TL por Slack el 01/12; el resto, spec v0.5"
     },
     {
       "id": "H-28",
       "fase": 5,
       "tipo": "lint (flujos sin uso)",
       "descripcion": "Lint 0.2.0: 2 críticos en tools sin uso (verificador-campanas 8420: AP-30; verificar-cliente-vehicentro 8423: GET al BDC sin auth con la cédula en la URL, AP-29) y 4 medios en flujos heredados o de prueba. Los heredados (repuestos, talleres, crédito directo) usan fallback gpt-4.1-mini (AP-21; el lint no lo ve). Puntaje 58/100.",
-      "estado": "abierto, no bloquea: retirar tools y flujos heredados o anotarlos en .jelou-lint-ignore"
+      "estado": "excepción registrada 01/12 en .jelou-lint-ignore (main e9db0c5) para AP-29 y AP-30 en tools sin uso; lint en alto = 0. Retirar antes de F8"
+    },
+    {
+      "id": "H-29",
+      "fase": 5,
+      "tipo": "prueba por WhatsApp",
+      "descripcion": "01/12 22:00 UTC: el agente de Bienvenida respondió «¿Qué marca de vehículo le interesa?» con send_interactive_message de una sola opción «Ver marcas» (no la lista de marcas). Después ni el texto libre («no me interesa, gracias») ni la opción «Ver marcas» dispararon ninguna ejecución: los mensajes entran (logs chat) pero no hay ejecuciones ni fallos en más de 6 min. Ejecución ArKSnDknYlKFrA-OhHRPe (nodo del agente en SUCCESS, expirationTime 28800).",
+      "estado": "abierto, revisar antes de las pruebas del 02/12 (relacionado con H-20)"
     }
   ],
   "skills": {
@@ -445,14 +460,20 @@
     {
       "fecha": "2026-12-01",
       "bloquea": "puerta F5",
-      "que": "H-25 (AP-36) registrado y aceptado como riesgo; decisión sobre H-27 (a)(b)(c)",
-      "quien": "TL (D. B.)"
+      "que": "Deploy de veh-bdc con H-24",
+      "quien": "la persona"
+    },
+    {
+      "fecha": "2026-12-01",
+      "bloquea": "pruebas del 02/12",
+      "que": "H-29: el bot no responde después del botón «Ver marcas»",
+      "quien": "implementador"
     },
     {
       "fecha": "2026-12-01",
       "bloquea": "puerta F5",
-      "que": "Deploy de veh-bdc con H-24 y verificación por WhatsApp de H-23 y H-26",
-      "quien": "la persona (deploy) / implementador (prueba)"
+      "que": "TL: aceptar H-25, decidir H-27 (b)(c), aprobar F5 o registrar la excepción para la UAT",
+      "quien": "TL (D. B.)"
     }
   ],
   "sow": {
@@ -1045,6 +1066,18 @@
     {
       "fecha": "2026-12-01",
       "evento": "H-23, H-24 y H-26 corregidos (main 4a396cd). DEV publicado 01M8SS1XN6T4VP0R33EPBY49G3. veh-bdc: 66 pruebas en verde, falta deploy."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Puerta de F5, ClickUp alineado: las 17 tareas de construcción (T001–T015, T026, T027) ya estaban en close; se agregaron comentarios con commit de main y SP real a T026 (no tenía), T004, T006, T008 y T014. tareas.md: casillas T009–T013, T015 y T027 marcadas; SP reales del espejo completados desde ClickUp (T002, T003, T005, T006, T007, T014); construcción 66 SP reales frente a 57 estimados."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Guardrails revisados: Agente Bienvenida y Agente Ventas empiezan con «# Reglas prioritarias»; el rastro confirma que las instrucciones llegaron (S1FXQ3GAcV-apG2BKGcFn, sda43zhHIGa6XXDgTp5jm). La protección de la plataforma (securitySettings) está apagada en ambos. Derivar y las tools 8417, 9170 y 8424 no tienen IA."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "Mensaje al TL por Slack (DM): estado de la puerta F5, pide aceptar AP-36 (H-25), decidir H-27 (b) y (c) y una excepción para las pruebas asistidas 02–03/12 como UAT de F6 con F5 abierta. Se avisa de H-29."
     }
   ],
   "puntos": {
