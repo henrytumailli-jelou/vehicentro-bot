@@ -379,7 +379,7 @@
       "fase": 5,
       "tipo": "spec vs. construcción (decide el TL)",
       "descripcion": "(a) ventana de recordatorios: spec 08:00–21:00, construido 8-20; (b) quien abandona en Bienvenida no recibe recordatorios (HU-07 c1 «en cualquier punto»); (c) F1:P7: si 4.5 falla el flujo sigue a Ventas, el SOW y HU-09 dicen P20. Además: spec v0.4 sin D-39..D-45; lead no gestionado a 240 min fijos (no al agotar recordatorios); sin registro del paso de abandono (RF-014); agencias cortadas en 10; marca sin agencias muestra el mensaje de error; el acuse de rechazo ofrece «información general».",
-      "estado": "(a) ventana 8–20 se queda (implementador, 01/12). (c) corregido 01/12: si 4.5 no responde → contingencia y PMA (P20), apegado al SOW (DEV 01M8SVPST71JD87EVGPKH66BSG). (b) recordatorios si abandona en Bienvenida: pendiente de decidir. El resto, spec v0.5."
+      "estado": "(a) ventana 8–20 se queda; (b) sin recordatorios si abandona en Bienvenida antes de elegir marca: desvío aceptado; ambos por el implementador (H. T.) el 01/12. (c) corregido 01/12: 4.5 caído → contingencia y PMA (P20), DEV 01M8SVPST71JD87EVGPKH66BSG. El resto del texto de la spec va a la v0.5."
     },
     {
       "id": "H-28",
@@ -467,8 +467,8 @@
     {
       "fecha": "2026-12-01",
       "bloquea": "puerta F5",
-      "que": "Decidir H-27 (b) y aprobación de la puerta (Tech Lead) o excepción registrada para la UAT del 02–03/12",
-      "quien": "implementador / TL (D. B.)"
+      "que": "Aprobación de la puerta por el Tech Lead (pedida por Slack DM el 01/12)",
+      "quien": "TL (D. B.)"
     }
   ],
   "sow": {
@@ -1085,6 +1085,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "H-25 riesgo aceptado por el implementador. H-27 (c): 4.5 caído → contingencia y PMA (P20), publicado DEV 01M8SVPST71JD87EVGPKH66BSG; verificado con el código del nodo en 6 casos (ok, vacío, negocio, indisponible, incierto, sin JSON)."
+    },
+    {
+      "fecha": "2026-12-01",
+      "evento": "H-27 (a) y (b) aceptados como desvío por el implementador. Pedido al TL por Slack DM el visto bueno de la puerta F5, con las decisiones ya tomadas (H-25, H-27)."
     }
   ],
   "puntos": {
