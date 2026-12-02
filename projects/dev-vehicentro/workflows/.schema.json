@@ -76,6 +76,7 @@
               "MCP",
               "MEMORY",
               "META_CONVERSION",
+              "MIDDLEWARE",
               "NOTE",
               "PAUSE",
               "PAYMENT",
@@ -416,6 +417,29 @@
             "if": {
               "properties": {
                 "type": {
+                  "const": "MIDDLEWARE"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "properties": {
+                "configuration": {
+                  "type": "object",
+                  "required": [
+                    "middlewareId"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
                   "const": "PAUSE"
                 }
               },
@@ -648,6 +672,10 @@
     ],
     "MEMORY": [
       "default"
+    ],
+    "MIDDLEWARE": [
+      "accepted",
+      "rejected"
     ],
     "PAUSE": [
       "default"
@@ -1006,6 +1034,10 @@
       "docRef": "node-specs/CHANNEL_MESSAGE.md#contact_info_request",
       "expectedShape": "// a blocking contact request needs the timeout branch:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<contact-node>\", \"targetId\": \"<timeout-handler>\", \"branch\": \"expire\" }"
     },
+    "edge_missing_middleware_verdict": {
+      "docRef": "node-specs/MIDDLEWARE.md#the-two-exits",
+      "expectedShape": "// a Middleware node needs both verdicts:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<next node>\", \"branch\": \"accepted\" }\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<node for a rejected user>\", \"branch\": \"rejected\" }"
+    },
     "edge_missing_success": {
       "docRef": "NODE_CATALOG.md",
       "expectedShape": "{ \"id\": \"<edge id>\", \"sourceId\": \"<source-id>\", \"targetId\": \"<next node>\", \"branch\": \"success\" }"
@@ -1061,6 +1093,10 @@
     "node_missing_failed_edge": {
       "docRef": "NODE_CATALOG.md",
       "expectedShape": "// wire failed ONLY for recovery logic; for a message-only reply use:\n\"nonHappyPathHandlers\": { \"error\": { \"mode\": \"message\", \"message\": \"...\" } }"
+    },
+    "node_missing_middleware_verdict_edge": {
+      "docRef": "node-specs/MIDDLEWARE.md#the-two-exits",
+      "expectedShape": "// a Middleware node needs both verdicts:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<next node>\", \"branch\": \"accepted\" }\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<node for a rejected user>\", \"branch\": \"rejected\" }"
     },
     "node_missing_success_edge": {
       "docRef": "NODE_CATALOG.md",
