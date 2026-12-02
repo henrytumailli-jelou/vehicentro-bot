@@ -400,6 +400,13 @@
       "tipo": "prueba por WhatsApp",
       "descripcion": "01/12 22:00 UTC: el agente de Bienvenida respondió «¿Qué marca de vehículo le interesa?» con send_interactive_message de una sola opción «Ver marcas» (no la lista de marcas). Después ni el texto libre («no me interesa, gracias») ni la opción «Ver marcas» dispararon ninguna ejecución: los mensajes entran (logs chat) pero no hay ejecuciones ni fallos en más de 6 min. Ejecución ArKSnDknYlKFrA-OhHRPe (nodo del agente en SUCCESS, expirationTime 28800). Causa: la regla del prompt pedía «Ver marcas» como texto del botón, pero send_interactive_message lo toma de `caption` (docs.jelou.ai, tools nativas); el modelo lo puso como única opción. Los dos mensajes perdidos (22:00 y 22:02 UTC) no llegaron al agente; desde las 22:22 todo mensaje se procesó y no se reprodujo.",
       "estado": "corregido y publicado 01/12 (DEV 01M8SVCT0ZFAQJJRGQ52ET7BHV): «caption» = Ver marcas/Ver opciones, opciones = las marcas, en Bienvenida y Ventas. Verificado por WhatsApp 22:25 UTC: lista con 5 marcas y texto libre con la lista abierta → despedida. Los mensajes perdidos no se reprodujeron: vigilar en la UAT."
+    },
+    {
+      "id": "H-30",
+      "fase": 6,
+      "tipo": "prueba por WhatsApp (implementador, 02/12 13:35–14:39 UTC)",
+      "descripcion": "SINOTRUK CAMIONES → Pesado: la fila «MULA C7H 20 TON CATALINAS» (25 caracteres; la tool admite 20) llegó recortada a «MULA». Al elegirla, el agente recibió «MULA» (coincide con 4 opciones) y repitió la lista 3 veces. Ejecución WliX7CpQuOw8Zq6dm9H8D.",
+      "estado": "corregido y publicado 02/12 (DEV 01M8VK8A5E99HYCQVTADEN8J7H): títulos ≤ 20 caracteres y únicos; ante un texto ambiguo no repite la lista (botones con los posibles). Falta verificar por WhatsApp."
     }
   ],
   "skills": {
@@ -1092,6 +1099,10 @@
     {
       "fecha": "2026-12-01",
       "evento": "Puerta F5 aprobada por el TL (D. B., Slack DM 18:01). Pasa a F6 (QA/UAT): las pruebas asistidas con Vehicentro del 02–03/12 son la UAT; la QA interna (22 casos sin probar, 19 parciales) se corre en paralelo."
+    },
+    {
+      "fecha": "2026-12-02",
+      "evento": "Revisión de la prueba del implementador (02/12): flujo correcto hasta la lista de pesados; H-30 (título recortado → bucle) corregido y publicado."
     }
   ],
   "puntos": {
