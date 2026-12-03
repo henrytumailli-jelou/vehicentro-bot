@@ -34,8 +34,9 @@
             ],
             "settings": {
               "responseVariable": "ciudad_sel",
-              "isBlockingEnabled": false,
-              "expiredButtonAction": true
+              "isBlockingEnabled": true,
+              "expiredButtonAction": true,
+              "optionNotFoundMessage": "Elige tu ciudad en la lista 👆 Apenas la elijas, con gusto te respondo cualquier duda."
             }
           }
         ]
@@ -973,8 +974,9 @@
             ],
             "settings": {
               "responseVariable": "ciudad_sel",
-              "isBlockingEnabled": false,
-              "expiredButtonAction": true
+              "isBlockingEnabled": true,
+              "expiredButtonAction": true,
+              "optionNotFoundMessage": "Elige tu ciudad en la lista 👆 Apenas la elijas, con gusto te respondo cualquier duda."
             }
           }
         ]
@@ -1404,8 +1406,9 @@
             ],
             "settings": {
               "responseVariable": "agencia_sel",
-              "isBlockingEnabled": false,
-              "expiredButtonAction": true
+              "isBlockingEnabled": true,
+              "expiredButtonAction": true,
+              "optionNotFoundMessage": "Elige la agencia en la lista 👆 Apenas la elijas, con gusto te respondo cualquier duda."
             }
           }
         ]
