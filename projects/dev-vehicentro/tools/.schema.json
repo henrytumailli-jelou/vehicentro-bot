@@ -130,6 +130,7 @@
               "MCP",
               "MEMORY",
               "META_CONVERSION",
+              "MIDDLEWARE",
               "NOTE",
               "PAUSE",
               "PAYMENT",
@@ -470,6 +471,29 @@
             "if": {
               "properties": {
                 "type": {
+                  "const": "MIDDLEWARE"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "properties": {
+                "configuration": {
+                  "type": "object",
+                  "required": [
+                    "middlewareId"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
                   "const": "PAUSE"
                 }
               },
@@ -705,7 +729,9 @@
       "option:<id>",
       "exit",
       "expire",
-      "error"
+      "error",
+      "call_permission_accepted",
+      "call_permission_rejected"
     ],
     "CHECKPOINT": [
       "default"
@@ -759,6 +785,10 @@
     ],
     "MEMORY": [
       "default"
+    ],
+    "MIDDLEWARE": [
+      "accepted",
+      "rejected"
     ],
     "PAUSE": [
       "default"
@@ -844,6 +874,10 @@
     "agent_output_unknown_field": {
       "docRef": "node-specs/AI_TASK.md",
       "expectedShape": "\"rawSchema\": { \"<field>\": { \"type\": \"string\", \"description\": \"...\" } }  // read only fields endFunction.rawSchema (or the output_schema block) declares"
+    },
+    "ai_logic_reaction_tool_never_offered": {
+      "docRef": "node-specs/AI_TASK.md#reactions",
+      "expectedShape": "// on the AI_TASK that answers the user, not on an AI_LOGIC\n\"connections\": { \"tools\": [{ \"name\": \"send_reaction\", \"external\": false, \"action\": \"pause\", \"description\": \"<when to react>\", \"reaction\": { \"emoji\": \"✅\" } }] }"
     },
     "ai_logic_voice_tool_never_offered": {
       "docRef": "node-specs/AI_TASK.md#voice-messages",
@@ -953,9 +987,21 @@
       "docRef": "node-specs/AI_TASK.md",
       "expectedShape": "\"connections\": { \"mcp\": [{ \"appSlug\": \"<marketplace slug>\", \"name\": \"<app name>\", \"userAppInstallations\": [{ \"id\": \"<installation ulid>\", \"name\": \"<app name>\" }] }] }  // multiple MCPs in one AI_TASK rarely makes sense; consider splitting"
     },
+    "ai_task_reaction_tool_emoji_fallback": {
+      "docRef": "node-specs/AI_TASK.md#reactions",
+      "expectedShape": "\"reaction\": { \"emoji\": \"✅\" }  // exactly one emoji; omit reaction to react with ✅"
+    },
+    "ai_task_reaction_tool_missing_instruction": {
+      "docRef": "node-specs/AI_TASK.md#reactions",
+      "expectedShape": "\"connections\": { \"tools\": [{ \"name\": \"send_reaction\", \"external\": false, \"action\": \"pause\", \"description\": \"React when a tool confirms the record was saved. Reply with text when it fails, data is missing or the user asks something.\", \"reaction\": { \"emoji\": \"✅\" } }] }"
+    },
     "ai_task_scheduling_missing_date_tools": {
       "docRef": "node-specs/AI_TASK.md",
       "expectedShape": "\"connections\": { \"tools\": [{ \"name\": \"get_current_date_time\", \"external\": false, \"operationParameters\": { \"get_current_date_time\": { \"timezone\": { \"mode\": \"value\", \"value\": \"<IANA zone of the business>\" } } } }, { \"name\": \"get_weekday_of_a_date\", \"external\": false }] }  // required when the node connects a scheduling app (Google Calendar, Calendly, ...): an error when the app is recognised exactly (connections.mcp[].appSlug or an installation slug from the marketplace list, or a name that spells the app, e.g. \"Google Calendar\"), a warning when only a word of the name looks like a calendar (\"Booking status API\"); `jelou workflow validate --fix` adds the tools in both cases and pins the zone it finds in the file: a pin another AI_TASK already has (a template or UTC included), else a \"Zona horaria / Time zone / Fuso horário: <IANA>\" line in a prompt (markdown allowed), kept as the author spelled it; with no zone, or two different ones, it pins nothing: pin it yourself (Business time zone in node-specs/AI_TASK.md)"
+    },
+    "ai_task_subagents_company_gated": {
+      "docRef": "node-specs/AI_TASK.md#background-sub-agents",
+      "expectedShape": "// only when the user asked for background sub-agents; runs only on companies Jelou enabled\n\"subagents\": { \"enabled\": true }"
     },
     "ai_task_success_to_end_without_outputs": {
       "docRef": "node-specs/AI_TASK.md#exits",
@@ -1069,9 +1115,17 @@
       "docRef": "NODE_CATALOG.md",
       "expectedShape": "// \"branch\" must be one of the source node type's exits (node-spec <TYPE> lists them):\n{ \"id\": \"<edge id>\", \"sourceId\": \"<source-id>\", \"targetId\": \"<target-id>\", \"branch\": \"<exit of the source type>\" }"
     },
+    "edge_invalid_branch_on_call_permission_request": {
+      "docRef": "node-specs/CHANNEL_MESSAGE.md#call_permission_request",
+      "expectedShape": "// the engine fires no 'exit' or 'default' on this block — keep only:\n// 'call_permission_accepted' (required), 'call_permission_rejected', 'error' and 'expire'"
+    },
     "edge_invalid_source_handle": {
       "docRef": "NODE_CATALOG.md",
       "expectedShape": "\"source\": \"<nodeId>\", \"sourceHandle\": \"success\" | \"failed\" | \"expire\" | \"exit\" | \"option:<id>\" | \"branch:<key>\""
+    },
+    "edge_missing_accepted_for_call_permission_request": {
+      "docRef": "node-specs/CHANNEL_MESSAGE.md#call_permission_request",
+      "expectedShape": "// a call permission request needs the accepted branch:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<call-permission-node>\", \"targetId\": \"<node that calls>\", \"branch\": \"call_permission_accepted\" }"
     },
     "edge_missing_branch": {
       "docRef": "NODE_CATALOG.md",
@@ -1092,6 +1146,10 @@
     "edge_missing_expire_for_blocking_contact_info_request": {
       "docRef": "node-specs/CHANNEL_MESSAGE.md#contact_info_request",
       "expectedShape": "// a blocking contact request needs the timeout branch:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<contact-node>\", \"targetId\": \"<timeout-handler>\", \"branch\": \"expire\" }"
+    },
+    "edge_missing_middleware_verdict": {
+      "docRef": "node-specs/MIDDLEWARE.md#the-two-exits",
+      "expectedShape": "// a Middleware node needs both verdicts:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<next node>\", \"branch\": \"accepted\" }\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<node for a rejected user>\", \"branch\": \"rejected\" }"
     },
     "edge_missing_success": {
       "docRef": "NODE_CATALOG.md",
@@ -1137,6 +1195,10 @@
       "docRef": "node-specs/CHANNEL_MESSAGE.md#contact_info_request",
       "expectedShape": "// a blocking contact request needs the timeout branch:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<contact-node>\", \"targetId\": \"<timeout-handler>\", \"branch\": \"expire\" }"
     },
+    "node_missing_call_permission_accepted_edge": {
+      "docRef": "node-specs/CHANNEL_MESSAGE.md#call_permission_request",
+      "expectedShape": "// a call permission request needs the accepted branch:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<call-permission-node>\", \"targetId\": \"<node that calls>\", \"branch\": \"call_permission_accepted\" }"
+    },
     "node_missing_default_condition_edge": {
       "docRef": "node-specs/CONDITIONAL.md",
       "expectedShape": "// every CONDITIONAL needs a default branch:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<conditional-id>\", \"targetId\": \"<fallback-node>\", \"branch\": \"else\" }"
@@ -1144,6 +1206,10 @@
     "node_missing_failed_edge": {
       "docRef": "NODE_CATALOG.md",
       "expectedShape": "// wire failed ONLY for recovery logic; for a message-only reply use:\n\"nonHappyPathHandlers\": { \"error\": { \"mode\": \"message\", \"message\": \"...\" } }"
+    },
+    "node_missing_middleware_verdict_edge": {
+      "docRef": "node-specs/MIDDLEWARE.md#the-two-exits",
+      "expectedShape": "// a Middleware node needs both verdicts:\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<next node>\", \"branch\": \"accepted\" }\n{ \"id\": \"<edge id>\", \"sourceId\": \"<middleware node>\", \"targetId\": \"<node for a rejected user>\", \"branch\": \"rejected\" }"
     },
     "node_missing_success_edge": {
       "docRef": "NODE_CATALOG.md",

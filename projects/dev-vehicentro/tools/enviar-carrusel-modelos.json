@@ -1,0 +1,405 @@
+{
+  "toolId": 8425,
+  "workflowId": 65073,
+  "toolName": "Enviar carrusel modelos",
+  "toolDescription": "Consulta los modelos de la marca (BDC 4.2, vía veh-bdc) y envía al usuario un carrusel propio por la API de mensajes de Jelou: cada tarjeta con foto, nombre y precio, una línea de características y los botones «Ver detalles» y «Cotizar» (payload {accion: ",
+  "triggerType": "DEFAULT",
+  "ownership": "OWNED",
+  "inputs": [
+    {
+      "name": "id_marca",
+      "id": "CvIe8Ano9PcmGWdpi_uAI",
+      "displayName": "ID marca",
+      "description": "ID numérico de la marca seleccionada (usar id_marca_ventas).",
+      "type": "STRING",
+      "required": true,
+      "defaultValue": null,
+      "configuration": null,
+      "position": 0
+    },
+    {
+      "name": "busqueda",
+      "id": "4HtXOVpNZ8zg2Zlbmez1x",
+      "displayName": "Búsqueda",
+      "description": "Filtro opcional (modelo, segmento, SUV, HALO, etc.). Vacío = todos los modelos de la marca.",
+      "type": "STRING",
+      "required": false,
+      "defaultValue": null,
+      "configuration": null,
+      "position": 1
+    },
+    {
+      "name": "texto",
+      "id": "ALq5kDyAkhdmiuXQEIRdb",
+      "displayName": "Texto intro",
+      "description": "Texto del mensaje del carrusel (ej: Estos son los modelos LYNK & CO).",
+      "type": "STRING",
+      "required": false,
+      "defaultValue": null,
+      "configuration": null,
+      "position": 2
+    }
+  ],
+  "outputs": [
+    {
+      "name": "failed",
+      "id": "13Vj8mIQF95DlpgJQjAiW",
+      "displayName": "Error carrusel",
+      "type": "FAILED",
+      "required": true,
+      "schema": null,
+      "position": 0
+    },
+    {
+      "name": "success",
+      "id": "jFElIRu4Zk6A0OH-3WB7V",
+      "displayName": "Carrusel enviado",
+      "type": "SUCCESS",
+      "required": true,
+      "schema": null,
+      "position": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "5icGoGHZxdUWSN8m-KBMa",
+      "title": "Consultar modelos",
+      "configuration": {
+        "url": "https://veh-bdc.fn.jelou.ai/modelos",
+        "body": {
+          "type": "application/json",
+          "content": "{\"id_marca\": \"{{$context.id_marca}}\"}",
+          "enabled": true
+        },
+        "method": "POST",
+        "output": "modelosResponse",
+        "headers": [
+          {
+            "id": "h_ct_mod",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "timeout": 25000,
+          "sslCertificate": true
+        },
+        "authentication": {
+          "type": "bearer",
+          "token": "{{$secret.JELOU_FN_INVOKE_KEY}}",
+          "enabled": true
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "id": "7eImPX_zMMxFO9VmbisKg",
+      "title": "Error HTTP carrusel",
+      "configuration": {
+        "content": "$output.set('failed', { enviado: false, error: 'No pude enviar el carrusel de modelos.' });",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        2500,
+        500
+      ]
+    },
+    {
+      "id": "8nWW6O5mdQEM5mb4j_1S4",
+      "title": "Error HTTP modelos",
+      "configuration": {
+        "content": "$output.set('failed', { enviado: false, error: 'No pude consultar los modelos para el carrusel.' });",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1300,
+        700
+      ]
+    },
+    {
+      "id": "9tjyojY_yJg2QBJ3v6Vej",
+      "title": "¿Carrusel listo?",
+      "configuration": {
+        "conditions": [
+          {
+            "id": "Listo",
+            "name": "Listo",
+            "terms": [
+              {
+                "id": "c7_N4uu8wuqDCj0V3_Kxm",
+                "type": "string",
+                "value1": "{{$context.carousel_ready}}",
+                "value2": "si",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        1700,
+        280
+      ]
+    },
+    {
+      "id": "kGUE7zAc4ozzkAPYdTN1H",
+      "title": "Enviar carrusel",
+      "configuration": {
+        "url": "https://api.jelou.ai/v1/bots/{{$user.botId}}/messages",
+        "body": {
+          "type": "application/json",
+          "content": "{{$context.carousel_body}}",
+          "enabled": true
+        },
+        "method": "POST",
+        "output": "carouselResponse",
+        "headers": [
+          {
+            "id": "hdr_ct_carousel",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "retries": 1,
+          "timeout": 30000,
+          "proxyOptions": {
+            "ip": "",
+            "auth": {
+              "password": null,
+              "username": null
+            },
+            "host": null,
+            "port": null,
+            "enabled": false,
+            "protocol": "https"
+          },
+          "retryOptions": {
+            "enabled": true,
+            "retries": 1,
+            "retryDelay": "exponential_delay",
+            "milliseconds": 0,
+            "retryCondition": "is_network_or_idempotent_request_error",
+            "shouldResetTimeout": false
+          },
+          "sslCertificate": true
+        },
+        "authentication": {
+          "type": "basic",
+          "enabled": true,
+          "password": "{{$company.clientSecret}}",
+          "username": "{{$company.clientId}}"
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        2100,
+        120
+      ]
+    },
+    {
+      "id": "M9A9oPtsB19Zc8A3kTfIg",
+      "title": "Fin error",
+      "configuration": {
+        "outputId": "13Vj8mIQF95DlpgJQjAiW"
+      },
+      "type": "END",
+      "position": [
+        2900,
+        700
+      ]
+    },
+    {
+      "id": "nHqQhR-yKGiascPc1Yiru",
+      "title": "Armar carrusel",
+      "configuration": {
+        "content": "const response = $context.getHttpResponse('modelosResponse');\nlet payload = {};\ntry {\n  payload = response.json();\n} catch (e) {\n  throw new Error('Respuesta inválida de veh-bdc');\n}\n// veh-bdc responde {ok, tipo, data}; se devuelve al formato del BDC que usa el resto del código.\nif (payload.tipo === 'negocio' || payload.tipo === 'indisponible' || payload.ok === false) {\n  throw new Error('Modelos no disponibles: ' + String(payload.tipo || 'error'));\n}\nlet items = (payload.data || []).map(function (m) {\n  return {\n    id_modelo: m.id_modelo, nombre_modelo: m.nombre, nombre_segmento: m.segmento,\n    precio_venta: m.precio, moneda: m.moneda, caracteristicas: m.caracteristicas,\n    imagenes: (m.imagenes || []).join(','), videos: (m.videos || []).join(','), ficha: m.ficha\n  };\n});\n\nconst busqueda = String($context.get('busqueda') || '').toLowerCase().trim();\nconst palabras = busqueda.split(/\\s+/).filter(Boolean);\n// Sesión con el cliente 02/12: tarjetas propias con foto, «MODELO · USD precio», una línea de características\n// y dos botones de respuesta («Ver detalles» y «Cotizar») con el modelo en el payload (quickReplyPayloadSupport).\nfunction textoModelo(m) {\n  return [m.nombre_modelo, m.nombre_segmento, m.caracteristicas].filter(Boolean).join(' ').toLowerCase();\n}\n\nfunction primeraImagen(m) {\n  return String(m.imagenes || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean)[0] || '';\n}\n\nfunction coincide(m) {\n  if (!palabras.length) return true;\n  const texto = textoModelo(m);\n  return palabras.every(function (p) { return texto.indexOf(p) >= 0; });\n}\n\nfunction miles(n) {\n  return String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\n}\n\n// Una línea de características: hasta la primera coma o punto, sin pasar de 90 caracteres.\nfunction resumen(t) {\n  const s = String(t || '').replace(/\\s+/g, ' ').trim();\n  if (!s) return '';\n  const corte = s.split(/[,.;]/)[0].trim();\n  const r = corte.length >= 12 ? corte : s;\n  return r.length > 90 ? r.substring(0, 87) + '...' : r;\n}\n\n// La tarjeta necesita foto: los modelos sin imagen no entran al carrusel.\nconst conFoto = items.filter(function (m) { return primeraImagen(m); });\nlet filtrados = conFoto.filter(coincide);\nif (!filtrados.length && palabras.length) {\n  filtrados = conFoto.filter(function (m) {\n    const texto = textoModelo(m);\n    return palabras.some(function (p) { return texto.indexOf(p) >= 0; });\n  });\n}\nif (!filtrados.length) filtrados = conFoto;\n\nconst cards = filtrados.slice(0, 10).map(function (m, i) {\n  const nombre = String(m.nombre_modelo || ('Modelo ' + (i + 1))).trim();\n  const precio = Number(m.precio_venta) > 0 ? (' · ' + (m.moneda || 'USD') + ' ' + miles(m.precio_venta)) : '';\n  const carac = resumen(m.caracteristicas);\n  let bodyText = '*' + nombre + '*' + precio + (carac ? '\\n' + carac : '');\n  if (bodyText.length > 160) bodyText = bodyText.substring(0, 157) + '...';\n  const modelo = { id_modelo: String(m.id_modelo), modelo: nombre };\n  return {\n    card_index: i,\n    header: { type: 'image', image: { link: primeraImagen(m) } },\n    body: { text: bodyText },\n    action: {\n      buttons: [\n        { type: 'quick_reply', quick_reply: { title: 'Ver detalles', payload: Object.assign({ accion: 'detalle' }, modelo) } },\n        { type: 'quick_reply', quick_reply: { title: 'Cotizar', payload: Object.assign({ accion: 'cotizar' }, modelo) } }\n      ]\n    }\n  };\n});\n\nif (cards.length < 1) {\n  $context.set('carousel_ready', 'no');\n  $output.set('success', {\n    enviado: false,\n    total: cards.length,\n    total_marca: items.length,\n    message: 'No hay modelos con foto para el carrusel. Usa Consultar modelos y responde en texto.'\n  });\n} else {\n  const intro = String($context.get('carousel_texto') || 'Estos son nuestros modelos disponibles 🚗');\n  const userId = String($user.get('id') || '');\n  if (!userId) {\n    throw new Error('No hay userId para enviar el carrusel');\n  }\n  const body = {\n    type: 'CAROUSEL',\n    userId: userId,\n    text: intro,\n    parameters: { cards: cards }\n  };\n  $context.set('carousel_body', JSON.stringify(body));\n  $context.set('carousel_count', String(cards.length));\n  $context.set('carousel_ready', 'si');\n}",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1300,
+        280
+      ]
+    },
+    {
+      "id": "PjFQi5mkNRqxlm4gmqQX5",
+      "title": "Preparar inputs",
+      "configuration": {
+        "content": "function readInput(name) {\n  try { return String($input.get(name) ?? '').trim(); } catch (e) { return ''; }\n}\nconst idMarca = readInput('id_marca');\nconst busqueda = readInput('busqueda');\nconst texto = readInput('texto') || 'Estos son nuestros modelos disponibles 🚗';\nif (!idMarca || idMarca === '0') {\n  throw new Error('id_marca es requerido');\n}\n$context.set('id_marca', idMarca);\n$context.set('busqueda', busqueda);\n$context.set('carousel_texto', texto);",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        500,
+        120
+      ]
+    },
+    {
+      "id": "R-0KKqcGE8a4DPpNTGddv",
+      "title": "Confirmar envío",
+      "configuration": {
+        "content": "const response = $context.getHttpResponse('carouselResponse');\nlet payload = {};\ntry {\n  payload = response.json();\n} catch (e) {\n  payload = {};\n}\nconst count = Number($context.get('carousel_count') || 0);\n$output.set('success', {\n  enviado: true,\n  total: count,\n  message: 'Carrusel enviado con ' + count + ' modelo(s)',\n  api: payload\n});",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        2500,
+        120
+      ]
+    },
+    {
+      "id": "r3WFeCV-0wFr-vWwgWvRS",
+      "title": "Code Error",
+      "configuration": {
+        "content": "$output.set('failed', { enviado: false, error: 'Error interno al armar/enviar el carrusel.' });",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        2100,
+        700
+      ]
+    },
+    {
+      "id": "wKb4FFjGe_bJTNyihL2x7",
+      "title": "Fin éxito",
+      "configuration": {
+        "outputId": "jFElIRu4Zk6A0OH-3WB7V"
+      },
+      "type": "END",
+      "position": [
+        2900,
+        280
+      ]
+    },
+    {
+      "id": "XfMwI7sMku7ypiIPtw8BA",
+      "title": "Start",
+      "type": "START",
+      "position": [
+        100,
+        50
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "0_fPQM3Z7d_Pztru6p8Wd",
+      "sourceId": "nHqQhR-yKGiascPc1Yiru",
+      "targetId": "9tjyojY_yJg2QBJ3v6Vej",
+      "branch": "success"
+    },
+    {
+      "id": "4_mrsGhg0kMG9T3p65uec",
+      "sourceId": "R-0KKqcGE8a4DPpNTGddv",
+      "targetId": "wKb4FFjGe_bJTNyihL2x7",
+      "branch": "success"
+    },
+    {
+      "id": "aorGHUTc8qJJ5UDb-2ejg",
+      "sourceId": "9tjyojY_yJg2QBJ3v6Vej",
+      "targetId": "kGUE7zAc4ozzkAPYdTN1H",
+      "branch": "condition:Listo"
+    },
+    {
+      "id": "CCrdPRABJMPpomOCAQze6",
+      "sourceId": "R-0KKqcGE8a4DPpNTGddv",
+      "targetId": "r3WFeCV-0wFr-vWwgWvRS",
+      "branch": "failed"
+    },
+    {
+      "id": "D4o6WyyzGhI7_lhjGKFNX",
+      "sourceId": "7eImPX_zMMxFO9VmbisKg",
+      "targetId": "r3WFeCV-0wFr-vWwgWvRS",
+      "branch": "failed"
+    },
+    {
+      "id": "DQm36VzzU6uKEWOPzIfDN",
+      "sourceId": "7eImPX_zMMxFO9VmbisKg",
+      "targetId": "M9A9oPtsB19Zc8A3kTfIg",
+      "branch": "success"
+    },
+    {
+      "id": "DyzCZN3tyL1UGtalcHA8z",
+      "sourceId": "PjFQi5mkNRqxlm4gmqQX5",
+      "targetId": "r3WFeCV-0wFr-vWwgWvRS",
+      "branch": "failed"
+    },
+    {
+      "id": "elxS9hCkkhpuWbsAhejSH",
+      "sourceId": "nHqQhR-yKGiascPc1Yiru",
+      "targetId": "r3WFeCV-0wFr-vWwgWvRS",
+      "branch": "failed"
+    },
+    {
+      "id": "I37H7XYHiNwSiGGQmhkrq",
+      "sourceId": "XfMwI7sMku7ypiIPtw8BA",
+      "targetId": "PjFQi5mkNRqxlm4gmqQX5",
+      "branch": "default"
+    },
+    {
+      "id": "iMX2Gw_tm1DWBC7KANj9J",
+      "sourceId": "5icGoGHZxdUWSN8m-KBMa",
+      "targetId": "8nWW6O5mdQEM5mb4j_1S4",
+      "branch": "failed"
+    },
+    {
+      "id": "MQ3r1r2XnJfhGiSGZXQvm",
+      "sourceId": "PjFQi5mkNRqxlm4gmqQX5",
+      "targetId": "5icGoGHZxdUWSN8m-KBMa",
+      "branch": "success"
+    },
+    {
+      "id": "OV05AkMzBRrise21W7QdS",
+      "sourceId": "r3WFeCV-0wFr-vWwgWvRS",
+      "targetId": "M9A9oPtsB19Zc8A3kTfIg",
+      "branch": "success"
+    },
+    {
+      "id": "QqG3QkjfZSzUj3H5s3ODm",
+      "sourceId": "8nWW6O5mdQEM5mb4j_1S4",
+      "targetId": "r3WFeCV-0wFr-vWwgWvRS",
+      "branch": "failed"
+    },
+    {
+      "id": "rUtF83om2P5DtbgQBpEbI",
+      "sourceId": "kGUE7zAc4ozzkAPYdTN1H",
+      "targetId": "7eImPX_zMMxFO9VmbisKg",
+      "branch": "failed"
+    },
+    {
+      "id": "TQZ8SoiU6Cfyt7v_7vpOr",
+      "sourceId": "8nWW6O5mdQEM5mb4j_1S4",
+      "targetId": "M9A9oPtsB19Zc8A3kTfIg",
+      "branch": "success"
+    },
+    {
+      "id": "VbS8kyvhCfB3BF5It_wf_",
+      "sourceId": "5icGoGHZxdUWSN8m-KBMa",
+      "targetId": "nHqQhR-yKGiascPc1Yiru",
+      "branch": "success"
+    },
+    {
+      "id": "WEPGVqRV2T4DgBbZ5AUIa",
+      "sourceId": "9tjyojY_yJg2QBJ3v6Vej",
+      "targetId": "wKb4FFjGe_bJTNyihL2x7",
+      "branch": "else"
+    },
+    {
+      "id": "YcHFfyUMWtgwHzYmKTtDQ",
+      "sourceId": "kGUE7zAc4ozzkAPYdTN1H",
+      "targetId": "R-0KKqcGE8a4DPpNTGddv",
+      "branch": "success"
+    }
+  ]
+}
