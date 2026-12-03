@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { _resetToken, Bdc, normalizarCelular, parsearFicha, urlFicha } from "./bdc.ts";
+import { _resetToken, Bdc, normalizarCelular, parsearFicha, terminosConsulta, urlFicha } from "./bdc.ts";
 
 // BDC simulado solo para las pruebas: responde según la ruta.
 type Resp = { status: number; body?: unknown } | "red";
@@ -403,4 +403,11 @@ Deno.test("lead: sin correo en el POST, correo_asesor_bdc es null", async () => 
   const { f } = bdcFalso({ "oauth/token": token, "botwa/TESTCLARO": { status: 201, body: { resultado: "OK", id_prospecto: "9" } } });
   const r = await nuevo(f).lead({ id_marca: 3, celular: "0991234567", id_modelo: 82, notas: "x" });
   assertEquals(r.data?.correo_asesor_bdc, null);
+});
+
+Deno.test("terminosConsulta: plurales de características se buscan en singular", () => {
+  assertEquals(terminosConsulta("tiene carros eléctricos?"), ["electrico"]);
+  assertEquals(terminosConsulta("híbridas 4x4"), ["hibrida", "4x4"]);
+  assertEquals(terminosConsulta("camionetas automáticas"), ["camioneta", "automatica"]);
+  assertEquals(terminosConsulta("bolden"), ["bolden"]);
 });

@@ -594,7 +594,9 @@ export function terminosConsulta(consulta: string): string[] {
   for (const w of q.split(/\s+/)) {
     if (!w || VACIAS.has(w) || enFrase.has(w) || /^(pasajeros|puestos|asientos|filas)$/.test(w)) continue;
     if (/^\d$/.test(w)) continue;
-    out.push(w);
+    // Plurales («eléctricos», «híbridas», «camionetas»): se buscan como el singular del sinónimo (prueba 03/12).
+    const singular = w.endsWith("es") && SINONIMOS[w.slice(0, -2)] ? w.slice(0, -2) : w.endsWith("s") && SINONIMOS[w.slice(0, -1)] ? w.slice(0, -1) : w;
+    out.push(singular);
   }
   return [...new Set(out)];
 }
