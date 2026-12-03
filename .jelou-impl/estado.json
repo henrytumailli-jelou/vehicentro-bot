@@ -407,6 +407,20 @@
       "tipo": "prueba por WhatsApp (implementador, 02/12 13:35–14:39 UTC)",
       "descripcion": "SINOTRUK CAMIONES → Pesado: la fila «MULA C7H 20 TON CATALINAS» (25 caracteres; la tool admite 20) llegó recortada a «MULA». Al elegirla, el agente recibió «MULA» (coincide con 4 opciones) y repitió la lista 3 veces. Ejecución WliX7CpQuOw8Zq6dm9H8D.",
       "estado": "corregido y publicado 02/12 (DEV 01M8VK8A5E99HYCQVTADEN8J7H): títulos ≤ 20 caracteres y únicos; ante un texto ambiguo no repite la lista (botones con los posibles). Falta verificar por WhatsApp."
+    },
+    {
+      "id": "H-31",
+      "fase": 6,
+      "tipo": "prueba del implementador 02/12",
+      "descripcion": "«Cotizar» no hacía nada: el agente mandaba el mensaje con botones antes del carrusel, el botón pausaba el turno y el carrusel nunca salía (H-18 otra vez); con «Cotizar» sin modelo repetía lo mismo.",
+      "estado": "corregido 02/12: el carrusel va solo en su turno (DEV 01M8VKPQGP938N0KN00J39FR22); el carrusel ya se vio a las 14:57 UTC"
+    },
+    {
+      "id": "H-32",
+      "fase": 6,
+      "tipo": "sesión de pruebas con el cliente 02/12 (UAT)",
+      "descripcion": "Pedidos del cliente (dentro del SOW): saludo en cada conversación nueva; tuteo y tono comercial, menos robótico; al elegir modelo, «Excelente elección» + resumen de características + precio + ficha y ofrecer la cotización sin pedir la cédula de inmediato; responder dudas sin insistir; quitar botones Ver catálogo/Cotizar/Agencias; «camioneta» buscaba otras marcas; precio visible en el carrusel; Shop solo con características; correo del asesor. Fuera del SOW y no se tocan: agencia más cercana, objeciones con búsqueda web, videos, mensaje al vencer la ventana, reconocimiento de imágenes, test drive con flujo propio, cambio de orden de la cotización.",
+      "estado": "corregido y publicado 02/12 (main dffc3d6, DEV 01M8X1R2FXKKKEY0SS2VGXAAGB). Shop (solo características, precio en el nombre): falta el deploy de veh-bdc; el cron de las 06:00 sincroniza. No se puede: botón «Cotizar» por tarjeta (el carrusel del Shop trae un solo botón «Ver detalles») y quitar «⏳ Estamos procesando tu pedido...» (lo envía el Shop). Plantillas de recordatorio siguen en usted (Meta). A revisar con el cliente el 03/12."
     }
   ],
   "skills": {
@@ -1103,6 +1117,10 @@
     {
       "fecha": "2026-12-02",
       "evento": "Revisión de la prueba del implementador (02/12): flujo correcto hasta la lista de pesados; H-30 (título recortado → bucle) corregido y publicado."
+    },
+    {
+      "fecha": "2026-12-02",
+      "evento": "Sesión de pruebas asistidas con el cliente (UAT día 1). Correcciones de la sesión aplicadas y publicadas en DEV (H-32); H-30 y H-31 corregidos."
     }
   ],
   "puntos": {
