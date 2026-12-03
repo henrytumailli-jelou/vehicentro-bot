@@ -626,6 +626,12 @@
       "ver": "docs/00-cliente/decisiones.md D-45",
       "decidio": "implementador",
       "nota": "Recordatorios sin HSM (permitirHsm false): solo dentro de la ventana de 24 h; sin costo de plantilla."
+    },
+    {
+      "fecha": "2026-12-03",
+      "ver": "D-34",
+      "decidio": "implementador (H. T.)",
+      "nota": "Para las pruebas conjuntas con el cliente se activa BDC_ENVIAR_ASESOR=true en veh-bdc (DEV): el lead lleva id_agencias e id_asesor (4.4) con la conexión TESTCLARO. Se apaga al terminar las pruebas (secrets delete)."
     }
   ],
   "insumos_pendientes": [
@@ -1180,6 +1186,10 @@
     {
       "fecha": "2026-12-03",
       "evento": "Revisión de las 20 conversaciones del 03/12 (19 de clientes reales en DEV). H-36 corregido; H-37 abierto para el cliente."
+    },
+    {
+      "fecha": "2026-12-03",
+      "evento": "Secreto BDC_ENVIAR_ASESOR=true cargado en veh-bdc por la persona para las pruebas con el cliente."
     }
   ],
   "puntos": {
