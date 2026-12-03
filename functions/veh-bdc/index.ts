@@ -134,7 +134,7 @@ export default app({
     sincronizarShop: define({
       description:
         "Sincroniza el catálogo del BDC con Jelou Shop (T027): crea los modelos nuevos, actualiza nombre, precio y " +
-        "descripción (con la ficha técnica), categorías (marca y, en camiones, segmento), y desactiva los que ya no están. Corre a diario por cron; sin cambios si el BDC o el Shop no responden",
+        "descripción (solo características) y el precio en el nombre (sesión 02/12), categorías (marca y, en camiones, segmento), y desactiva los que ya no están. Corre a diario por cron; sin cambios si el BDC o el Shop no responden",
       input: z.object({}),
       // D-35: una vez al día es suficiente (precios ~mensuales).
       // El upsert va por lotes síncronos de 50 (resultado por producto): más tiempo que el resto.

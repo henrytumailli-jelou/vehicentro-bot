@@ -1,7 +1,8 @@
 // Sincronización diaria del catálogo del BDC con Jelou Shop (T027, D-30, D-35).
 // Mismas reglas que scripts/shop-catalogo/cargar.py: SKU = VEH-<id_modelo>, categoría = marca (y, en
-// camiones, una por segmento), precio en USD sin impuesto, stock ilimitado y descripción =
-// características + ficha técnica completa en texto + URL del PDF de la ficha si existe.
+// camiones, una por segmento), precio en USD sin impuesto y stock ilimitado. Sesión con el cliente
+// 02/12: la descripción lleva solo las características (la ficha la da el agente) y el nombre lleva el
+// precio, porque la tarjeta del carrusel muestra solo la foto y el nombre.
 // Sin dependencias del runtime de Functions para poder probarlo solo.
 
 import type { Bdc, Resultado } from "./bdc.ts";
@@ -147,39 +148,23 @@ export function seccionesFicha(ficha: unknown): [string, string[]][] {
   return general.length ? [["General", general], ...out] : out;
 }
 
+// 32990 → «32.990» (separador de miles de Ecuador).
+export const precioTexto = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
 // deno-lint-ignore no-explicit-any
 export function producto(marca: string, m: any): ProductoShop {
-  const inicio: string[] = [];
-  if (m.caracteristicas) inicio.push(String(m.caracteristicas).trim());
-  const fin: string[] = [`Marca: ${marca} · Segmento: ${m.segmento || "-"}`];
-  if (m.url_ficha) fin.push(`Ficha técnica (PDF): ${String(m.url_ficha).trim()}`);
-  // La ficha va completa mientras quepa en el límite; si no, por secciones en orden de prioridad
-  // y la última cortada por líneas. Las características, la marca y el PDF no se cortan.
-  const fijo = [...inicio, ...fin].join("\n\n").length + 2;
-  let libre = LIMITE_DESCRIPCION - fijo - "Ficha técnica\n\n".length;
-  const bloques: string[] = [];
-  for (const [titulo, lineas] of seccionesFicha(m.ficha)) {
-    let bloque = titulo;
-    for (const l of lineas) {
-      const extra = `\n• ${l}`;
-      if (bloque.length + extra.length + 2 > libre) break;
-      bloque += extra;
-    }
-    if (bloque === titulo) break;
-    bloques.push(bloque);
-    libre -= bloque.length + 2;
-    if (bloque.split("\n").length - 1 < lineas.length) break;
-  }
-  const partes = [...inicio, ...(bloques.length ? [`Ficha técnica\n\n${bloques.join("\n\n")}`] : []), ...fin];
-  // La marca en el nombre ayuda a la búsqueda del Shop y se ve en el carrusel.
+  const precio = Number(m.precio) || 0;
+  const caracteristicas = String(m.caracteristicas ?? "").trim();
+  // La marca en el nombre ayuda a la búsqueda del Shop y se ve en el carrusel; el precio también.
   let nombre = String(m.nombre ?? "").trim();
   const prefijo = marca.split(/\s+/)[0];
   if (!nombre.toUpperCase().includes(prefijo.toUpperCase())) nombre = `${prefijo} ${nombre}`;
+  if (precio > 0) nombre = `${nombre} · USD ${precioTexto(precio)}`;
   return {
     sku: `${PREFIJO}${m.id_modelo}`,
     name: nombre,
-    description: partes.join("\n\n").slice(0, LIMITE_DESCRIPCION),
-    price: Number(m.precio) || 0,
+    description: (caracteristicas || `${marca}${m.segmento ? ` · ${segmentoLimpio(m.segmento)}` : ""}`).slice(0, LIMITE_DESCRIPCION),
+    price: precio,
     has_tax: false,
     status: true,
     stock_type: "unlimited",

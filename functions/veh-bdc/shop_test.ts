@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import type { Bdc } from "./bdc.ts";
-import { LIMITE_DESCRIPCION, producto, seccionesFicha, Shop, sincronizar } from "./shop.ts";
+import { precioTexto, producto, seccionesFicha, Shop, sincronizar } from "./shop.ts";
 
 // BDC simulado: solo marcas() y modelos(), con la forma que devuelve bdc.ts.
 // deno-lint-ignore no-explicit-any
@@ -63,10 +63,10 @@ const enTienda = (marca: string, m: any, extra = {}) => {
 Deno.test("producto: SKU VEH-<id>, marca en el nombre, categoría = marca, sin impuesto", () => {
   const p = producto("KEYTON", m82);
   assertEquals(p.sku, "VEH-82");
-  assertEquals(p.name, "KEYTON FURGONETA M70L EV");
+  assertEquals(p.name, `KEYTON FURGONETA M70L EV · USD ${precioTexto(m82.precio)}`);
   assertEquals(p.categories, ["KEYTON"]);
   assertEquals(p.has_tax, false);
-  assertEquals(producto("LYNK & CO", m139).name, "LYNK & CO 02");
+  assertEquals(producto("LYNK & CO", m139).name.split(" · ")[0], "LYNK & CO 02");
 });
 
 // Ficha con la forma real del BDC (camión NLS 2.5 TON), ya parseada.
@@ -97,29 +97,18 @@ Deno.test("seccionesFicha: secciones en orden de prioridad, etiquetas legibles, 
   assertEquals(seccionesFicha("texto que no se pudo parsear"), []);
 });
 
-Deno.test("producto: la descripción trae la ficha completa en texto, sin JSON", () => {
-  const d = producto("SINOTRUK CAMIONES", camion).description;
-  assert(d.startsWith("Caja Eaton 6+1\n\nFicha técnica\n\nMotor\n• Marca motor: WEICHAI"));
-  assert(d.includes("Pesos y capacidad\n• Capacidad carga kg: 2,500 kg"));
-  assert(d.includes("Equipo interior\n• Asiento piloto neumático: Sí"));
-  assert(!/[{}\[\]"]/.test(d));
-  assert(d.endsWith("Marca: SINOTRUK CAMIONES · Segmento: 1 ULTRA LIVIANO"));
+Deno.test("producto: la descripción lleva solo las características (sesión 02/12)", () => {
+  assertEquals(producto("SINOTRUK CAMIONES", camion).description, "Caja Eaton 6+1");
+  const d = producto("SINOTRUK CAMIONES", { ...camion, url_ficha: "https://cdn/ficha-86.pdf" }).description;
+  assert(!d.includes("Ficha") && !d.includes("PDF") && !d.includes("Motor"));
+  assertEquals(producto("SINOTRUK CAMIONES", { ...camion, caracteristicas: "" }).description, "SINOTRUK CAMIONES · ULTRA LIVIANO");
 });
 
-Deno.test("producto: con ficha enorme respeta el límite, corta lo de menor prioridad y conserva el PDF", () => {
-  const equipo: Record<string, string> = {};
-  for (let i = 0; i < 400; i++) equipo[`accesorio_numero_${i}`] = "Sí";
-  const ficha = { especificaciones: { equipo_exterior: equipo, ...fichaCamion.especificaciones } };
-  const d = producto("SINOTRUK CAMIONES", { ...camion, ficha, url_ficha: "https://cdn/ficha-86.pdf" }).description;
-  assert(d.length <= LIMITE_DESCRIPCION);
-  assert(d.includes("Motor\n• Marca motor") && d.includes("Seguridad\n• Frenos servicio"));
-  assert(d.includes("Equipo exterior\n• Accesorio número 0: Sí"));
-  assert(!d.includes("Accesorio número 399"));
-  assert(d.endsWith("Segmento: 1 ULTRA LIVIANO\n\nFicha técnica (PDF): https://cdn/ficha-86.pdf"));
-});
-
-Deno.test("producto: sin url_ficha no hay línea del PDF", () => {
-  assert(!producto("KEYTON", m82).description.includes("PDF"));
+Deno.test("producto: el nombre lleva el precio en USD con separador de miles", () => {
+  assertEquals(producto("SINOTRUK CAMIONES", camion).name, "SINOTRUK CAMION NLS 2.5 TON · USD 20.490");
+  assertEquals(precioTexto(9990), "9.990");
+  assertEquals(precioTexto(124990), "124.990");
+  assertEquals(producto("KEYTON", { ...m82, precio: 0 }).name, "KEYTON FURGONETA M70L EV");
 });
 
 Deno.test("producto: camiones llevan la categoría de la marca y la del segmento sin el número", () => {
