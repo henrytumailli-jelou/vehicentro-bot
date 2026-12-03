@@ -428,6 +428,13 @@
       "tipo": "diseño (pedido del implementador tras la UAT 02/12)",
       "descripcion": "La cédula, la ciudad y la agencia se piden en nodos fijos (HU-06 determinista): una pregunta en esos pasos se tomaba como cédula inválida o «elige una opción», sin responder la duda.",
       "estado": "corregido y publicado 02/12 (main cd86cc6, DEV 01M8X2HXJ68046723RDAWCW3WA): los pasos siguen fijos (ids exactos, un solo lead, la cédula fuera de la IA) con salida al Agente Ventas, que responde y retoma (accion=retomar, ¿Dónde retomar?). Simulado con el código de los nodos; falta verificar por WhatsApp. Forma de pago y plazo siguen como botones bloqueantes."
+    },
+    {
+      "id": "H-34",
+      "fase": 6,
+      "tipo": "cambio de diseño (pedido del cliente en la UAT 02/12)",
+      "descripcion": "El carrusel del Shop (search_and_send_products_webview) solo muestra foto + nombre y un botón URL «Ver detalles»; no admite botón Cotizar ni texto por tarjeta, y su carrito envía «Estamos procesando tu pedido». Se reemplaza por un carrusel propio por la API de mensajes de Jelou.",
+      "estado": "publicado 03/12 (tool 8425 «Enviar carrusel modelos» v1.0.3; Ventas con quickReplyPayloadSupport y sin MCP del Shop; main a38dd78; DEV 01M8X3FF8QFDX7F7504HW1TMX6). Falta verificar por WhatsApp que el payload del botón llegue al agente; plan B: modelo en el título del botón. Amplía D-30 (el Shop deja de usarse para mostrar el catálogo; la sincronización sigue)."
     }
   ],
   "skills": {
@@ -1136,6 +1143,10 @@
     {
       "fecha": "2026-12-02",
       "evento": "veh-bdc desplegado por la persona (deploy_01m8x2r1x3e9rvtq2214bysxpz): Shop con solo características y precio en el nombre; cron sync-shop 06:00 activo."
+    },
+    {
+      "fecha": "2026-12-03",
+      "evento": "H-34: carrusel propio con Ver detalles / Cotizar (tool 8425 v1.0.3 publicada por la persona; DEV 01M8X3FF8QFDX7F7504HW1TMX6)."
     }
   ],
   "puntos": {
