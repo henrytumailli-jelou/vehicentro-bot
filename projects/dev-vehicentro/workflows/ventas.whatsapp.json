@@ -527,6 +527,31 @@
       ]
     },
     {
+      "id": "cFb8RuuDlX0ErChHDdm-e",
+      "title": "Cancelar recordatorios (inactividad)",
+      "configuration": {
+        "input": {
+          "identificador_recordatorios": "Proceso Pendiente"
+        },
+        "title": "Cancelar recordatorios (inactividad)",
+        "toolId": 6998,
+        "version": "19",
+        "toolData": {
+          "toolId": 6998,
+          "toolName": "Cancelar recordatorios previos",
+          "thumbnail": 1,
+          "workflowId": 35972,
+          "versionIndex": 19
+        },
+        "variable": "recCancelResult"
+      },
+      "type": "TOOL",
+      "position": [
+        5754,
+        3383
+      ]
+    },
+    {
       "id": "cSD8-SvrM1PTPlJOYiPwJ",
       "title": "Siguiente página de ciudades",
       "configuration": {
@@ -550,8 +575,8 @@
           "expiration": {
             "time": "hours",
             "enabled": true,
-            "duration": 8,
-            "timeInSeconds": 28800
+            "duration": 23,
+            "timeInSeconds": 82800
           },
           "splitMessages": false,
           "messageHistory": {
@@ -1741,24 +1766,6 @@
       ]
     },
     {
-      "id": "zeQ_HzY6FMbjYSBsva-H2",
-      "title": "Tiempo agotado ventas",
-      "configuration": {
-        "messages": [
-          {
-            "id": "msg_timeout_v_1",
-            "text": "Tu sesión terminó por inactividad. Cuando quieras retomar, escríbenos y con gusto te ayudamos.",
-            "type": "text"
-          }
-        ]
-      },
-      "type": "CHANNEL_MESSAGE",
-      "position": [
-        2287,
-        334
-      ]
-    },
-    {
       "id": "zGYVfHs4QIOj6uxlrwpDk",
       "title": "Cancelar recordatorios (despedida)",
       "configuration": {
@@ -1882,6 +1889,12 @@
       "branch": "expire"
     },
     {
+      "id": "4kLTx3CysbkTBu9r865PS",
+      "sourceId": "KiqtwfKxlGOZ08p0Z-d5R",
+      "targetId": "cFb8RuuDlX0ErChHDdm-e",
+      "branch": "expire"
+    },
+    {
       "id": "5HTW6VeEnr_-_A0JYDYg2",
       "sourceId": "5HoTyoByY-B7lsl4SvBpX",
       "targetId": "MtC95jJu0q0hUlICc3wTt",
@@ -1954,6 +1967,12 @@
       "branch": "exit"
     },
     {
+      "id": "9m0MZuHwTz7E5aEoYTb0r",
+      "sourceId": "_RXaKpVWjVNO-9A5aBN3D",
+      "targetId": "cFb8RuuDlX0ErChHDdm-e",
+      "branch": "expire"
+    },
+    {
       "id": "A9G2McvJ9I7Hz3riO1WGH",
       "sourceId": "d4w-mjoBxpvL7L7wii7kG",
       "targetId": "IW7an9CNfoWHKjOkfNEWP",
@@ -2018,6 +2037,12 @@
       "sourceId": "3dny_XZ7AOumv7nh3sDnD",
       "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
       "branch": "exit"
+    },
+    {
+      "id": "DIgB4Qc65O6vpFBAGil9w",
+      "sourceId": "3dny_XZ7AOumv7nh3sDnD",
+      "targetId": "cFb8RuuDlX0ErChHDdm-e",
+      "branch": "expire"
     },
     {
       "id": "DIp6khfbwmgivIy7xwMXm",
@@ -2140,12 +2165,6 @@
       "branch": "condition:c_ced_rechazo"
     },
     {
-      "id": "iduuNJt98PNrhAS8DlDaV",
-      "sourceId": "KiqtwfKxlGOZ08p0Z-d5R",
-      "targetId": "zeQ_HzY6FMbjYSBsva-H2",
-      "branch": "expire"
-    },
-    {
       "id": "ImTdSog9ZdEplZkmOZXcR",
       "sourceId": "dbtHz-zwZdQRqnu28CYtc",
       "targetId": "awbtPCiGhTfczI_GyCzxw",
@@ -2170,12 +2189,6 @@
       "branch": "success"
     },
     {
-      "id": "JyG7J7oL8TU9kLbFFyo2J",
-      "sourceId": "iujSVM7gYCA2MKjscnLXh",
-      "targetId": "zeQ_HzY6FMbjYSBsva-H2",
-      "branch": "expire"
-    },
-    {
       "id": "kg0_Ev-ZzJkcLZms70tf0",
       "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
       "targetId": "40zvQaEDlLsb8jRhGRs1a",
@@ -2198,12 +2211,6 @@
       "sourceId": "ouQd_TgK_ahTSiuQvuSAl",
       "targetId": "mfNDwz6WYZwJ91DlYcHwc",
       "branch": "failed"
-    },
-    {
-      "id": "LMbPBy6O92hflZetZBz7w",
-      "sourceId": "3dny_XZ7AOumv7nh3sDnD",
-      "targetId": "zeQ_HzY6FMbjYSBsva-H2",
-      "branch": "expire"
     },
     {
       "id": "mfO8Tn2pb1jZ3-cOS6yQt",
@@ -2248,12 +2255,6 @@
       "branch": "condition:c_ng"
     },
     {
-      "id": "p7_pCMt8nolKsjcDRzbRB",
-      "sourceId": "_RXaKpVWjVNO-9A5aBN3D",
-      "targetId": "zeQ_HzY6FMbjYSBsva-H2",
-      "branch": "expire"
-    },
-    {
       "id": "pAqAMmXSF2gxulzGZjKrw",
       "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
       "targetId": "MMVRrOLd62_bxTk0F24-G",
@@ -2290,9 +2291,9 @@
       "branch": "output:4F-8sBeJyKSc2QlNv0uBe:failed"
     },
     {
-      "id": "qJbTM7MIU8cIGiQqU35-C",
+      "id": "qWljnzHQKPIHZ4yUsjFXJ",
       "sourceId": "s9coSHr0DzjA2jl8gmpUw",
-      "targetId": "zeQ_HzY6FMbjYSBsva-H2",
+      "targetId": "cFb8RuuDlX0ErChHDdm-e",
       "branch": "expire"
     },
     {
@@ -2344,16 +2345,16 @@
       "branch": "failed"
     },
     {
-      "id": "SmaeYu_JJgSlphlDkMhSm",
-      "sourceId": "cVZbg6GCEAINPmb9tnxx1",
-      "targetId": "zeQ_HzY6FMbjYSBsva-H2",
-      "branch": "expire"
-    },
-    {
       "id": "T-WXGKXvKnR9f4df35imp",
       "sourceId": "w5IdAHHuNnHG1cn6uyM4_",
       "targetId": "40zvQaEDlLsb8jRhGRs1a",
       "branch": "output:m8J4voSm0L-UdrSkQYWTi:success"
+    },
+    {
+      "id": "TdYWit6QK3ddv1O7ZPUNv",
+      "sourceId": "cVZbg6GCEAINPmb9tnxx1",
+      "targetId": "cFb8RuuDlX0ErChHDdm-e",
+      "branch": "expire"
     },
     {
       "id": "TvF-G-FpScmvTCPYODOhn",
@@ -2420,6 +2421,12 @@
       "sourceId": "soawZSNeHTb1NHOMVUIED",
       "targetId": "cVZbg6GCEAINPmb9tnxx1",
       "branch": "condition:c_duda_ciu"
+    },
+    {
+      "id": "XBiSx5Ksc2antS9r-gL7p",
+      "sourceId": "iujSVM7gYCA2MKjscnLXh",
+      "targetId": "cFb8RuuDlX0ErChHDdm-e",
+      "branch": "expire"
     },
     {
       "id": "xkkcZBpPtitdSW5PCaIHl",
