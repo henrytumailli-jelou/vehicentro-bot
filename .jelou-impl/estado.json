@@ -434,7 +434,14 @@
       "fase": 6,
       "tipo": "cambio de diseño (pedido del cliente en la UAT 02/12)",
       "descripcion": "El carrusel del Shop (search_and_send_products_webview) solo muestra foto + nombre y un botón URL «Ver detalles»; no admite botón Cotizar ni texto por tarjeta, y su carrito envía «Estamos procesando tu pedido». Se reemplaza por un carrusel propio por la API de mensajes de Jelou.",
-      "estado": "publicado 03/12 (tool 8425 «Enviar carrusel modelos» v1.0.3; Ventas con quickReplyPayloadSupport y sin MCP del Shop; main a38dd78; DEV 01M8X3FF8QFDX7F7504HW1TMX6). Falta verificar por WhatsApp que el payload del botón llegue al agente; plan B: modelo en el título del botón. Amplía D-30 (el Shop deja de usarse para mostrar el catálogo; la sincronización sigue)."
+      "estado": "publicado y verificado por WhatsApp 03/12: el payload del botón llega al agente (Ver detalles → modelo correcto). Tool 8425 v1.0.4: marcas con un modelo → foto + mensaje con botones (WhatsApp exige 2–10 tarjetas); texto de respaldo si falla; el carrusel pausa el turno (un solo mensaje). DEV 01M8X6TAWGGXJF7540GN52ZQKG, main a8e5cd1."
+    },
+    {
+      "id": "H-35",
+      "fase": 6,
+      "tipo": "pruebas del implementador 03/12",
+      "descripcion": "(a) «¿tiene carros eléctricos?» no encontró el LYNK & CO 02: el plural «eléctricos» no era sinónimo; (b) el PDF de la ficha llegaba sin texto; (c) la cédula escrita al agente se volvía a pedir; (d) la despedida se disculpaba en salidas normales; (e) las respuestas no siempre invitaban a cotizar; (f) mensajes divididos.",
+      "estado": "corregido 03/12: (a) veh-bdc deploy_01m8x6v8dee93b52dywj4nzszf; (b)(c)(e) prompt y dato_paso; (d) despedida sin disculpa salvo respuesta agresiva; (f) splitMessages off y carrusel con pausa. Falta verificar (a), (b), (c) por WhatsApp."
     }
   ],
   "skills": {
@@ -1147,6 +1154,10 @@
     {
       "fecha": "2026-12-03",
       "evento": "H-34: carrusel propio con Ver detalles / Cotizar (tool 8425 v1.0.3 publicada por la persona; DEV 01M8X3FF8QFDX7F7504HW1TMX6)."
+    },
+    {
+      "fecha": "2026-12-03",
+      "evento": "veh-bdc desplegado (deploy_01m8x6v8dee93b52dywj4nzszf): búsqueda con plurales. Tool carrusel 1.0.4 publicada por la persona. H-34 y H-35."
     }
   ],
   "puntos": {
