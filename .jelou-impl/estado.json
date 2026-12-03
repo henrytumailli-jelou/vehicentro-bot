@@ -442,6 +442,20 @@
       "tipo": "pruebas del implementador 03/12",
       "descripcion": "(a) «¿tiene carros eléctricos?» no encontró el LYNK & CO 02: el plural «eléctricos» no era sinónimo; (b) el PDF de la ficha llegaba sin texto; (c) la cédula escrita al agente se volvía a pedir; (d) la despedida se disculpaba en salidas normales; (e) las respuestas no siempre invitaban a cotizar; (f) mensajes divididos.",
       "estado": "corregido 03/12: (a) veh-bdc deploy_01m8x6v8dee93b52dywj4nzszf; (b)(c)(e) prompt y dato_paso; (d) despedida sin disculpa salvo respuesta agresiva; (f) splitMessages off y carrusel con pausa. Falta verificar (a), (b), (c) por WhatsApp."
+    },
+    {
+      "id": "H-36",
+      "fase": 6,
+      "tipo": "tráfico real en DEV (02–03/12)",
+      "descripcion": "Los recordatorios duraban más que la sesión: el agente vencía a las 8 h (mensaje de «tiempo agotado» entre 00:56 y 04:01 hora de Ecuador) y los recordatorios salían después (08:00–09:00); «Continuar» reiniciaba la conversación desde la marca.",
+      "estado": "corregido y publicado 03/12 (DEV 01M8Y6KNEJC54KSJXF4C1RKMS3, main 48a701f): agentes con 23 h; al vencer cualquier espera se cancelan los recordatorios sin mensaje (el lead no gestionado sigue); cada conversación nueva cancela los recordatorios anteriores. Las esperas de nodos fijos usan el límite de la plataforma (no configurable)."
+    },
+    {
+      "id": "H-37",
+      "fase": 6,
+      "tipo": "tráfico real en DEV — para el cliente",
+      "descripcion": "Desde el 02/12 16:56 (Ecuador) llegan clientes reales al número DEV desde un anuncio («Información Camiones Sinotruk» o texto con caracteres invisibles): 19 conversaciones el 03/12, 2 cotizaciones completas registradas con TESTCLARO y asesores reales; 10 de 19 abandonan en la pregunta de la marca (el texto invisible no deja inferir la marca).",
+      "estado": "abierto: confirmar con el cliente qué anuncio apunta al número DEV y si esos leads le llegaron; evaluar usar el origen del anuncio para entrar directo a camiones; cédula con palabras (p. ej. otro modelo) cuenta como cédula inválida (pendiente)."
     }
   ],
   "skills": {
@@ -1162,6 +1176,10 @@
     {
       "fecha": "2026-12-03",
       "evento": "H-33: listas de ciudad y agencia vuelven a bloquear tras la prueba por WhatsApp (el texto libre reiniciaba la conversación)."
+    },
+    {
+      "fecha": "2026-12-03",
+      "evento": "Revisión de las 20 conversaciones del 03/12 (19 de clientes reales en DEV). H-36 corregido; H-37 abierto para el cliente."
     }
   ],
   "puntos": {
