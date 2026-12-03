@@ -138,7 +138,7 @@
             "duration": 8,
             "timeInSeconds": 28800
           },
-          "splitMessages": true,
+          "splitMessages": false,
           "messageHistory": {
             "count": 10,
             "enabled": false
