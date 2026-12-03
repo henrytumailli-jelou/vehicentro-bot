@@ -427,7 +427,7 @@
       "fase": 6,
       "tipo": "diseño (pedido del implementador tras la UAT 02/12)",
       "descripcion": "La cédula, la ciudad y la agencia se piden en nodos fijos (HU-06 determinista): una pregunta en esos pasos se tomaba como cédula inválida o «elige una opción», sin responder la duda.",
-      "estado": "corregido y publicado 02/12 (main cd86cc6, DEV 01M8X2HXJ68046723RDAWCW3WA): los pasos siguen fijos (ids exactos, un solo lead, la cédula fuera de la IA) con salida al Agente Ventas, que responde y retoma (accion=retomar, ¿Dónde retomar?). Simulado con el código de los nodos; falta verificar por WhatsApp. Forma de pago y plazo siguen como botones bloqueantes."
+      "estado": "corregido y publicado 02/12 (main cd86cc6, DEV 01M8X2HXJ68046723RDAWCW3WA): los pasos siguen fijos (ids exactos, un solo lead, la cédula fuera de la IA) con salida al Agente Ventas, que responde y retoma (accion=retomar, ¿Dónde retomar?). Simulado con el código de los nodos; falta verificar por WhatsApp. Forma de pago y plazo siguen como botones bloqueantes. | 03/12: por WhatsApp, el texto libre en una lista sin bloqueo NO sale por la rama dinámica: arranca una conversación nueva (Bienvenida). Las listas de ciudad y agencia vuelven a bloquear (DEV 01M8X6YNR69QQ140KNTCFQ625X, main ac569d1) con «Elige tu ciudad en la lista 👆 Apenas la elijas, con gusto te respondo cualquier duda». La salida al agente queda solo en la cédula (verificado). Para dudas en las listas habría que enviar la lista por API y capturar la respuesta con un INPUT: pendiente de decidir."
     },
     {
       "id": "H-34",
@@ -1158,6 +1158,10 @@
     {
       "fecha": "2026-12-03",
       "evento": "veh-bdc desplegado (deploy_01m8x6v8dee93b52dywj4nzszf): búsqueda con plurales. Tool carrusel 1.0.4 publicada por la persona. H-34 y H-35."
+    },
+    {
+      "fecha": "2026-12-03",
+      "evento": "H-33: listas de ciudad y agencia vuelven a bloquear tras la prueba por WhatsApp (el texto libre reiniciaba la conversación)."
     }
   ],
   "puntos": {
