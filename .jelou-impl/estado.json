@@ -420,7 +420,7 @@
       "fase": 6,
       "tipo": "sesión de pruebas con el cliente 02/12 (UAT)",
       "descripcion": "Pedidos del cliente (dentro del SOW): saludo en cada conversación nueva; tuteo y tono comercial, menos robótico; al elegir modelo, «Excelente elección» + resumen de características + precio + ficha y ofrecer la cotización sin pedir la cédula de inmediato; responder dudas sin insistir; quitar botones Ver catálogo/Cotizar/Agencias; «camioneta» buscaba otras marcas; precio visible en el carrusel; Shop solo con características; correo del asesor. Fuera del SOW y no se tocan: agencia más cercana, objeciones con búsqueda web, videos, mensaje al vencer la ventana, reconocimiento de imágenes, test drive con flujo propio, cambio de orden de la cotización.",
-      "estado": "corregido y publicado 02/12 (main dffc3d6, DEV 01M8X1R2FXKKKEY0SS2VGXAAGB). Shop (solo características, precio en el nombre): falta el deploy de veh-bdc; el cron de las 06:00 sincroniza. No se puede: botón «Cotizar» por tarjeta (el carrusel del Shop trae un solo botón «Ver detalles») y quitar «⏳ Estamos procesando tu pedido...» (lo envía el Shop). Plantillas de recordatorio siguen en usted (Meta). A revisar con el cliente el 03/12."
+      "estado": "corregido y publicado 02/12 (main dffc3d6, DEV 01M8X1R2FXKKKEY0SS2VGXAAGB). Shop (solo características, precio en el nombre): veh-bdc desplegado 02/12 (deploy_01m8x2r1x3e9rvtq2214bysxpz); el cron de las 06:00 del 03/12 sincroniza. No se puede: botón «Cotizar» por tarjeta (el carrusel del Shop trae un solo botón «Ver detalles») y quitar «⏳ Estamos procesando tu pedido...» (lo envía el Shop). Plantillas de recordatorio siguen en usted (Meta). A revisar con el cliente el 03/12."
     },
     {
       "id": "H-33",
@@ -1132,6 +1132,10 @@
     {
       "fecha": "2026-12-02",
       "evento": "H-33: cotización con salida al agente en cédula, ciudad y agencia (DEV 01M8X2HXJ68046723RDAWCW3WA)."
+    },
+    {
+      "fecha": "2026-12-02",
+      "evento": "veh-bdc desplegado por la persona (deploy_01m8x2r1x3e9rvtq2214bysxpz): Shop con solo características y precio en el nombre; cron sync-shop 06:00 activo."
     }
   ],
   "puntos": {
