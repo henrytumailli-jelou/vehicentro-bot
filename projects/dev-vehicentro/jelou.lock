@@ -79,10 +79,10 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:ba77e634fa9144d1aed0c0b697f71b6b2699e8db32569d2941cdb1a5d4015029"
-    lastPulledAt: "2026-12-04T14:12:27.367Z"
+    hash: "sha256:f419aad49b5afb92a4a224177c80be7ad453b5fcc36c6cdfa7a6617e93354f90"
+    lastPulledAt: "2026-12-04T14:22:10.417Z"
     name: Ventas
-    publishedHash: "sha256:ba77e634fa9144d1aed0c0b697f71b6b2699e8db32569d2941cdb1a5d4015029"
+    publishedHash: "sha256:f419aad49b5afb92a4a224177c80be7ad453b5fcc36c6cdfa7a6617e93354f90"
     skillId: 46694
     workflowId: 64837
 tools:
@@ -123,16 +123,16 @@ tools:
     versionIndex: 3
     workflowId: 65072
   enviar-carrusel-modelos:
-    contractHash: "sha256:f4a549c9afa0a73583c22b1bf86d521ef3f1c6dcae1a5991f033427dbfb53238"
-    envelopeHash: "sha256:8e669a5fdc76be2b8a38a14d41e1e5976aeedf2d114f479d7bae9ed0cc63b3cc"
-    hash: "sha256:02486278073791032325991482fd8ea3dcdfae2b941435dd7c6b97d8190211e3"
-    lastPulledAt: "2026-12-03T05:41:54.589Z"
-    latestVersion: 1.0.4
-    metaHash: "sha256:df6ce66563719123ffcbb19130c35f196bb464d991864a36cf4c7c255de72a46"
+    contractHash: "sha256:67088dfddf777361df40e75e04cca3f3792f6f1168a5ea0ee5b06874ad8398e8"
+    envelopeHash: "sha256:5c63ca601dbc3ad1a918333763cd8087f859c1d34d04dea4fa0b03b00d4f7a76"
+    hash: "sha256:b8b9ed637f3f64224b8735f479b015399bb3b5e1e766cb4404c9321e289f2a86"
+    lastPulledAt: "2026-12-04T14:20:49.575Z"
+    latestVersion: 1.0.5
+    metaHash: "sha256:8fbc85fe8681157648463cdab55e1496efbf994bba7f56c11150148ab13bd7cb"
     name: "Enviar carrusel modelos"
     ownership: OWNED
     toolId: 8425
-    versionIndex: 5
+    versionIndex: 6
     workflowId: 65073
   verificador-campanas:
     contractHash: "sha256:6eea885af8c9d063a5a7b1bf834be92dda9e445ef13fbc0864d9391edd98785f"

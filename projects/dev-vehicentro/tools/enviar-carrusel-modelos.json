@@ -2,7 +2,7 @@
   "toolId": 8425,
   "workflowId": 65073,
   "toolName": "Enviar carrusel modelos",
-  "toolDescription": "Consulta los modelos de la marca (BDC 4.2, vía veh-bdc) y envía al usuario un carrusel propio por la API de mensajes de Jelou: cada tarjeta con foto, nombre y precio, una línea de características y los botones «Ver detalles» y «Cotizar» (payload {accion: ",
+  "toolDescription": "Con `video` (enlace de un video del modelo) envía solo ese video con `texto` como pie y termina. Sin `video`, consulta los modelos de la marca (BDC 4.2, vía veh-bdc) y envía al usuario un carrusel propio por la API de mensajes de Jelou: cada tarjeta con f",
   "triggerType": "DEFAULT",
   "ownership": "OWNED",
   "inputs": [
@@ -38,6 +38,17 @@
       "defaultValue": null,
       "configuration": null,
       "position": 2
+    },
+    {
+      "name": "video",
+      "id": "p2s0dt0Gyc5kZHQusmUGG",
+      "displayName": "Video",
+      "description": "Opcional: enlace de un video del modelo (campo videos de Consultar modelos). Si viene, se envía solo el video con texto como pie.",
+      "type": "STRING",
+      "required": false,
+      "defaultValue": null,
+      "configuration": null,
+      "position": 3
     }
   ],
   "outputs": [
@@ -61,6 +72,19 @@
     }
   ],
   "nodes": [
+    {
+      "id": "3gd5Y-1j66mzGPcQIkHRc",
+      "title": "Esperar la foto",
+      "configuration": {
+        "content": "// La foto tarda más en llegar que un mensaje de texto: se espera antes de mandar los botones.\nconst inicio = Date.now();\nwhile (Date.now() - inicio < 3000) { /* espera */ }",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        2100,
+        -130
+      ]
+    },
     {
       "id": "5icGoGHZxdUWSN8m-KBMa",
       "title": "Consultar modelos",
@@ -124,6 +148,19 @@
       ]
     },
     {
+      "id": "9CJUGsdsRw3F7sqrZUdrT",
+      "title": "Confirmar video",
+      "configuration": {
+        "content": "$output.set('success', { enviado: true, video: true, message: 'Video enviado con su texto' });",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1200,
+        -280
+      ]
+    },
+    {
       "id": "9tjyojY_yJg2QBJ3v6Vej",
       "title": "¿Carrusel listo?",
       "configuration": {
@@ -150,20 +187,74 @@
       ]
     },
     {
-      "id": "IQx0fy1t-EplsncAyBQ4N",
-      "title": "Enviar respaldo (texto)",
-      "type": "HTTP",
-      "position": [
-        2600,
-        700
-      ],
+      "id": "DCOTKxS7m0JPdycQdgH-K",
+      "title": "Enviar video",
       "configuration": {
         "url": "https://api.jelou.ai/v1/bots/{{$user.botId}}/messages",
         "body": {
           "type": "application/json",
-          "enabled": true,
-          "content": "{\"type\": \"text\", \"userId\": \"{{$user.id}}\", \"text\": \"No pude mostrarte el catálogo en este momento 😕 Escríbeme qué modelo te interesa o qué estás buscando y te cuento los detalles.\"}"
+          "content": "{{$context.video_body}}",
+          "enabled": true
         },
+        "title": "Enviar video",
+        "method": "POST",
+        "output": "videoResponse",
+        "headers": [
+          {
+            "id": "hdr_ct_carousel",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "retries": 1,
+          "timeout": 30000,
+          "proxyOptions": {
+            "ip": "",
+            "auth": {
+              "password": null,
+              "username": null
+            },
+            "host": null,
+            "port": null,
+            "enabled": false,
+            "protocol": "https"
+          },
+          "retryOptions": {
+            "enabled": true,
+            "retries": 1,
+            "retryDelay": "exponential_delay",
+            "milliseconds": 0,
+            "retryCondition": "is_network_or_idempotent_request_error",
+            "shouldResetTimeout": false
+          },
+          "sslCertificate": true
+        },
+        "authentication": {
+          "type": "basic",
+          "enabled": true,
+          "password": "{{$company.clientSecret}}",
+          "username": "{{$company.clientId}}"
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        950,
+        -280
+      ]
+    },
+    {
+      "id": "IQx0fy1t-EplsncAyBQ4N",
+      "title": "Enviar respaldo (texto)",
+      "configuration": {
+        "url": "https://api.jelou.ai/v1/bots/{{$user.botId}}/messages",
+        "body": {
+          "type": "application/json",
+          "content": "{\"type\": \"text\", \"userId\": \"{{$user.id}}\", \"text\": \"No pude mostrarte el catálogo en este momento 😕 Escríbeme qué modelo te interesa o qué estás buscando y te cuento los detalles.\"}",
+          "enabled": true
+        },
+        "title": "Enviar respaldo (texto)",
         "method": "POST",
         "output": "respaldoResponse",
         "headers": [
@@ -203,9 +294,13 @@
           "enabled": true,
           "password": "{{$company.clientSecret}}",
           "username": "{{$company.clientId}}"
-        },
-        "title": "Enviar respaldo (texto)"
-      }
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        2600,
+        700
+      ]
     },
     {
       "id": "kGUE7zAc4ozzkAPYdTN1H",
@@ -280,7 +375,7 @@
       "id": "nHqQhR-yKGiascPc1Yiru",
       "title": "Armar carrusel",
       "configuration": {
-        "content": "const response = $context.getHttpResponse('modelosResponse');\nlet payload = {};\ntry {\n  payload = response.json();\n} catch (e) {\n  throw new Error('Respuesta inválida de veh-bdc');\n}\n// veh-bdc responde {ok, tipo, data}; se devuelve al formato del BDC que usa el resto del código.\nif (payload.tipo === 'negocio' || payload.tipo === 'indisponible' || payload.ok === false) {\n  throw new Error('Modelos no disponibles: ' + String(payload.tipo || 'error'));\n}\nlet items = (payload.data || []).map(function (m) {\n  return {\n    id_modelo: m.id_modelo, nombre_modelo: m.nombre, nombre_segmento: m.segmento,\n    precio_venta: m.precio, moneda: m.moneda, caracteristicas: m.caracteristicas,\n    imagenes: (m.imagenes || []).join(','), videos: (m.videos || []).join(','), ficha: m.ficha\n  };\n});\n\nconst busqueda = String($context.get('busqueda') || '').toLowerCase().trim();\nconst palabras = busqueda.split(/\\s+/).filter(Boolean);\n// Sesión con el cliente 02/12: tarjetas propias con foto, «MODELO · USD precio», una línea de características\n// y dos botones de respuesta («Ver detalles» y «Cotizar») con el modelo en el payload (quickReplyPayloadSupport).\nfunction textoModelo(m) {\n  return [m.nombre_modelo, m.nombre_segmento, m.caracteristicas].filter(Boolean).join(' ').toLowerCase();\n}\n\nfunction primeraImagen(m) {\n  return String(m.imagenes || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean)[0] || '';\n}\n\nfunction coincide(m) {\n  if (!palabras.length) return true;\n  const texto = textoModelo(m);\n  return palabras.every(function (p) { return texto.indexOf(p) >= 0; });\n}\n\nfunction miles(n) {\n  return String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\n}\n\n// Una línea de características: hasta la primera coma o punto, sin pasar de 90 caracteres.\nfunction resumen(t) {\n  const s = String(t || '').replace(/\\s+/g, ' ').trim();\n  if (!s) return '';\n  const corte = s.split(/[,.;]/)[0].trim();\n  const r = corte.length >= 12 ? corte : s;\n  return r.length > 90 ? r.substring(0, 87) + '...' : r;\n}\n\n// La tarjeta necesita foto: los modelos sin imagen no entran al carrusel.\nconst conFoto = items.filter(function (m) { return primeraImagen(m); });\nlet filtrados = conFoto.filter(coincide);\nif (!filtrados.length && palabras.length) {\n  filtrados = conFoto.filter(function (m) {\n    const texto = textoModelo(m);\n    return palabras.some(function (p) { return texto.indexOf(p) >= 0; });\n  });\n}\nif (!filtrados.length) filtrados = conFoto;\n\nconst cards = filtrados.slice(0, 10).map(function (m, i) {\n  const nombre = String(m.nombre_modelo || ('Modelo ' + (i + 1))).trim();\n  const precio = Number(m.precio_venta) > 0 ? (' · ' + (m.moneda || 'USD') + ' ' + miles(m.precio_venta)) : '';\n  const carac = resumen(m.caracteristicas);\n  let bodyText = '*' + nombre + '*' + precio + (carac ? '\\n' + carac : '');\n  if (bodyText.length > 160) bodyText = bodyText.substring(0, 157) + '...';\n  const modelo = { id_modelo: String(m.id_modelo), modelo: nombre };\n  return {\n    card_index: i,\n    header: { type: 'image', image: { link: primeraImagen(m) } },\n    body: { text: bodyText },\n    action: {\n      buttons: [\n        { type: 'quick_reply', quick_reply: { title: 'Ver detalles', payload: Object.assign({ accion: 'detalle' }, modelo) } },\n        { type: 'quick_reply', quick_reply: { title: 'Cotizar', payload: Object.assign({ accion: 'cotizar' }, modelo) } }\n      ]\n    }\n  };\n});\n\nif (cards.length < 1) {\n  $context.set('carousel_ready', 'no');\n  $output.set('success', {\n    enviado: false,\n    total: cards.length,\n    total_marca: items.length,\n    message: 'No hay modelos con foto para el carrusel. Usa Consultar modelos y responde en texto.'\n  });\n} else {\n  const intro = String($context.get('carousel_texto') || 'Estos son nuestros modelos disponibles 🚗');\n  const userId = String($user.get('id') || '');\n  if (!userId) {\n    throw new Error('No hay userId para enviar el carrusel');\n  }\n  // WhatsApp exige 2 a 10 tarjetas (prueba 03/12, KEYTON tiene un solo modelo): con uno se envía la foto\n  // y después un mensaje con el texto de la tarjeta y los botones Ver detalles / Cotizar.\n  let body;\n  if (cards.length === 1) {\n    const c0 = cards[0];\n    $context.set('imagen_body', JSON.stringify({ type: 'image', userId: userId, mediaUrl: c0.header.image.link }));\n    $context.set('un_modelo', 'si');\n    $context.set('modelo_unico', JSON.stringify(c0.action.buttons[0].quick_reply.payload));\n    body = { type: 'quick_reply', userId: userId, text: intro + '\\n\\n' + c0.body.text, quick_replies: [{ title: 'Ver detalles' }, { title: 'Cotizar' }] };\n  } else {\n    $context.set('un_modelo', 'no');\n    body = { type: 'CAROUSEL', userId: userId, text: intro, parameters: { cards: cards } };\n  }\n  $context.set('carousel_body', JSON.stringify(body));\n  $context.set('carousel_count', String(cards.length));\n  $context.set('carousel_ready', 'si');\n}",
+        "content": "const response = $context.getHttpResponse('modelosResponse');\nlet payload = {};\ntry {\n  payload = response.json();\n} catch (e) {\n  throw new Error('Respuesta inválida de veh-bdc');\n}\n// veh-bdc responde {ok, tipo, data}; se devuelve al formato del BDC que usa el resto del código.\nif (payload.tipo === 'negocio' || payload.tipo === 'indisponible' || payload.ok === false) {\n  throw new Error('Modelos no disponibles: ' + String(payload.tipo || 'error'));\n}\nlet items = (payload.data || []).map(function (m) {\n  return {\n    id_modelo: m.id_modelo, nombre_modelo: m.nombre, nombre_segmento: m.segmento,\n    precio_venta: m.precio, moneda: m.moneda, caracteristicas: m.caracteristicas,\n    imagenes: (m.imagenes || []).join(','), videos: (m.videos || []).join(','), ficha: m.ficha\n  };\n});\n\nconst busqueda = String($context.get('busqueda') || '').toLowerCase().trim();\nconst palabras = busqueda.split(/\\s+/).filter(Boolean);\n// Sesión con el cliente 02/12: tarjetas propias con foto, «MODELO · USD precio», una línea de características\n// y dos botones de respuesta («Ver detalles» y «Cotizar») con el modelo en el payload (quickReplyPayloadSupport).\nfunction textoModelo(m) {\n  return [m.nombre_modelo, m.nombre_segmento, m.caracteristicas].filter(Boolean).join(' ').toLowerCase();\n}\n\nfunction primeraImagen(m) {\n  return String(m.imagenes || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean)[0] || '';\n}\n\nfunction coincide(m) {\n  if (!palabras.length) return true;\n  const texto = textoModelo(m);\n  return palabras.every(function (p) { return texto.indexOf(p) >= 0; });\n}\n\nfunction miles(n) {\n  return String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\n}\n\n// Una línea de características: hasta la primera coma o punto, sin pasar de 90 caracteres.\nfunction resumen(t) {\n  const s = String(t || '').replace(/\\s+/g, ' ').trim();\n  if (!s) return '';\n  const corte = s.split(/[,.;]/)[0].trim();\n  const r = corte.length >= 12 ? corte : s;\n  return r.length > 90 ? r.substring(0, 87) + '...' : r;\n}\n\n// La tarjeta necesita foto: los modelos sin imagen no entran al carrusel.\nconst conFoto = items.filter(function (m) { return primeraImagen(m); });\nlet filtrados = conFoto.filter(coincide);\nif (!filtrados.length && palabras.length) {\n  filtrados = conFoto.filter(function (m) {\n    const texto = textoModelo(m);\n    return palabras.some(function (p) { return texto.indexOf(p) >= 0; });\n  });\n}\nif (!filtrados.length) filtrados = conFoto;\n\nconst cards = filtrados.slice(0, 10).map(function (m, i) {\n  const nombre = String(m.nombre_modelo || ('Modelo ' + (i + 1))).trim();\n  const precio = Number(m.precio_venta) > 0 ? (' · ' + (m.moneda || 'USD') + ' ' + miles(m.precio_venta)) : '';\n  const carac = resumen(m.caracteristicas);\n  let bodyText = '*' + nombre + '*' + precio + (carac ? '\\n' + carac : '');\n  if (bodyText.length > 160) bodyText = bodyText.substring(0, 157) + '...';\n  const modelo = { id_modelo: String(m.id_modelo), modelo: nombre };\n  return {\n    card_index: i,\n    header: { type: 'image', image: { link: primeraImagen(m) } },\n    body: { text: bodyText },\n    action: {\n      buttons: [\n        { type: 'quick_reply', quick_reply: { title: 'Ver detalles', payload: Object.assign({ accion: 'detalle' }, modelo) } },\n        { type: 'quick_reply', quick_reply: { title: 'Cotizar', payload: Object.assign({ accion: 'cotizar' }, modelo) } }\n      ]\n    }\n  };\n});\n\nif (cards.length < 1) {\n  $context.set('carousel_ready', 'no');\n  $output.set('success', {\n    enviado: false,\n    total: cards.length,\n    total_marca: items.length,\n    message: 'No hay modelos con foto para el carrusel. Usa Consultar modelos y responde en texto.'\n  });\n} else {\n  const intro = String($context.get('carousel_texto') || 'Estos son nuestros modelos disponibles 🚗');\n  const userId = String($user.get('id') || '');\n  if (!userId) {\n    throw new Error('No hay userId para enviar el carrusel');\n  }\n  // WhatsApp exige 2 a 10 tarjetas (prueba 03/12, KEYTON tiene un solo modelo): con uno se envía la foto\n  // con el texto de la tarjeta como pie y, unos segundos después, los botones Ver detalles / Cotizar (la foto\n  // tarda más en llegar y antes aparecía después de los botones, prueba 03/12).\n  let body;\n  if (cards.length === 1) {\n    const c0 = cards[0];\n    $context.set('imagen_body', JSON.stringify({ type: 'image', userId: userId, mediaUrl: c0.header.image.link, text: intro + '\\n\\n' + c0.body.text }));\n    $context.set('un_modelo', 'si');\n    $context.set('modelo_unico', JSON.stringify(c0.action.buttons[0].quick_reply.payload));\n    const nombreUnico = String(c0.action.buttons[0].quick_reply.payload.modelo || 'este modelo');\n    body = { type: 'quick_reply', userId: userId, text: '¿Quieres conocer más del ' + nombreUnico + ' o prefieres que te prepare tu cotización? 😊', quick_replies: [{ title: 'Ver detalles' }, { title: 'Cotizar' }] };\n  } else {\n    $context.set('un_modelo', 'no');\n    body = { type: 'CAROUSEL', userId: userId, text: intro, parameters: { cards: cards } };\n  }\n  $context.set('carousel_body', JSON.stringify(body));\n  $context.set('carousel_count', String(cards.length));\n  $context.set('carousel_ready', 'si');\n}",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -292,11 +387,6 @@
     {
       "id": "OxNkseL7rQlFypN5Vt8vA",
       "title": "¿Un solo modelo?",
-      "type": "CONDITIONAL",
-      "position": [
-        1950,
-        -130
-      ],
       "configuration": {
         "conditions": [
           {
@@ -313,13 +403,18 @@
             ]
           }
         ]
-      }
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        1950,
+        -130
+      ]
     },
     {
       "id": "PjFQi5mkNRqxlm4gmqQX5",
       "title": "Preparar inputs",
       "configuration": {
-        "content": "function readInput(name) {\n  try { return String($input.get(name) ?? '').trim(); } catch (e) { return ''; }\n}\nconst idMarca = readInput('id_marca');\nconst busqueda = readInput('busqueda');\nconst texto = readInput('texto') || 'Estos son nuestros modelos disponibles 🚗';\nif (!idMarca || idMarca === '0') {\n  throw new Error('id_marca es requerido');\n}\n$context.set('id_marca', idMarca);\n$context.set('busqueda', busqueda);\n$context.set('carousel_texto', texto);",
+        "content": "function readInput(name) {\n  try { return String($input.get(name) ?? '').trim(); } catch (e) { return ''; }\n}\nconst idMarca = readInput('id_marca');\nconst busqueda = readInput('busqueda');\nconst texto = readInput('texto') || 'Estos son nuestros modelos disponibles 🚗';\n// Sesión 02/12 (cliente): el video del modelo va con su texto como pie, no como un enlace suelto.\nconst video = readInput('video');\nconst esVideo = /^https?:\\/\\//i.test(video);\nif (esVideo) {\n  const userId = String($user.get('id') || '');\n  if (!userId) throw new Error('No hay userId para enviar el video');\n  $context.set('video_body', JSON.stringify({ type: 'video', userId: userId, mediaUrl: video, text: readInput('texto') }));\n}\n$context.set('modo', esVideo ? 'video' : 'carrusel');\nif (!esVideo && (!idMarca || idMarca === '0')) {\n  throw new Error('id_marca es requerido');\n}\n$context.set('id_marca', idMarca);\n$context.set('busqueda', busqueda);\n$context.set('carousel_texto', texto);",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -355,13 +450,21 @@
       ]
     },
     {
+      "id": "U9GFjJEqSFNdsDCRNtYoZ",
+      "title": "Error video",
+      "configuration": {
+        "content": "$output.set('failed', { enviado: false, video: true, error: 'No pude enviar el video. Responde en texto sin el enlace.' });",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1200,
+        -130
+      ]
+    },
+    {
       "id": "V5pU_QEjkvqz56R9qK0Al",
       "title": "Enviar imagen (un modelo)",
-      "type": "HTTP",
-      "position": [
-        2100,
-        -330
-      ],
       "configuration": {
         "url": "https://api.jelou.ai/v1/bots/{{$user.botId}}/messages",
         "body": {
@@ -369,6 +472,7 @@
           "content": "{{$context.imagen_body}}",
           "enabled": true
         },
+        "title": "Enviar imagen (un modelo)",
         "method": "POST",
         "output": "imagenResponse",
         "headers": [
@@ -408,9 +512,13 @@
           "enabled": true,
           "password": "{{$company.clientSecret}}",
           "username": "{{$company.clientId}}"
-        },
-        "title": "Enviar imagen (un modelo)"
-      }
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        2100,
+        -330
+      ]
     },
     {
       "id": "wKb4FFjGe_bJTNyihL2x7",
@@ -432,9 +540,41 @@
         100,
         50
       ]
+    },
+    {
+      "id": "YNZtG1Xo6DtkgvKEiPb6N",
+      "title": "¿Es video?",
+      "configuration": {
+        "conditions": [
+          {
+            "id": "c_video",
+            "name": "Video",
+            "terms": [
+              {
+                "id": "c_video_t",
+                "type": "string",
+                "value1": "{{$context.modo}}",
+                "value2": "video",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        700,
+        -130
+      ]
     }
   ],
   "edges": [
+    {
+      "id": "-_s0zBKMavaJ1igkE2RVq",
+      "sourceId": "U9GFjJEqSFNdsDCRNtYoZ",
+      "targetId": "M9A9oPtsB19Zc8A3kTfIg",
+      "branch": "success"
+    },
     {
       "id": "-Oh5eFqcDKzRYqaEi0vyk",
       "sourceId": "9tjyojY_yJg2QBJ3v6Vej",
@@ -460,6 +600,18 @@
       "branch": "success"
     },
     {
+      "id": "AZK-nleek-rXndYwXY3Uu",
+      "sourceId": "3gd5Y-1j66mzGPcQIkHRc",
+      "targetId": "kGUE7zAc4ozzkAPYdTN1H",
+      "branch": "success"
+    },
+    {
+      "id": "bGaTu5T2g2Mr4ToCcH5hK",
+      "sourceId": "DCOTKxS7m0JPdycQdgH-K",
+      "targetId": "U9GFjJEqSFNdsDCRNtYoZ",
+      "branch": "failed"
+    },
+    {
       "id": "CCrdPRABJMPpomOCAQze6",
       "sourceId": "R-0KKqcGE8a4DPpNTGddv",
       "targetId": "r3WFeCV-0wFr-vWwgWvRS",
@@ -478,6 +630,12 @@
       "branch": "failed"
     },
     {
+      "id": "DDGt4l66vVNJSf2WNGK4v",
+      "sourceId": "3gd5Y-1j66mzGPcQIkHRc",
+      "targetId": "kGUE7zAc4ozzkAPYdTN1H",
+      "branch": "failed"
+    },
+    {
       "id": "DyzCZN3tyL1UGtalcHA8z",
       "sourceId": "PjFQi5mkNRqxlm4gmqQX5",
       "targetId": "r3WFeCV-0wFr-vWwgWvRS",
@@ -488,12 +646,6 @@
       "sourceId": "nHqQhR-yKGiascPc1Yiru",
       "targetId": "r3WFeCV-0wFr-vWwgWvRS",
       "branch": "failed"
-    },
-    {
-      "id": "eSxwAUxXP5p7c1kN8TWAu",
-      "sourceId": "V5pU_QEjkvqz56R9qK0Al",
-      "targetId": "kGUE7zAc4ozzkAPYdTN1H",
-      "branch": "success"
     },
     {
       "id": "I37H7XYHiNwSiGGQmhkrq",
@@ -514,16 +666,28 @@
       "branch": "condition:c_un_modelo"
     },
     {
-      "id": "MQ3r1r2XnJfhGiSGZXQvm",
-      "sourceId": "PjFQi5mkNRqxlm4gmqQX5",
+      "id": "knt3sN8wa7o6btHSW-QGe",
+      "sourceId": "YNZtG1Xo6DtkgvKEiPb6N",
       "targetId": "5icGoGHZxdUWSN8m-KBMa",
-      "branch": "success"
+      "branch": "else"
+    },
+    {
+      "id": "m4KKishFNbniRQm983J8G",
+      "sourceId": "YNZtG1Xo6DtkgvKEiPb6N",
+      "targetId": "DCOTKxS7m0JPdycQdgH-K",
+      "branch": "condition:c_video"
     },
     {
       "id": "n2hdSZ7elosBwRFaTvOz6",
       "sourceId": "7eImPX_zMMxFO9VmbisKg",
       "targetId": "IQx0fy1t-EplsncAyBQ4N",
       "branch": "success"
+    },
+    {
+      "id": "nBCqTw4XK3g22hJZVtiuK",
+      "sourceId": "9CJUGsdsRw3F7sqrZUdrT",
+      "targetId": "U9GFjJEqSFNdsDCRNtYoZ",
+      "branch": "failed"
     },
     {
       "id": "nHABJfHzt2wuXCismmitL",
@@ -538,16 +702,46 @@
       "branch": "else"
     },
     {
+      "id": "osuBCWPMzzby8HGiJoB9Y",
+      "sourceId": "U9GFjJEqSFNdsDCRNtYoZ",
+      "targetId": "M9A9oPtsB19Zc8A3kTfIg",
+      "branch": "failed"
+    },
+    {
+      "id": "Psv0HZ5Fn4CBlA_zOE_Qd",
+      "sourceId": "V5pU_QEjkvqz56R9qK0Al",
+      "targetId": "3gd5Y-1j66mzGPcQIkHRc",
+      "branch": "success"
+    },
+    {
       "id": "QqG3QkjfZSzUj3H5s3ODm",
       "sourceId": "8nWW6O5mdQEM5mb4j_1S4",
       "targetId": "r3WFeCV-0wFr-vWwgWvRS",
       "branch": "failed"
     },
     {
+      "id": "QVAeSI4jtk9Y3bbId4DIU",
+      "sourceId": "PjFQi5mkNRqxlm4gmqQX5",
+      "targetId": "YNZtG1Xo6DtkgvKEiPb6N",
+      "branch": "success"
+    },
+    {
       "id": "rUtF83om2P5DtbgQBpEbI",
       "sourceId": "kGUE7zAc4ozzkAPYdTN1H",
       "targetId": "7eImPX_zMMxFO9VmbisKg",
       "branch": "failed"
+    },
+    {
+      "id": "sZf1Sym2ffSDACdG3s77z",
+      "sourceId": "9CJUGsdsRw3F7sqrZUdrT",
+      "targetId": "wKb4FFjGe_bJTNyihL2x7",
+      "branch": "success"
+    },
+    {
+      "id": "uQEXrNrWDP2eVn6ZpX4nR",
+      "sourceId": "DCOTKxS7m0JPdycQdgH-K",
+      "targetId": "9CJUGsdsRw3F7sqrZUdrT",
+      "branch": "success"
     },
     {
       "id": "VbS8kyvhCfB3BF5It_wf_",
