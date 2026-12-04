@@ -255,6 +255,19 @@
       ]
     },
     {
+      "id": "6rTIUiEV5nQkvGJD3tEUf",
+      "title": "Plazo máximo 72",
+      "type": "INPUT",
+      "position": [
+        11186,
+        3735
+      ],
+      "configuration": {
+        "prompt": "El plazo máximo es de 72 meses 🙌 ¿En cuántos meses te gustaría financiarlo?",
+        "variable": "plazo_texto"
+      }
+    },
+    {
       "id": "7NAhL9pMDxJZamw1R5ljj",
       "title": "¿Dónde retomar?",
       "configuration": {
@@ -318,6 +331,32 @@
         3426,
         2775
       ]
+    },
+    {
+      "id": "Aiq75ua2hgo1b4LRrzz5l",
+      "title": "¿Plazo mayor a 72?",
+      "type": "CONDITIONAL",
+      "position": [
+        10798,
+        3735
+      ],
+      "configuration": {
+        "conditions": [
+          {
+            "id": "c_plazo_mayor",
+            "name": "Más de 72 meses",
+            "terms": [
+              {
+                "id": "c_plazo_mayor_t",
+                "type": "string",
+                "value1": "{{$memory.plazo_estado}}",
+                "value2": "mayor",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "awbtPCiGhTfczI_GyCzxw",
@@ -396,108 +435,15 @@
     {
       "id": "BhclfFJxmijDiToJ4MjEW",
       "title": "Plazo de financiamiento",
-      "configuration": {
-        "messages": [
-          {
-            "id": "3kPamVGYQPEs22-GmTsFi",
-            "text": "¿En qué plazo te gustaría financiar tu vehículo?",
-            "type": "list",
-            "title": "",
-            "button": "Ver plazos",
-            "options": [
-              {
-                "id": "p12",
-                "type": "postback",
-                "title": "12 meses",
-                "payload": {
-                  "type": "edge",
-                  "memory": {
-                    "plazo_sel": "12 meses"
-                  },
-                  "skillId": "46694",
-                  "targetId": "0vuYAMvvLLqr0dLtYt-6W"
-                }
-              },
-              {
-                "id": "p24",
-                "type": "postback",
-                "title": "24 meses",
-                "payload": {
-                  "type": "edge",
-                  "memory": {
-                    "plazo_sel": "24 meses"
-                  },
-                  "skillId": "46694",
-                  "targetId": "0vuYAMvvLLqr0dLtYt-6W"
-                }
-              },
-              {
-                "id": "p36",
-                "type": "postback",
-                "title": "36 meses",
-                "payload": {
-                  "type": "edge",
-                  "memory": {
-                    "plazo_sel": "36 meses"
-                  },
-                  "skillId": "46694",
-                  "targetId": "0vuYAMvvLLqr0dLtYt-6W"
-                }
-              },
-              {
-                "id": "p48",
-                "type": "postback",
-                "title": "48 meses",
-                "payload": {
-                  "type": "edge",
-                  "memory": {
-                    "plazo_sel": "48 meses"
-                  },
-                  "skillId": "46694",
-                  "targetId": "0vuYAMvvLLqr0dLtYt-6W"
-                }
-              },
-              {
-                "id": "p60",
-                "type": "postback",
-                "title": "60 meses",
-                "payload": {
-                  "type": "edge",
-                  "memory": {
-                    "plazo_sel": "60 meses"
-                  },
-                  "skillId": "46694",
-                  "targetId": "0vuYAMvvLLqr0dLtYt-6W"
-                }
-              },
-              {
-                "id": "p_nose",
-                "type": "postback",
-                "title": "Aún no lo sé",
-                "payload": {
-                  "type": "edge",
-                  "memory": {
-                    "plazo_sel": "Por definir"
-                  },
-                  "skillId": "46694",
-                  "targetId": "0vuYAMvvLLqr0dLtYt-6W"
-                }
-              }
-            ],
-            "settings": {
-              "responseVariable": "plazo_resp",
-              "isBlockingEnabled": true,
-              "expiredButtonAction": true,
-              "optionNotFoundMessage": "Por favor, elige un plazo de la lista."
-            }
-          }
-        ]
-      },
-      "type": "CHANNEL_MESSAGE",
+      "type": "INPUT",
       "position": [
         10022,
         3735
-      ]
+      ],
+      "configuration": {
+        "prompt": "¿En qué plazo te gustaría financiar tu vehículo? Escríbelo en meses (6, 12, 24… hasta 72).",
+        "variable": "plazo_texto"
+      }
     },
     {
       "id": "cFb8RuuDlX0ErChHDdm-e",
@@ -1113,7 +1059,7 @@
       "title": "Preparar cotización",
       "configuration": {
         "title": "Preparar cotización",
-        "content": "// T009: un lead por marca y conversación (RF-008); el celular lo asegura Bienvenida.\nconst marca = String($memory.get('id_marca_ventas', '') || '').replace(/\\D/g, '');\nconst cel = String($memory.get('celular', '') || '').replace(/\\D/g, '');\nconst celOk = /^09\\d{8}$/.test(cel) || /^5939\\d{8}$/.test(cel);\nconst previos = $memory.getJson('leads_registrados', {}) || {};\n$memory.set('cedula_intentos', '0');\n// D-40: se limpian las respuestas de pago de una cotización anterior.\n$memory.set('forma_pago', '');\n$memory.set('entrada_ingresada', '');\n$memory.set('plazo_sel', '');\n$memory.set('motivo_derivacion', 'cotizacion');\nlet estado = 'nuevo';\nif (!celOk) {\n  estado = 'cerrar';\n  $memory.set('motivo_derivacion', 'sin_celular');\n  $memory.set('mensaje_cierre', 'Para continuar con tu cotización, un asesor continuará contigo por este chat.');\n} else if (previos[marca]) {\n  const p = previos[marca];\n  estado = 'cerrar';\n  $memory.set('asesor_nombre', String(p.asesor || ''));\n  $memory.set('asesor_correo', String(p.correo || ''));\n  $memory.set('agencia_elegida', String(p.agencia || ''));\n  $memory.set('mensaje_cierre', p.asesor\n    ? [`Tu cotización ya está registrada. Tu asesor asignado es:`, '', `👤 *${p.asesor}*`, `🏢 Agencia: ${p.agencia}`,\n       ...(p.direccion ? [`📍 Dirección: ${p.direccion}`] : []), ...(p.celular ? [`📞 Teléfono: ${p.celular}`] : []), ...(p.correo ? [`📧 Correo: ${p.correo}`] : [])].join('\\n')\n    : 'Tu cotización ya está registrada. Un asesor continuará contigo por este chat.');\n}\nif (estado === 'nuevo' && !String($memory.get('id_modelo', '') || '').trim()) {\n  // Cotizar sin modelo elegido: sigue la derivación de siempre (motivo cotizacion).\n  estado = 'sin_modelo';\n}\n$memory.set('cot_estado', estado);\n$memory.set('cot_paso', estado === 'nuevo' ? 'cedula' : '');\n$memory.set('cot_duda', 'no');",
+        "content": "// T009: un lead por marca y conversación (RF-008); el celular lo asegura Bienvenida.\nconst marca = String($memory.get('id_marca_ventas', '') || '').replace(/\\D/g, '');\nconst cel = String($memory.get('celular', '') || '').replace(/\\D/g, '');\nconst celOk = /^09\\d{8}$/.test(cel) || /^5939\\d{8}$/.test(cel);\nconst previos = $memory.getJson('leads_registrados', {}) || {};\n$memory.set('cedula_intentos', '0');\n// D-40: se limpian las respuestas de pago de una cotización anterior.\n$memory.set('forma_pago', '');\n$memory.set('entrada_ingresada', '');\n$memory.set('plazo_sel', '');\n$memory.set('plazo_texto', '');\n$memory.set('plazo_intentos', '0');\n$memory.set('motivo_derivacion', 'cotizacion');\nlet estado = 'nuevo';\nif (!celOk) {\n  estado = 'cerrar';\n  $memory.set('motivo_derivacion', 'sin_celular');\n  $memory.set('mensaje_cierre', 'Para continuar con tu cotización, un asesor continuará contigo por este chat.');\n} else if (previos[marca]) {\n  const p = previos[marca];\n  estado = 'cerrar';\n  $memory.set('asesor_nombre', String(p.asesor || ''));\n  $memory.set('asesor_correo', String(p.correo || ''));\n  $memory.set('agencia_elegida', String(p.agencia || ''));\n  $memory.set('mensaje_cierre', p.asesor\n    ? [`Tu cotización ya está registrada. Tu asesor asignado es:`, '', `👤 *${p.asesor}*`, `🏢 Agencia: ${p.agencia}`,\n       ...(p.direccion ? [`📍 Dirección: ${p.direccion}`] : []), ...(p.celular ? [`📞 Teléfono: ${p.celular}`] : []), ...(p.correo ? [`📧 Correo: ${p.correo}`] : [])].join('\\n')\n    : 'Tu cotización ya está registrada. Un asesor continuará contigo por este chat.');\n}\nif (estado === 'nuevo' && !String($memory.get('id_modelo', '') || '').trim()) {\n  // Cotizar sin modelo elegido: sigue la derivación de siempre (motivo cotizacion).\n  estado = 'sin_modelo';\n}\n$memory.set('cot_estado', estado);\n$memory.set('cot_paso', estado === 'nuevo' ? 'cedula' : '');\n$memory.set('cot_duda', 'no');",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -1139,6 +1085,20 @@
         4202,
         2283
       ]
+    },
+    {
+      "id": "MIu8n2oe6Bf9HoBldUY3G",
+      "title": "Leer plazo",
+      "type": "CODE",
+      "position": [
+        10410,
+        3735
+      ],
+      "configuration": {
+        "title": "Leer plazo",
+        "memoryVersion": "v2",
+        "content": "// Sesión 03/12 (cliente): el plazo se escribe, de 6 a 72 meses. Acepta «24», «24 meses», «3 años», «el máximo»\n// o «no sé»; si pasa de 72 se pregunta una vez más. Otro texto se guarda tal cual en las notas del lead.\nconst raw = String($memory.get('plazo_texto', '') || '').trim();\nconst t = raw.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst intentos = Number($memory.get('plazo_intentos', '0') || 0);\nlet plazo = '';\nlet estado = 'ok';\nconst num = t.match(/\\d+/);\nif (/max/.test(t)) plazo = '72 meses (el máximo)';\nelse if (!num && /(no se|no lo se|aun no|todavia no|ni idea|por definir)/.test(t)) plazo = 'Por definir';\nelse if (num) {\n  let meses = Number(num[0]);\n  if (/ano/.test(t) && meses <= 6) meses *= 12;\n  if (meses > 72 && intentos < 1) estado = 'mayor';\n  plazo = `${Math.min(meses, 72)} meses`;\n} else plazo = raw.slice(0, 40);\n$memory.set('plazo_intentos', String(intentos + 1));\n$memory.set('plazo_estado', estado);\n$memory.set('plazo_sel', plazo);"
+      }
     },
     {
       "id": "MMVRrOLd62_bxTk0F24-G",
@@ -1714,12 +1674,6 @@
       "branch": "default"
     },
     {
-      "id": "21DAnOh87bdRbnoic8W0r",
-      "sourceId": "BhclfFJxmijDiToJ4MjEW",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "option:p_nose"
-    },
-    {
       "id": "2AxzoiegnbfM3CWkKv2H0",
       "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
       "targetId": "KiqtwfKxlGOZ08p0Z-d5R",
@@ -1738,6 +1692,12 @@
       "branch": "failed"
     },
     {
+      "id": "3Khevw85BjvSy4-MEkxjY",
+      "sourceId": "BhclfFJxmijDiToJ4MjEW",
+      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
+      "branch": "exit"
+    },
+    {
       "id": "3TnKUF5zc-1_dC-Sh-gGa",
       "sourceId": "_RXaKpVWjVNO-9A5aBN3D",
       "targetId": "D7qFosqZiRfT_hk1Zvrtq",
@@ -1748,12 +1708,6 @@
       "sourceId": "eQyrcXDfnHFlS4f9iJv8d",
       "targetId": "cVZbg6GCEAINPmb9tnxx1",
       "branch": "condition:c_duda_ced"
-    },
-    {
-      "id": "43IjYqGWMjjr2lDli8iKQ",
-      "sourceId": "BhclfFJxmijDiToJ4MjEW",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "expire"
     },
     {
       "id": "4iI0nvouqVttVhQ_D5wlw",
@@ -1780,10 +1734,10 @@
       "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
     },
     {
-      "id": "8TcK0P-xc-zaoUp9fEuKK",
-      "sourceId": "BhclfFJxmijDiToJ4MjEW",
+      "id": "8jNzC9M2ZGvedZRxSRUc_",
+      "sourceId": "MIu8n2oe6Bf9HoBldUY3G",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "option:p60"
+      "branch": "failed"
     },
     {
       "id": "8yX1rod6mGB2l8kZXfi0S",
@@ -1876,10 +1830,10 @@
       "branch": "exit"
     },
     {
-      "id": "DIp6khfbwmgivIy7xwMXm",
+      "id": "DBs7-S3nepQbJJHa-NZcT",
       "sourceId": "BhclfFJxmijDiToJ4MjEW",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "option:p24"
+      "branch": "expire"
     },
     {
       "id": "DpSFiiyvMtjQcvVRuub5l",
@@ -1906,12 +1860,6 @@
       "branch": "condition:c_ret_cedula"
     },
     {
-      "id": "f8i3ZaGCx8dajHzsS4vvP",
-      "sourceId": "BhclfFJxmijDiToJ4MjEW",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "option:p48"
-    },
-    {
       "id": "FekRMxaUJrJf93aCExrSE",
       "sourceId": "D7qFosqZiRfT_hk1Zvrtq",
       "targetId": "soawZSNeHTb1NHOMVUIED",
@@ -1922,12 +1870,6 @@
       "sourceId": "BH6-2QDmHV5vlMBMW2-0z",
       "targetId": "7NAhL9pMDxJZamw1R5ljj",
       "branch": "condition:c_retomar"
-    },
-    {
-      "id": "FQmYBXO9uwtce8yySil1X",
-      "sourceId": "BhclfFJxmijDiToJ4MjEW",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "option:p36"
     },
     {
       "id": "frZnqA5V9JbGEr0_SB3WX",
@@ -2044,6 +1986,18 @@
       "branch": "failed"
     },
     {
+      "id": "lqZp2e2PUl4YoBW5F7aAy",
+      "sourceId": "6rTIUiEV5nQkvGJD3tEUf",
+      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
+      "branch": "exit"
+    },
+    {
+      "id": "mD-wiC7T-Xji6VrTEAkqy",
+      "sourceId": "BhclfFJxmijDiToJ4MjEW",
+      "targetId": "MIu8n2oe6Bf9HoBldUY3G",
+      "branch": "success"
+    },
+    {
       "id": "mfO8Tn2pb1jZ3-cOS6yQt",
       "sourceId": "ouQd_TgK_ahTSiuQvuSAl",
       "targetId": "mfNDwz6WYZwJ91DlYcHwc",
@@ -2128,16 +2082,16 @@
       "branch": "condition:c_ret_ciudad"
     },
     {
+      "id": "RfPAvC8Ho1x_GcjZ2lGoO",
+      "sourceId": "Aiq75ua2hgo1b4LRrzz5l",
+      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
+      "branch": "else"
+    },
+    {
       "id": "RPyI1URfZmJCpOPOaU-MM",
       "sourceId": "uCALQLD3XDlbM6XYmwdVs",
       "targetId": "InROrejwmiaUv4WQDGbiG",
       "branch": "failed"
-    },
-    {
-      "id": "rSA_ykxTgT4XKNuoTRsHZ",
-      "sourceId": "BhclfFJxmijDiToJ4MjEW",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "option:p12"
     },
     {
       "id": "RtC39cvobtu4QEq-5njEk",
@@ -2188,6 +2142,12 @@
       "branch": "else"
     },
     {
+      "id": "UstTJGIeBqdrL2KH5zVov",
+      "sourceId": "MIu8n2oe6Bf9HoBldUY3G",
+      "targetId": "Aiq75ua2hgo1b4LRrzz5l",
+      "branch": "success"
+    },
+    {
       "id": "uy00t4l6HBz80PDipt6CJ",
       "sourceId": "YI-DArt-K8ODiFoFT8evY",
       "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
@@ -2222,6 +2182,12 @@
       "sourceId": "soawZSNeHTb1NHOMVUIED",
       "targetId": "cVZbg6GCEAINPmb9tnxx1",
       "branch": "condition:c_duda_ciu"
+    },
+    {
+      "id": "xtDkhpGS_tzz2faWuWQw2",
+      "sourceId": "6rTIUiEV5nQkvGJD3tEUf",
+      "targetId": "MIu8n2oe6Bf9HoBldUY3G",
+      "branch": "success"
     },
     {
       "id": "y5JMOhDpajoK9tgvdFK_L",
@@ -2260,6 +2226,12 @@
       "branch": "default"
     },
     {
+      "id": "Z_O2o5HI9Pslqdf6vihCL",
+      "sourceId": "6rTIUiEV5nQkvGJD3tEUf",
+      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
+      "branch": "expire"
+    },
+    {
       "id": "Z5QjvmMsCSJ_EtALvEzX1",
       "sourceId": "BH6-2QDmHV5vlMBMW2-0z",
       "targetId": "MMVRrOLd62_bxTk0F24-G",
@@ -2282,6 +2254,12 @@
       "sourceId": "IY2NYGR7zTzgZvorQ2r12",
       "targetId": "34vSd3s1yBfcZ6i-UO8o8",
       "branch": "success"
+    },
+    {
+      "id": "ZgUAwmkxPMtgyqhlQD7mK",
+      "sourceId": "Aiq75ua2hgo1b4LRrzz5l",
+      "targetId": "6rTIUiEV5nQkvGJD3tEUf",
+      "branch": "condition:c_plazo_mayor"
     },
     {
       "id": "zXWsiLRIyyGBDxplmoE8R",
