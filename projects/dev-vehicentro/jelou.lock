@@ -9,10 +9,10 @@ workflows:
     channel: WHATSAPP
     default: true
     description: "Da la bienvenida, identifica la marca y la intención del prospecto y lo enruta a Ventas o a un asesor"
-    hash: "sha256:0e882afaf0568ed3bc7684a83ab989e01ae1a4d682a346d20a47514dad2fec2a"
-    lastPulledAt: "2026-12-03T15:21:21.203Z"
+    hash: "sha256:8950d7ee076af6f129157bd2ae099481375031367150ccad32c12d3ded6a4cad"
+    lastPulledAt: "2026-12-04T11:33:30.260Z"
     name: "Bienvenida y Enrutamiento"
-    publishedHash: "sha256:0e882afaf0568ed3bc7684a83ab989e01ae1a4d682a346d20a47514dad2fec2a"
+    publishedHash: "sha256:8950d7ee076af6f129157bd2ae099481375031367150ccad32c12d3ded6a4cad"
     skillId: 46693
     workflowId: 64836
   workflows/credito-directo.whatsapp.json:
@@ -79,10 +79,10 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:688d0175e4039e0745b539aa1f3839777e5bb612f39c12cdbd4acfadeddc7d13"
-    lastPulledAt: "2026-12-03T15:21:21.215Z"
+    hash: "sha256:f9d9bdd9b4f4018af6975e2070e957eed13fb948ecd426c750c34609f0d5d50a"
+    lastPulledAt: "2026-12-04T11:33:30.268Z"
     name: Ventas
-    publishedHash: "sha256:688d0175e4039e0745b539aa1f3839777e5bb612f39c12cdbd4acfadeddc7d13"
+    publishedHash: "sha256:f9d9bdd9b4f4018af6975e2070e957eed13fb948ecd426c750c34609f0d5d50a"
     skillId: 46694
     workflowId: 64837
 tools:
