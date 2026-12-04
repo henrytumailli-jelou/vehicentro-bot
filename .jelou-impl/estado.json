@@ -469,7 +469,7 @@
       "fase": 6,
       "tipo": "sesión con el cliente 03/12 — recordatorios",
       "descripcion": "El cliente pidió 2 recordatorios (5 y 15 min, o 10 y 20) y, sin respuesta, cerrar la sesión con «un asesor se comunicará contigo», registrar el lead y asignarlo; sin modelo elegido, no enviar nada. La tool de Tools Factory no se cancela al responder.",
-      "estado": "publicado 04/12 (DEV 01M90E4V5B37YKG76RWZPQBJS4, main d22f1cd): seguimiento nativo del AI Agent (canRemind, 2 × 10 min), expiración 30 min, flow_context guarda modelo_interes; cierre registra el lead no gestionado y asigna sin repetir el aviso. Reemplaza D-16/D-45 y el lead no gestionado de 4 h. Falta verificar por WhatsApp."
+      "estado": "verificado 04/12 por WhatsApp (DEV 01M90M7A5D85X44PFKY0EREX38, main 0b7f3b1): seguimiento nativo del AI Agent (canRemind, 2 × 10 min), cierre a los 30 min, flow_context guarda modelo_interes. Caso A (KEYTON, Ver detalles, sin responder): 2 recordatorios, cierre con «Un asesor de Vehicentro se comunicará contigo…», lead 592012 registrado; teleasesor desconectado → la API de asignación lo deja en «Por recuperar» (Derivar ya no manda a la cola general en ese caso, main ffafa13). Caso B (SINOTRUK AUTOS, sin elegir modelo; probado con 5/15 min): 2 recordatorios de la marca correcta y cierre sin mensaje ni lead. La primera corrida del caso B registró por error el lead 592037 con un modelo de una conversación anterior (memoria vieja); corregido al limpiar id_modelo/modelo_nombre/cot_estado al entrar a Ventas (main 94e4502). Reportar 592012 y 592037 a Javier como leads de prueba. Reemplaza D-16/D-45 y el lead no gestionado de 4 h."
     }
   ],
   "skills": {
@@ -1212,6 +1212,10 @@
     {
       "fecha": "2026-12-04",
       "evento": "H-38 y H-39 publicados en DEV (ajustes y recordatorios de la sesión del 03/12)."
+    },
+    {
+      "fecha": "2026-12-04",
+      "evento": "H-39 verificado por WhatsApp (casos A y B); Derivar deja en Por recuperar si el teleasesor no está conectado; corregido el modelo viejo en el cierre por inactividad; tiempos de producción 10/30 min."
     }
   ],
   "puntos": {
