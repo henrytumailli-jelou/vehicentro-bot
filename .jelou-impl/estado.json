@@ -1190,6 +1190,10 @@
     {
       "fecha": "2026-12-03",
       "evento": "Secreto BDC_ENVIAR_ASESOR=true cargado en veh-bdc por la persona para las pruebas con el cliente."
+    },
+    {
+      "fecha": "2026-12-04",
+      "evento": "BDC_ENVIAR_ASESOR vuelve a false en veh-bdc (DEV) tras las pruebas con el cliente del 03/12 (D-34). Falta deploy para que lo tome."
     }
   ],
   "puntos": {
