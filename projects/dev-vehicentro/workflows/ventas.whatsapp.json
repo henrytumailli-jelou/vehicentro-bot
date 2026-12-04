@@ -668,7 +668,7 @@
                 }
               ],
               "toolId": 8425,
-              "version": "1.0.5",
+              "version": "1.0.6",
               "external": true,
               "description": "Con `video` (enlace de un video del modelo) envía solo ese video con `texto` como pie y termina. Sin `video`, consulta los modelos de la marca (BDC 4.2, vía veh-bdc) y envía al usuario un carrusel propio por la API de mensajes de Jelou: cada tarjeta con f"
             },
