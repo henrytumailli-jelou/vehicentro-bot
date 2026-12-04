@@ -504,6 +504,20 @@
       ]
     },
     {
+      "id": "AQMqT5qzn6ybPJEQwHGTc",
+      "title": "Guardar último mensaje",
+      "type": "MEMORY",
+      "position": [
+        945,
+        889
+      ],
+      "configuration": {
+        "variables": {
+          "ultimo_mensaje_bienvenida": "{{$message.text}}"
+        }
+      }
+    },
+    {
       "id": "BzeqN8tBiviWWD6kE1J0b",
       "title": "Acuse sin consentimiento",
       "configuration": {
@@ -1329,7 +1343,7 @@
       "id": "v64_XzOF9nSyw7e9yy6uD",
       "title": "Guardar decisión de enrutamiento",
       "configuration": {
-        "content": "const result = $memory.getJson('bienvenidaResult', {});\nlet accion = String(result.accion || '').toLowerCase();\nconst intencion = String(result.intencion || '').toLowerCase();\nconst marca = String(result.marca || '');\n// Sin acción válida, o ventas sin marca confirmada, va a un asesor (RN-04).\nif (!['ventas', 'derivar', 'sin_interes'].includes(accion)) accion = 'derivar';\n// D-41: si no acepta el tratamiento de datos, no se usan sus datos y pasa a un asesor.\nif (intencion === 'rechazo_datos') accion = 'derivar';\n// La evidencia del consentimiento lleva la hora de la decisión, no la del inicio.\n$memory.set('ahora_iso', new Date().toISOString());\nconst consulta = String(result.consulta || '').trim().slice(0, 200);\n// Búsqueda directa: ventas puede seguir sin marca si hay una consulta (modelo o características).\nif (accion === 'ventas' && !/^\\d+$/.test(marca) && !consulta) accion = 'derivar';\n$memory.set('consulta_vehiculo', accion === 'ventas' ? consulta : '');\n$memory.set('accion_enrutamiento', accion);\n$memory.set('marca_seleccionada', marca);\n$memory.set('marca_nombre', String(result.marca_nombre || ''));\n$memory.set('intencion_seleccionada', intencion || (accion === 'ventas' ? 'comercial' : 'asesor'));\n$memory.set('motivo_derivacion', accion === 'derivar' ? (intencion || 'asesor') : '');\n$memory.set('saludo_enviado', String(result.saludo || '').toLowerCase() === 'si' || $memory.get('saludo_enviado', '') === 'si' ? 'si' : 'no');\n// Despedida (RN-07): disculpa solo si respondió de forma agresiva; si no, agradece.\n$memory.set('mensaje_despedida', String(result.tono || '').toLowerCase() === 'agresivo' ? \"Entendido, disculpa si te incomodamos. Gracias por tu tiempo; si más adelante deseas conocer nuestros vehículos, aquí estaremos para ayudarte. 🚗\" : \"¡Gracias por escribirnos! 😊 Cuando quieras conocer nuestros vehículos o preparar tu cotización, aquí estaremos para ayudarte. 🚗\");",
+        "content": "const result = $memory.getJson('bienvenidaResult', {});\nlet accion = String(result.accion || '').toLowerCase();\nconst intencion = String(result.intencion || '').toLowerCase();\nconst marca = String(result.marca || '');\n// Sin acción válida, o ventas sin marca confirmada, va a un asesor (RN-04).\nif (!['ventas', 'derivar', 'sin_interes'].includes(accion)) accion = 'derivar';\n// D-41: si no acepta el tratamiento de datos, no se usan sus datos y pasa a un asesor.\nif (intencion === 'rechazo_datos') accion = 'derivar';\n// La evidencia del consentimiento lleva la hora de la decisión, no la del inicio.\n$memory.set('ahora_iso', new Date().toISOString());\nconst consulta = String(result.consulta || '').trim().slice(0, 200);\n// Búsqueda directa: ventas puede seguir sin marca si hay una consulta (modelo o características).\nif (accion === 'ventas' && !/^\\d+$/.test(marca) && !consulta) accion = 'derivar';\n$memory.set('consulta_vehiculo', accion === 'ventas' ? consulta : '');\n$memory.set('accion_enrutamiento', accion);\n$memory.set('marca_seleccionada', marca);\n$memory.set('marca_nombre', String(result.marca_nombre || ''));\n$memory.set('intencion_seleccionada', intencion || (accion === 'ventas' ? 'comercial' : 'asesor'));\n$memory.set('motivo_derivacion', accion === 'derivar' ? (intencion || 'asesor') : '');\n// Prueba 04/12: el agente devolvió saludo=si sin haber enviado nada. Si terminó en el primer mensaje del usuario\n// (no le respondió nada), no saludó y lo hace Ventas; si el usuario volvió a escribir, el agente ya le habló y saludó.\nconst ultimo = String($memory.get('ultimo_mensaje_bienvenida', '') || '').trim();\nconst inicial = String($memory.get('mensaje_inicial', '') || '').trim();\nconst agenteHablo = !!ultimo && ultimo !== inicial;\n$memory.set('saludo_enviado', agenteHablo || $memory.get('saludo_enviado', '') === 'si' ? 'si' : 'no');\n// Despedida (RN-07): disculpa solo si respondió de forma agresiva; si no, agradece.\n$memory.set('mensaje_despedida', String(result.tono || '').toLowerCase() === 'agresivo' ? \"Entendido, disculpa si te incomodamos. Gracias por tu tiempo; si más adelante deseas conocer nuestros vehículos, aquí estaremos para ayudarte. 🚗\" : \"¡Gracias por escribirnos! 😊 Cuando quieras conocer nuestros vehículos o preparar tu cotización, aquí estaremos para ayudarte. 🚗\");",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -1549,6 +1563,12 @@
       "sourceId": "Afh12YPqclwO9ScxnpMbY",
       "targetId": "Hr0aLVVcjjnPdkU31gzot",
       "branch": "failed"
+    },
+    {
+      "id": "dgiZm2PwVQnEyOMhvPoHh",
+      "sourceId": "AQMqT5qzn6ybPJEQwHGTc",
+      "targetId": "v64_XzOF9nSyw7e9yy6uD",
+      "branch": "default"
     },
     {
       "id": "dHHZAdYW33HUzEQHT2UBy",
@@ -1785,16 +1805,16 @@
       "branch": "failed"
     },
     {
+      "id": "XqBq0ztAZWzwdDZLrploO",
+      "sourceId": "7HdIuUx5gNTsbm-z_tiUu",
+      "targetId": "AQMqT5qzn6ybPJEQwHGTc",
+      "branch": "success"
+    },
+    {
       "id": "XVj0ikv75CjkbC6a4oNJ_",
       "sourceId": "7HdIuUx5gNTsbm-z_tiUu",
       "targetId": "NgZ7t1c2-jRCTuGRKr1f9",
       "branch": "expire"
-    },
-    {
-      "id": "ydw3ubzDV3Rc6hQXNQorM",
-      "sourceId": "7HdIuUx5gNTsbm-z_tiUu",
-      "targetId": "v64_XzOF9nSyw7e9yy6uD",
-      "branch": "success"
     },
     {
       "id": "z1aQ5UIqA9GjE-zmSs9RC",
