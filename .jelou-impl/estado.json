@@ -456,6 +456,20 @@
       "tipo": "tráfico real en DEV — para el cliente",
       "descripcion": "Desde el 02/12 16:56 (Ecuador) llegan clientes reales al número DEV desde un anuncio («Información Camiones Sinotruk» o texto con caracteres invisibles): 19 conversaciones el 03/12, 2 cotizaciones completas registradas con TESTCLARO y asesores reales; 10 de 19 abandonan en la pregunta de la marca (el texto invisible no deja inferir la marca).",
       "estado": "abierto: confirmar con el cliente qué anuncio apunta al número DEV y si esos leads le llegaron; evaluar usar el origen del anuncio para entrar directo a camiones; cédula con palabras (p. ej. otro modelo) cuenta como cédula inválida (pendiente)."
+    },
+    {
+      "id": "H-38",
+      "fase": 6,
+      "tipo": "sesión con el cliente 03/12 — ajustes de conversación",
+      "descripcion": "Invitación a cotizar aparte y según contexto; cédula con texto persuasivo; ubicación/test drive cotizan con el último modelo sin forma de pago; Ver detalles mandaba a cotizar; mensaje final con asesor y agencia; «auto/camioneta/camiones sinotruk» en cualquier orden. Forma de pago se queda; plazo pendiente de confirmar con el cliente.",
+      "estado": "publicado 04/12 (DEV 01M90D9KBC7TWNJ3QHC0F5TJKG, main 62e70e8); falta verificar por WhatsApp"
+    },
+    {
+      "id": "H-39",
+      "fase": 6,
+      "tipo": "sesión con el cliente 03/12 — recordatorios",
+      "descripcion": "El cliente pidió 2 recordatorios (5 y 15 min, o 10 y 20) y, sin respuesta, cerrar la sesión con «un asesor se comunicará contigo», registrar el lead y asignarlo; sin modelo elegido, no enviar nada. La tool de Tools Factory no se cancela al responder.",
+      "estado": "publicado 04/12 (DEV 01M90E4V5B37YKG76RWZPQBJS4, main d22f1cd): seguimiento nativo del AI Agent (canRemind, 2 × 10 min), expiración 30 min, flow_context guarda modelo_interes; cierre registra el lead no gestionado y asigna sin repetir el aviso. Reemplaza D-16/D-45 y el lead no gestionado de 4 h. Falta verificar por WhatsApp."
     }
   ],
   "skills": {
@@ -1194,6 +1208,10 @@
     {
       "fecha": "2026-12-04",
       "evento": "BDC_ENVIAR_ASESOR vuelve a false en veh-bdc (DEV) tras las pruebas con el cliente del 03/12 (D-34). Falta deploy para que lo tome."
+    },
+    {
+      "fecha": "2026-12-04",
+      "evento": "H-38 y H-39 publicados en DEV (ajustes y recordatorios de la sesión del 03/12)."
     }
   ],
   "puntos": {
