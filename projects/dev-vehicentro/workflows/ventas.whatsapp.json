@@ -547,14 +547,14 @@
         "reminder": {
           "times": 2,
           "remindPrompt": "Retoma la conversación con un solo mensaje breve y cálido, en tú, que mencione el modelo o la marca que estaba viendo y lo invite a preparar su cotización a su medida. Sin saludos repetidos ni botones.",
-          "timeInSeconds": 300
+          "timeInSeconds": 600
         },
         "settings": {
           "expiration": {
             "time": "minutes",
             "enabled": true,
-            "duration": 15,
-            "timeInSeconds": 900
+            "duration": 30,
+            "timeInSeconds": 1800
           },
           "splitMessages": true,
           "messageHistory": {
