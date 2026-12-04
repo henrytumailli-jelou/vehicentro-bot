@@ -476,7 +476,7 @@
       "fase": 6,
       "tipo": "sesiones con el cliente 02/12 y 03/12 — saludo, plazo, video, KEYTON",
       "descripcion": "Saludo «Soy Vehi, tu asistente virtual 24/7» (02/12); plazo en texto libre hasta 72 meses (03/12: «plazo, texto»); video del modelo con su texto (02/12); la foto del único modelo (KEYTON) llegaba después de los botones.",
-      "estado": "saludo publicado 04/12 (DEV 01M90MMH4JAYVNBEJCRGM716RM, main 0326b14); plazo publicado 04/12 (DEV 01M90PCK2E8T6ZDJYQDBW3ZK4H, main 786c507), simulado con 10 respuestas. Tool 8425: modo video y foto con pie + botones 3 s después, listo en local; falta tool push/publish 1.0.5 (usuario) y conectar en Ventas (ventas_video.py). Falta verificar por WhatsApp."
+      "estado": "saludo Vehi publicado (main 0326b14); plazo en texto 6–72 meses (main 786c507), simulado. Tool 8425 1.0.6 (main 0a770c5, DEV 01M90S471JW7DK3QAN9FWWXMKJ): video del modelo con texto (KEYTON no tiene videos: falta probar con un modelo que tenga); marca con un solo modelo → carrusel con sus fotos (la espera en CODE corta a 2 s y no bastaba). Ficha técnica al final del resumen (main f336903). Verificado por WhatsApp 04/12 con KEYTON: carrusel de 4 fotos y PDF después de «Aquí te dejo la ficha técnica». Falta verificar el plazo y el saludo por WhatsApp."
     }
   ],
   "skills": {
