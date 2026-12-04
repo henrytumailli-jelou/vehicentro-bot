@@ -12,7 +12,6 @@ workflows:
     hash: "sha256:8950d7ee076af6f129157bd2ae099481375031367150ccad32c12d3ded6a4cad"
     lastPulledAt: "2026-12-04T11:33:30.260Z"
     name: "Bienvenida y Enrutamiento"
-    publishedHash: "sha256:8950d7ee076af6f129157bd2ae099481375031367150ccad32c12d3ded6a4cad"
     skillId: 46693
     workflowId: 64836
   workflows/credito-directo.whatsapp.json:
@@ -22,7 +21,6 @@ workflows:
     hash: "sha256:7e5b0ff6d7fc8dcd736c72ed40d2fba6405bf14fe806e378927b2fb1abeda1ab"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: "Crédito Directo"
-    publishedHash: "sha256:7e5b0ff6d7fc8dcd736c72ed40d2fba6405bf14fe806e378927b2fb1abeda1ab"
     skillId: 46703
     workflowId: 64847
   workflows/deprecado-dev-vehicentro.whatsapp.json:
@@ -32,17 +30,15 @@ workflows:
     hash: "sha256:34d6f636d7fb6481f4329f9c42ff88b2df63edf31f8e1db87b89dd5b06fc4be6"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: "[Deprecado] DEV Vehicentro"
-    publishedHash: "sha256:34d6f636d7fb6481f4329f9c42ff88b2df63edf31f8e1db87b89dd5b06fc4be6"
     skillId: 43023
     workflowId: 59576
   workflows/derivar-a-asesor.whatsapp.json:
     channel: WHATSAPP
     default: false
     description: "Deriva la conversación a PMA: al teleasesor del BDC (correo → operador por la API de Jelou) y, si no está en PMA o no se confirma, a la cola general (T011, RF-007)"
-    hash: "sha256:47a82f2a19e2564b97d012ccaafd1dd98f88c737e10530ddc863ed47dd2eefd6"
-    lastPulledAt: "2026-12-03T04:13:56.325Z"
+    hash: "sha256:87eada4ef5117711060d29f56f2e0c8b32e90da7329f380d6d44781977cf602f"
+    lastPulledAt: "2026-12-04T11:48:15.699Z"
     name: "Derivar a Asesor"
-    publishedHash: "sha256:47a82f2a19e2564b97d012ccaafd1dd98f88c737e10530ddc863ed47dd2eefd6"
     skillId: 46809
     workflowId: 64994
   workflows/repuestos.whatsapp.json:
@@ -52,7 +48,6 @@ workflows:
     hash: "sha256:60175bd76da53cbbae1d6aed1dd2f433f31d0506ed9b0e7d1c89e028e4e0ad1a"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: Repuestos
-    publishedHash: "sha256:60175bd76da53cbbae1d6aed1dd2f433f31d0506ed9b0e7d1c89e028e4e0ad1a"
     skillId: 46701
     workflowId: 64845
   workflows/talleres.whatsapp.json:
@@ -62,7 +57,6 @@ workflows:
     hash: "sha256:142ee00af664542d7c38ebd58f974c00707b710a0e3222b1617aa1006150d214"
     lastPulledAt: "2026-11-17T00:12:06.081Z"
     name: Talleres
-    publishedHash: "sha256:142ee00af664542d7c38ebd58f974c00707b710a0e3222b1617aa1006150d214"
     skillId: 46702
     workflowId: 64846
   workflows/veh-prueba-bdc.whatsapp.json:
@@ -72,17 +66,15 @@ workflows:
     hash: "sha256:b7b26244bf8bc1a0b9db57f3fe67f16f08745406bac63f0a3b18a897325ee7c1"
     lastPulledAt: "2026-12-01T13:50:59.718Z"
     name: veh-prueba-bdc
-    publishedHash: "sha256:b7b26244bf8bc1a0b9db57f3fe67f16f08745406bac63f0a3b18a897325ee7c1"
     skillId: 54614
     workflowId: 75020
   workflows/ventas.whatsapp.json:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:f9d9bdd9b4f4018af6975e2070e957eed13fb948ecd426c750c34609f0d5d50a"
-    lastPulledAt: "2026-12-04T11:33:30.268Z"
+    hash: "sha256:138df880d7457f71a6a25e524222fef947df3eef7442ffdf4e4f0f4b613ab49f"
+    lastPulledAt: "2026-12-04T11:48:15.725Z"
     name: Ventas
-    publishedHash: "sha256:f9d9bdd9b4f4018af6975e2070e957eed13fb948ecd426c750c34609f0d5d50a"
     skillId: 46694
     workflowId: 64837
 tools:

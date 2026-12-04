@@ -118,7 +118,7 @@
       "title": "Correo del asesor",
       "configuration": {
         "title": "Correo del asesor",
-        "content": "// T011: el correo sale de 4.4/4.5 (Ventas o Bienvenida).\nconst correo = String($memory.get('asesor_correo', '') || '').trim().toLowerCase();\n$memory.set('asesor_correo_pma', /^[^\\s@\"]+@[^\\s@\"]+$/.test(correo) ? correo : '');\n$memory.set('operador_id', '');\n$memory.set('derivacion_pma', '');",
+        "content": "// T011: el correo sale de 4.4/4.5 (Ventas o Bienvenida).\nconst correo = String($memory.get('asesor_correo', '') || '').trim().toLowerCase();\n$memory.set('asesor_correo_pma', /^[^\\s@\"]+@[^\\s@\"]+$/.test(correo) ? correo : '');\n$memory.set('operador_id', '');\n$memory.set('derivacion_pma', '');\n$memory.set('omitir_aviso', '');",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -311,6 +311,32 @@
       ]
     },
     {
+      "id": "TB7PQturRimc7SvRcCcY2",
+      "title": "¿Ya se avisó?",
+      "configuration": {
+        "conditions": [
+          {
+            "id": "c_omitir",
+            "name": "Aviso ya enviado",
+            "terms": [
+              {
+                "id": "c_omitir_t",
+                "type": "string",
+                "value1": "{{$memory.omitir_aviso}}",
+                "value2": "si",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        1982,
+        1838
+      ]
+    },
+    {
       "id": "uiVCn4SHOBcsWzlfr-coK",
       "title": "Aviso de derivación",
       "configuration": {
@@ -382,6 +408,12 @@
       "branch": "output:UNKNOWN_ERROR:failed"
     },
     {
+      "id": "58pV18kqq_bmPwMUwi2Yj",
+      "sourceId": "TB7PQturRimc7SvRcCcY2",
+      "targetId": "uiVCn4SHOBcsWzlfr-coK",
+      "branch": "else"
+    },
+    {
       "id": "79B20LMw-nQTO239wc1N4",
       "sourceId": "HXTJzvYQlRXCoEAjcjVje",
       "targetId": "upWvOabpXluz2IV50Fb1o",
@@ -400,16 +432,16 @@
       "branch": "default"
     },
     {
-      "id": "auTNV9YoIBCODbcghVz__",
-      "sourceId": "DjYlTBxeAHPvBR3izJhq7",
-      "targetId": "uiVCn4SHOBcsWzlfr-coK",
-      "branch": "failed"
-    },
-    {
       "id": "BDpKKuzBFoFPJY5h4qLSq",
       "sourceId": "unpwYkb9BZjwfjEDw2kHr",
       "targetId": "DjYlTBxeAHPvBR3izJhq7",
       "branch": "output:1ApdlrL6wK7-vuX06Qf8L:failed"
+    },
+    {
+      "id": "bj1Hak8yzWS10mzvJmzY5",
+      "sourceId": "TB7PQturRimc7SvRcCcY2",
+      "targetId": "BpovXhFiVHkfJAIaHMFBG",
+      "branch": "condition:c_omitir"
     },
     {
       "id": "BLvAgCb2X8SEKNVJc6C6y",
@@ -442,12 +474,6 @@
       "branch": "failed"
     },
     {
-      "id": "jE-tP9IV96MVSezWy38aU",
-      "sourceId": "DjYlTBxeAHPvBR3izJhq7",
-      "targetId": "uiVCn4SHOBcsWzlfr-coK",
-      "branch": "success"
-    },
-    {
       "id": "k9zihS5OvcL1yfwiyU3gH",
       "sourceId": "NRrO3N0RyNZ-5y039Q_ym",
       "targetId": "Su9Ud33wclgVWPz98U-Xi",
@@ -458,6 +484,12 @@
       "sourceId": "4_J9CT2OfdwwAxnFc9hKZ",
       "targetId": "HXTJzvYQlRXCoEAjcjVje",
       "branch": "condition:c_correo"
+    },
+    {
+      "id": "LFkiCwSlHUnbkq4bbW8pv",
+      "sourceId": "DjYlTBxeAHPvBR3izJhq7",
+      "targetId": "TB7PQturRimc7SvRcCcY2",
+      "branch": "failed"
     },
     {
       "id": "NnOmJ3c96nNZ057H7_gb8",
@@ -488,6 +520,12 @@
       "sourceId": "5KK48EdNxhCNQhbYU41pR",
       "targetId": "AulCDqmgjCu2dazlurUCQ",
       "branch": "output:OPERATOR_NOT_FOUND:failed"
+    },
+    {
+      "id": "TfQO3HRdjqtodHkBH_fqI",
+      "sourceId": "DjYlTBxeAHPvBR3izJhq7",
+      "targetId": "TB7PQturRimc7SvRcCcY2",
+      "branch": "success"
     },
     {
       "id": "TJtiGsY2t6mitpxf-ZlFQ",
