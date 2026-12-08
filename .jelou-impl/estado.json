@@ -477,6 +477,13 @@
       "tipo": "sesiones con el cliente 02/12 y 03/12 — saludo, plazo, video, KEYTON",
       "descripcion": "Saludo «Soy Vehi, tu asistente virtual 24/7» (02/12); plazo en texto libre hasta 72 meses (03/12: «plazo, texto»); video del modelo con su texto (02/12); la foto del único modelo (KEYTON) llegaba después de los botones.",
       "estado": "saludo Vehi publicado (main 0326b14); plazo en texto 6–72 meses (main 786c507), simulado. Tool 8425 1.0.6 (main 0a770c5, DEV 01M90S471JW7DK3QAN9FWWXMKJ): video del modelo con texto (KEYTON no tiene videos: falta probar con un modelo que tenga); marca con un solo modelo → carrusel con sus fotos (la espera en CODE corta a 2 s y no bastaba). Ficha técnica al final del resumen (main f336903). Verificado por WhatsApp 04/12 con KEYTON: carrusel de 4 fotos y PDF después de «Aquí te dejo la ficha técnica». Falta verificar el plazo y el saludo por WhatsApp."
+    },
+    {
+      "id": "H-41",
+      "fase": 6,
+      "tipo": "doc del cliente 07/12 — objeciones, foto de agencia, buró; prueba completa 08/12",
+      "descripcion": "Doc APIs 07/12: campo objeciones en 4.1, foto_agencia en 4.3 y consulta de buró (sección 6, fuera del SOW: auth y falla por definir, brand siempre Sinotruk). Prueba 08/12: la asignación exitosa llegó como {status: success, state: 1} y se leyó como fallo (intentó la cola general).",
+      "estado": "objeciones: veh-bdc /objeciones (deploy_01m9b6amm4e0088khwntfbam7p) + tool 9436 1.0.0 en Ventas (main f0cb8b5), verificado por WhatsApp; las objeciones de LYNK & CO hablan de Sinotruk/camiones (dato del cliente). Carrusel de agencias (main 5a2289e): el BDC aún no manda foto_agencia (LYNK & CO Quito) → sale la lista; falta verificar con fotos. Plazo en texto verificado (84 → máximo 72 → 60). Saludo Vehi verificado. Lead de prueba 594969 (LYNK & CO 01 HALO, Quito Naciones Unidas). Derivar corregido (main b045461, DEV 01M9B75GNP37CN5XB4P4W86WN4). Buró: en espera de decisión del TL y datos del cliente."
     }
   ],
   "skills": {
@@ -1227,6 +1234,10 @@
     {
       "fecha": "2026-12-04",
       "evento": "H-40: saludo Vehi 24/7 y plazo en texto publicados en DEV; tool 8425 (video y foto de KEYTON) lista para push."
+    },
+    {
+      "fecha": "2026-12-08",
+      "evento": "H-41: objeciones y carrusel de agencias publicados; prueba completa con plazo; arreglo de la lectura de la asignación en Derivar."
     }
   ],
   "puntos": {
