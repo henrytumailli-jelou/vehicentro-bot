@@ -79,10 +79,10 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:a833d3b37197e38d8321b4fd6506a9ce51432d42f0a00e07b565a9ce922aaeb4"
-    lastPulledAt: "2026-12-08T16:01:57.375Z"
+    hash: "sha256:ff73c17b7a9b5911d7aff7261aa6995b919488f9fdd78fae59f00305d5ce1748"
+    lastPulledAt: "2026-12-08T16:07:33.703Z"
     name: Ventas
-    publishedHash: "sha256:a833d3b37197e38d8321b4fd6506a9ce51432d42f0a00e07b565a9ce922aaeb4"
+    publishedHash: "sha256:ff73c17b7a9b5911d7aff7261aa6995b919488f9fdd78fae59f00305d5ce1748"
     skillId: 46694
     workflowId: 64837
 tools:
@@ -122,6 +122,18 @@ tools:
     toolId: 8424
     versionIndex: 3
     workflowId: 65072
+  consultar-objeciones-vehicentro:
+    contractHash: "sha256:21407590f3927220394c77b946ca1240f56bb9e0feec5d9db2b9f75071e5c570"
+    envelopeHash: "sha256:7fa70088d864b262858184123006592d2ca18f3a4bdc7b4f90a95edb8ef4004a"
+    hash: "sha256:ae6fd82ded9acef2a54538a4d99128ae083bf418986460f064e3aa7566d940cb"
+    lastPulledAt: "2026-12-08T16:07:02.197Z"
+    latestVersion: 1.0.0
+    metaHash: "sha256:763b928346bcb623208deb2b6f957ec26268c9aee560bf16e8563e957c69cfb7"
+    name: "Consultar objeciones Vehicentro"
+    ownership: OWNED
+    toolId: 9436
+    versionIndex: 1
+    workflowId: 78934
   enviar-carrusel-modelos:
     contractHash: "sha256:67088dfddf777361df40e75e04cca3f3792f6f1168a5ea0ee5b06874ad8398e8"
     envelopeHash: "sha256:5c63ca601dbc3ad1a918333763cd8087f859c1d34d04dea4fa0b03b00d4f7a76"

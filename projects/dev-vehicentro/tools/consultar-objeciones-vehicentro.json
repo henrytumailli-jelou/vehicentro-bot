@@ -1,0 +1,237 @@
+{
+  "toolId": 9436,
+  "workflowId": 78934,
+  "toolName": "Consultar objeciones Vehicentro",
+  "toolDescription": "Objeciones frecuentes de la marca (es china, repuestos, garantía, precio, reventa…) con la respuesta sugerida por Vehicentro. Envía id_marca y en consulta lo que dijo el cliente: devuelve las 4 más parecidas. Es una guía para responder con tus palabras; n",
+  "triggerType": "DEFAULT",
+  "ownership": "OWNED",
+  "inputs": [
+    {
+      "name": "id_marca",
+      "id": "-sugb4u-_npPvQRAXUNrb",
+      "displayName": "ID marca",
+      "description": "ID numérico de la marca activa (id_marca_ventas).",
+      "type": "STRING",
+      "required": true,
+      "defaultValue": null,
+      "configuration": null,
+      "position": 0
+    },
+    {
+      "name": "consulta",
+      "id": "CJ6UzupqVP1RtpGjRY4tF",
+      "displayName": "Consulta",
+      "description": "Lo que dijo el cliente (su objeción o duda), con sus palabras.",
+      "type": "STRING",
+      "required": false,
+      "defaultValue": null,
+      "configuration": null,
+      "position": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "failed",
+      "id": "AjOrR1V7rTVpBfT8K0uLT",
+      "displayName": "Error objeciones",
+      "type": "FAILED",
+      "required": true,
+      "schema": null,
+      "position": 0
+    },
+    {
+      "name": "success",
+      "id": "VR34PxSlId1sjLSF2nr2l",
+      "displayName": "Objeciones",
+      "type": "SUCCESS",
+      "required": true,
+      "schema": null,
+      "position": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "1R3OWpBp6E91LBpITae1c",
+      "title": "Fin éxito",
+      "configuration": {
+        "outputId": "VR34PxSlId1sjLSF2nr2l"
+      },
+      "type": "END",
+      "position": [
+        1818,
+        338
+      ]
+    },
+    {
+      "id": "KzmRr23gVvjzqvffYXvm1",
+      "title": "Start",
+      "type": "START",
+      "position": [
+        818,
+        338
+      ]
+    },
+    {
+      "id": "LjtoOuCUvFkRdTx8dFrYE",
+      "title": "Code Error",
+      "configuration": {
+        "content": "$output.set('failed', { objeciones: [], error: 'Error interno al consultar objeciones. Responde con la ficha y las características del modelo.' });",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1568,
+        588
+      ]
+    },
+    {
+      "id": "LsPJZk0Q1Vt1MYlC6mjQl",
+      "title": "Leer objeciones",
+      "configuration": {
+        "content": "let payload = {};\ntry {\n  payload = $context.getHttpResponse('objecionesResponse').json();\n} catch (e) {\n  throw new Error('Respuesta inválida de veh-bdc');\n}\nif (payload.tipo === 'indisponible' || payload.tipo === 'negocio' || payload.ok === false) {\n  throw new Error('Objeciones no disponibles: ' + String(payload.tipo || 'error'));\n}\nconst data = payload.data || {};\nconst objeciones = Array.isArray(data.objeciones) ? data.objeciones : [];\n$output.set('success', {\n  marca: data.marca || '',\n  total: Number(data.total || 0),\n  objeciones: objeciones,\n  instruccion: objeciones.length\n    ? 'Usa la respuesta sugerida que corresponda a lo que dijo el cliente, con tus palabras, en 1 a 3 líneas. No envíes la lista.'\n    : 'La marca no tiene objeciones cargadas: responde solo con la ficha y las características del modelo, sin inventar.'\n});",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1568,
+        338
+      ]
+    },
+    {
+      "id": "miWoQVzb9uq4Zs8AG6uIV",
+      "title": "Fin error",
+      "configuration": {
+        "outputId": "AjOrR1V7rTVpBfT8K0uLT"
+      },
+      "type": "END",
+      "position": [
+        1818,
+        588
+      ]
+    },
+    {
+      "id": "Ok0PwUzEViI_qPG4cfzb6",
+      "title": "Registrar error HTTP",
+      "configuration": {
+        "content": "$output.set('failed', { objeciones: [], error: 'No pude consultar las objeciones en este momento. Responde con la ficha y las características del modelo.' });",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1318,
+        588
+      ]
+    },
+    {
+      "id": "oPAsk_0vWqv9FInzl9obF",
+      "title": "Consultar objeciones",
+      "configuration": {
+        "url": "https://veh-bdc.fn.jelou.ai/objeciones",
+        "body": {
+          "type": "application/json",
+          "content": "{{$context.objeciones_body}}",
+          "enabled": true
+        },
+        "method": "POST",
+        "output": "objecionesResponse",
+        "headers": [
+          {
+            "id": "h_ct_mod",
+            "key": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "settings": {
+          "timeout": 25000,
+          "sslCertificate": true
+        },
+        "authentication": {
+          "type": "bearer",
+          "token": "{{$secret.JELOU_FN_INVOKE_KEY}}",
+          "enabled": true
+        }
+      },
+      "type": "HTTP",
+      "position": [
+        1318,
+        338
+      ]
+    },
+    {
+      "id": "rC5agXIcoYySzkmhMr5nA",
+      "title": "Preparar inputs",
+      "configuration": {
+        "content": "function readInput(name) {\n  try { return String($input.get(name) ?? '').trim(); } catch (e) { return ''; }\n}\nconst idMarca = readInput('id_marca');\nif (!/^\\d+$/.test(idMarca) || idMarca === '0') {\n  throw new Error('id_marca es requerido');\n}\n// El cuerpo se arma aquí: las comillas de lo que escribió el cliente no rompen el JSON.\n$context.set('objeciones_body', JSON.stringify({ id_marca: idMarca, consulta: readInput('consulta').slice(0, 300) }));",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        1068,
+        338
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "-PtMe8VuEveHepIC9t88M",
+      "sourceId": "KzmRr23gVvjzqvffYXvm1",
+      "targetId": "rC5agXIcoYySzkmhMr5nA",
+      "branch": "default"
+    },
+    {
+      "id": "0lFdCcRWlrziIMKv1aSYS",
+      "sourceId": "oPAsk_0vWqv9FInzl9obF",
+      "targetId": "Ok0PwUzEViI_qPG4cfzb6",
+      "branch": "failed"
+    },
+    {
+      "id": "7z5RPlDu2RPejFPlAWEyG",
+      "sourceId": "Ok0PwUzEViI_qPG4cfzb6",
+      "targetId": "miWoQVzb9uq4Zs8AG6uIV",
+      "branch": "success"
+    },
+    {
+      "id": "DAQhRxZtaDKzVTFce-rxx",
+      "sourceId": "rC5agXIcoYySzkmhMr5nA",
+      "targetId": "oPAsk_0vWqv9FInzl9obF",
+      "branch": "success"
+    },
+    {
+      "id": "eqrbyJoszuJvdhvty5Faz",
+      "sourceId": "rC5agXIcoYySzkmhMr5nA",
+      "targetId": "LjtoOuCUvFkRdTx8dFrYE",
+      "branch": "failed"
+    },
+    {
+      "id": "Es18vmlilva6_AXhpeMYI",
+      "sourceId": "LsPJZk0Q1Vt1MYlC6mjQl",
+      "targetId": "LjtoOuCUvFkRdTx8dFrYE",
+      "branch": "failed"
+    },
+    {
+      "id": "JhGQk8K03OfNfuOydPTDz",
+      "sourceId": "Ok0PwUzEViI_qPG4cfzb6",
+      "targetId": "LjtoOuCUvFkRdTx8dFrYE",
+      "branch": "failed"
+    },
+    {
+      "id": "ngNwsqJT83-D69j8LFqWp",
+      "sourceId": "LsPJZk0Q1Vt1MYlC6mjQl",
+      "targetId": "1R3OWpBp6E91LBpITae1c",
+      "branch": "success"
+    },
+    {
+      "id": "q71-QLq7W1m16d9gdIuAb",
+      "sourceId": "LjtoOuCUvFkRdTx8dFrYE",
+      "targetId": "miWoQVzb9uq4Zs8AG6uIV",
+      "branch": "success"
+    },
+    {
+      "id": "SSRn6i0RqWN3YelfCBIIg",
+      "sourceId": "oPAsk_0vWqv9FInzl9obF",
+      "targetId": "LsPJZk0Q1Vt1MYlC6mjQl",
+      "branch": "success"
+    }
+  ]
+}
