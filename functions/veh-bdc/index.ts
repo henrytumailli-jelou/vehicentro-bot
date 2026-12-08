@@ -6,7 +6,8 @@ import { cancelarNoGestionado, leadNoGestionado, programarNoGestionado } from ".
 // Adaptador del BDC de Vehicentro. Toda respuesta: {ok, tipo, data, mensaje?}
 // con tipo ok | vacio | negocio | indisponible | incierto.
 // Secretos: BDC_CLIENT_ID, BDC_CLIENT_SECRET, SHOP_API_KEY. Configuración: BDC_BASE_URL,
-// BDC_ID_CONEXION, BDC_CONEXION_POR_MARCA, BDC_ENVIAR_ASESOR, SHOP_APP_ID.
+// BDC_ID_CONEXION, BDC_CONEXION_POR_MARCA, BDC_ENVIAR_ASESOR, SHOP_APP_ID, BURO_HABILITADO, BURO_URL,
+// BURO_AUTH_HEADER y BURO_AUTH (secreto).
 
 // Tienda de Jelou Shop de la company 13744 (no es secreto; SHOP_APP_ID la reemplaza).
 const SHOP_APP_ID = "7188851b-e1dc-4c9d-aaed-a1fe89f45ef1";
@@ -23,6 +24,14 @@ function bdc(ctx: Ctx) {
     conexionPorMarca: ctx.env.get("BDC_CONEXION_POR_MARCA") === "true",
     // Solo en producción: con TESTCLARO no se envían id_agencias ni id_asesor (doc del cliente).
     enviarAsesor: ctx.env.get("BDC_ENVIAR_ASESOR") === "true",
+    // Buró (doc 07/12, sección 6): apagado salvo BURO_HABILITADO=true. BURO_AUTH es el valor del header de
+    // autenticación cuando el cliente lo defina (BURO_AUTH_HEADER, por defecto Authorization).
+    buro: {
+      habilitado: ctx.env.get("BURO_HABILITADO") === "true",
+      url: ctx.env.get("BURO_URL") ?? "https://vehicentro.aprueva.co/brokkar/api/v1/save-request",
+      authHeader: ctx.env.get("BURO_AUTH_HEADER") ?? "Authorization",
+      authValue: ctx.env.get("BURO_AUTH") ?? "",
+    },
     log: (m, e) => ctx.log(m, e ? JSON.stringify(e) : ""),
   });
 }
@@ -109,6 +118,8 @@ export default app({
         id_agencia: z.union([z.string(), z.number()]).optional(),
         ciudad: z.string().optional(),
         notas: z.string().optional(),
+        // Valor de entrada tal como lo escribió el cliente; para el buró (0 si no da).
+        entrada: z.string().optional(),
       }),
       config: { methods: ["POST"] },
       handler: (i, ctx) => bdc(ctx).lead(i),

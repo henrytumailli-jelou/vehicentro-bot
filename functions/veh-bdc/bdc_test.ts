@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
-  _resetToken, Bdc, fotoAgencia, normalizarCelular, objecionesParecidas, parsearFicha, parsearObjeciones, terminosConsulta, urlFicha,
+  _resetToken, Bdc, fotoAgencia, montoEntrada, normalizarCelular, objecionesParecidas, parsearFicha, parsearObjeciones, terminosConsulta, urlFicha,
 } from "./bdc.ts";
 
 // BDC simulado solo para las pruebas: responde según la ruta.
@@ -451,4 +451,78 @@ Deno.test("foto de agencia: JPG por el optimizador a 1080 px", () => {
   );
   assertEquals(fotoAgencia("https://vehicentrocdn.com/a.jpg"), "https://vehicentrocdn.com/a.jpg");
   assertEquals(fotoAgencia(undefined), null);
+});
+
+// Buró (doc 07/12, sección 6).
+const modeloRow = { status: 200, body: { status: "success", data: [{ id_modelo: 82, nombre_modelo: "U70 PRO", precio_venta: 24600 }] } };
+function conBuro(rutas: Record<string, Resp | Resp[]>, enviarAsesor = true) {
+  const enviados: Record<string, string> = {};
+  const { f, llamadas } = bdcFalso(rutas);
+  const espia: typeof fetch = (u, i) => {
+    const k = String(u).includes("save-request") ? "buro" : String(u).includes("botwa/") ? "lead" : "";
+    if (k) enviados[k] = String(i?.body ?? "");
+    return f(u, i);
+  };
+  _resetToken();
+  const b = new Bdc({
+    baseUrl: "https://x", clientId: "a", clientSecret: "b", idConexion: "TESTCLARO", enviarAsesor, fetch: espia, timeoutMs: 1000,
+    buro: { habilitado: true, url: "https://buro/save-request", authValue: "Bearer k" },
+  });
+  return { b, enviados, llamadas };
+}
+const leadBuro = { id_marca: 3, celular: "0991234567", cedula: "1700000001", nombres: "Ana", id_modelo: 82, id_agencia: 2, ciudad: "QUITO", entrada: "$5.000" };
+
+Deno.test("buró: score ≥ 400 manda so_id/score/recommendation y el asesor", async () => {
+  const { b, enviados } = conBuro({
+    "oauth/token": token, botwa_modelos: modeloRow, botwa_asesores: { status: 200, body: { status: "success", data: [asesorRow] } },
+    "save-request": { status: 200, body: { so_id: 203324, score: "948", recommendation: "PRE APROBADO", status: "success" } },
+    "botwa/TESTCLARO": { status: 201, body: { resultado: "OK", id_prospecto: "1" } },
+  });
+  const r = await b.lead(leadBuro);
+  const q = JSON.parse(enviados.buro);
+  assertEquals([q.model, q.price, q.initial, q.nationalID, q.brand, q.dealership, q.origin], ["U70 PRO", 24600, 5000, "1700000001", "Sinotruk", "cct", "frombutton"]);
+  const l = JSON.parse(enviados.lead);
+  assertEquals([l.so_id, l.score, l.recommendation, l.id_asesor], ["203324", "948", "PRE APROBADO", "1"]);
+  assertEquals(r.data?.asesor?.nombre, "A. B.");
+  assertEquals(r.data?.buro?.score_bajo, false);
+});
+
+Deno.test("buró: score < 400 registra sin agencia ni asesor y no presenta asesor", async () => {
+  const { b, enviados } = conBuro({
+    "oauth/token": token, botwa_modelos: modeloRow, botwa_asesores: { status: 200, body: { status: "success", data: [asesorRow] } },
+    "save-request": { status: 200, body: { so_id: 5, score: "350", recommendation: "NEGADO", status: "success" } },
+    "botwa/TESTCLARO": { status: 201, body: { resultado: "OK", id_prospecto: "2" } },
+  });
+  const r = await b.lead(leadBuro);
+  const l = JSON.parse(enviados.lead);
+  assertEquals([l.id_asesor, l.id_agencias, l.score], [undefined, undefined, "350"]);
+  assertEquals(r.tipo, "ok");
+  assertEquals(r.data?.asesor, null);
+  assertEquals(r.data?.buro?.score_bajo, true);
+});
+
+Deno.test("buró: si falla, el lead sigue como antes sin datos del buró", async () => {
+  const { b, enviados } = conBuro({
+    "oauth/token": token, botwa_modelos: modeloRow, botwa_asesores: { status: 200, body: { status: "success", data: [asesorRow] } },
+    "save-request": "red",
+    "botwa/TESTCLARO": { status: 201, body: { resultado: "OK", id_prospecto: "3" } },
+  });
+  const r = await b.lead(leadBuro);
+  const l = JSON.parse(enviados.lead);
+  assertEquals([l.so_id, l.id_asesor], [undefined, "1"]);
+  assertEquals(r.data?.asesor?.nombre, "A. B.");
+  assertEquals(r.data?.buro, null);
+});
+
+Deno.test("buró: sin cédula o apagado no se consulta", async () => {
+  const { b, llamadas } = conBuro({ "oauth/token": token, botwa_modelos: modeloRow, "save-request": { status: 200, body: {} }, "botwa/TESTCLARO": { status: 201 } });
+  await b.lead({ ...leadBuro, cedula: "" });
+  assertEquals(llamadas.some((x) => x === "save-request"), false);
+  const { f, llamadas: ll } = bdcFalso({ "oauth/token": token, "save-request": { status: 200, body: {} }, "botwa/TESTCLARO": { status: 201 } });
+  await nuevo(f).lead(leadBuro);
+  assertEquals(ll.some((x) => x === "save-request"), false);
+});
+
+Deno.test("entrada escrita → número", () => {
+  assertEquals([montoEntrada("5000"), montoEntrada("$5.000"), montoEntrada("5,000"), montoEntrada("10 mil"), montoEntrada("no sé"), montoEntrada("")], [5000, 5000, 5000, 10000, 0, 0]);
 });

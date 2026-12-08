@@ -18,6 +18,8 @@ export interface Config {
   // Producción (D-32): el id_conexion es el `codigo` de botwa_marcas de cada marca.
   conexionPorMarca?: boolean;
   enviarAsesor?: boolean;
+  // Consulta de buró (sección 6): solo con buro.habilitado; sin auth si el cliente no la define.
+  buro?: { habilitado: boolean; url: string; authHeader?: string; authValue?: string; timeoutMs?: number };
   fetch?: typeof fetch;
   timeoutMs?: number;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
@@ -63,9 +65,9 @@ export class Bdc {
     return this.cfg.fetch ?? fetch;
   }
 
-  private async llamar(url: string, init: RequestInit): Promise<Response> {
+  private async llamar(url: string, init: RequestInit, timeoutMs?: number): Promise<Response> {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), this.cfg.timeoutMs ?? 10_000);
+    const t = setTimeout(() => ctrl.abort(), timeoutMs ?? this.cfg.timeoutMs ?? 10_000);
     try {
       return await this.f(url, { ...init, signal: ctrl.signal });
     } finally {
@@ -305,7 +307,11 @@ export class Bdc {
       const a = await this.asesorDeAgencia(Number(l.id_agencia), l.id_marca);
       asesorAgencia = a.tipo === "ok" ? (a.data as Asesor) : null;
     }
-    const conAsesor = !!(this.cfg.enviarAsesor && asesorAgencia);
+    // Doc 07/12 (sección 6): el buró va antes del lead. Score ≥ 400: flujo normal; < 400: sin agencia ni asesor y el
+    // mensaje final no presenta al asesor. Si falla o no trae score («por definir» en el doc) el lead sigue como antes.
+    const buro = await this.consultarBuro(l, cel);
+    const scoreBajo = buro?.score != null && buro.score < 400;
+    const conAsesor = !!(this.cfg.enviarAsesor && asesorAgencia && !scoreBajo);
     const body = JSON.stringify({
       nombres: (l.nombres || "Cliente WhatsApp").slice(0, 120),
       celular: cel,
@@ -314,6 +320,7 @@ export class Bdc {
       notas: (l.notas ?? "").slice(0, 1000),
       direccion: l.ciudad ?? null,
       ...(conAsesor ? { id_agencias: String(asesorAgencia!.id_agencia), id_asesor: asesorAgencia!.id } : {}),
+      ...(buro ? { so_id: buro.so_id, score: buro.score == null ? null : String(buro.score), recommendation: buro.recommendation } : {}),
     });
     let estado: "registrado" | "incierto" | "negocio" | "listas_negras" = "incierto";
     let cuerpo: { resultado?: string; id_prospecto?: string; id_usuario?: string; [k: string]: unknown } = {};
@@ -357,6 +364,7 @@ export class Bdc {
         campos: Object.keys(cuerpo ?? {}),
         con_asesor: conAsesor,
         asesor_4_4: !!asesorAgencia,
+        buro: buro ? (buro.score == null ? "sin_score" : scoreBajo ? "bajo" : "ok") : "no_consultado",
         celular: enmascarar(cel),
       });
       break;
@@ -367,15 +375,93 @@ export class Bdc {
     const kCorreo = Object.keys(cuerpo ?? {}).find((k) => /mail|correo/i.test(k));
     const correoBdc = kCorreo ? String(cuerpo[kCorreo] ?? "").trim().toLowerCase() : "";
     const ids = {
+      buro: buro ? { score: buro.score, recommendation: buro.recommendation, score_bajo: scoreBajo } : null,
       id_prospecto: cuerpo.id_prospecto ?? null,
       id_usuario_bdc: cuerpo.id_usuario ?? null,
       correo_asesor_bdc: correoBdc || null,
     };
-    if (estado === "registrado") return res("ok", { asesor: asesorAgencia, ...ids });
+    // Score bajo: el mensaje final no presenta asesor ni agencia.
+    const asesorVisible = scoreBajo ? null : asesorAgencia;
+    if (estado === "registrado") return res("ok", { asesor: asesorVisible, ...ids });
     // Incierto: no se reenvía. Si 4.5 ya devuelve asesor, el lead entró.
     const v = await this.existeAsesor(l.id_marca, cel, l.cedula);
-    return v.tipo === "ok" ? res("ok", { asesor: v.data as Asesor, ...ids }) : res("incierto", { asesor: asesorAgencia, ...ids });
+    return v.tipo === "ok"
+      ? res("ok", { asesor: scoreBajo ? null : v.data as Asesor, ...ids })
+      : res("incierto", { asesor: asesorVisible, ...ids });
   }
+
+  // Precalificación con el proveedor de crédito (sección 6). null si está apagada, falta la cédula o el modelo, o el
+  // proveedor no responde; con respuesta sin score devuelve score null (el lead sigue el flujo normal).
+  async consultarBuro(l: LeadEntrada, cel: string): Promise<Buro | null> {
+    const cfg = this.cfg.buro;
+    const cedula = String(l.cedula ?? "").trim();
+    if (!cfg?.habilitado || !/^\d{10,13}$/.test(cedula)) return null;
+    const ms = await this.modelos(l.id_marca);
+    const lista = (ms.tipo === "ok" ? ms.data : []) as { id_modelo?: unknown; nombre?: unknown; precio?: unknown }[];
+    const m = lista.find((x) => String(x.id_modelo) === String(l.id_modelo));
+    if (!m) {
+      this.cfg.log?.("buro_sin_modelo", { id_modelo: String(l.id_modelo) });
+      return null;
+    }
+    const body = JSON.stringify({
+      firstName: (l.nombres || "Cliente WhatsApp").slice(0, 120),
+      lastName: null,
+      city: l.ciudad || null,
+      email: null,
+      phoneNumber: cel,
+      nationalID: cedula,
+      dealership: "cct",
+      series: null,
+      model: String(m.nombre ?? ""),
+      brand: "Sinotruk",
+      price: Number(m.precio) || 0,
+      initial: montoEntrada(l.entrada),
+      origin: "frombutton",
+      ruc_company: null,
+    });
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (cfg.authValue) headers[cfg.authHeader || "Authorization"] = cfg.authValue;
+    try {
+      const r = await this.llamar(cfg.url, { method: "POST", headers, body }, cfg.timeoutMs ?? 15_000);
+      let j: { so_id?: unknown; score?: unknown; recommendation?: unknown; status?: unknown } = {};
+      try {
+        j = await r.json();
+      } catch {
+        j = {};
+      }
+      const score = Number.parseInt(String(j.score ?? "").replace(/\D/g, ""), 10);
+      const b: Buro = {
+        so_id: j.so_id == null ? null : String(j.so_id),
+        score: Number.isFinite(score) ? score : null,
+        recommendation: j.recommendation == null ? null : String(j.recommendation),
+      };
+      // Sin datos del cliente en el log: solo el estado y el resultado.
+      this.cfg.log?.("buro", { status: r.status, estado: String(j.status ?? ""), con_score: b.score != null, recommendation: b.recommendation });
+      return b;
+    } catch (e) {
+      this.cfg.log?.("buro_red", { error: String(e) });
+      return null;
+    }
+  }
+}
+
+export interface Buro {
+  so_id: string | null;
+  score: number | null;
+  recommendation: string | null;
+}
+
+// Entrada escrita por el cliente («5000», «$5.000», «10 mil», «no sé») → número; 0 si no da entrada.
+export function montoEntrada(v: unknown): number {
+  const t = String(v ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+  const m = t.match(/(\d[\d.,]*)\s*(mil|k)?\b/);
+  if (!m) return 0;
+  let n = m[1];
+  // «5.000» o «5,000» son miles; «5000.50» deja los centavos.
+  if (/^\d{1,3}([.,]\d{3})+$/.test(n)) n = n.replace(/[.,]/g, "");
+  else n = n.replace(/,/g, ".");
+  const x = Number.parseFloat(n) * (m[2] ? 1000 : 1);
+  return Number.isFinite(x) ? Math.round(x) : 0;
 }
 
 export interface LeadEntrada {
@@ -387,6 +473,7 @@ export interface LeadEntrada {
   id_agencia?: string | number | null;
   ciudad?: string | null;
   notas?: string | null;
+  entrada?: string | null;
 }
 
 export interface LeadSalida {
@@ -397,6 +484,7 @@ export interface LeadSalida {
   id_usuario_bdc?: string | null;
   motivo?: "listas_negras";
   correo_asesor_bdc?: string | null;
+  buro?: { score: number | null; recommendation: string | null; score_bajo: boolean } | null;
   // Lead no gestionado omitido porque 4.5 ya devolvía asesor (AP-35).
   ya_registrado?: boolean;
 }
