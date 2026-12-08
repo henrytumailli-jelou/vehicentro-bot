@@ -333,6 +333,20 @@
       ]
     },
     {
+      "id": "7wQrEuwixUNRKP-JYmr4H",
+      "title": "Guardar último mensaje (ventas)",
+      "type": "MEMORY",
+      "position": [
+        2218,
+        617
+      ],
+      "configuration": {
+        "variables": {
+          "ultimo_mensaje_ventas": "{{$message.text}}"
+        }
+      }
+    },
+    {
       "id": "Aiq75ua2hgo1b4LRrzz5l",
       "title": "¿Plazo mayor a 72?",
       "type": "CONDITIONAL",
@@ -1189,7 +1203,7 @@
       "id": "KiqtwfKxlGOZ08p0Z-d5R",
       "title": "Pedir cédula",
       "configuration": {
-        "prompt": "¡Perfecto! Para prepararte una cotización a tu medida, ¿me ayudas con tu número de cédula?",
+        "prompt": "{{$memory.saludo_cedula}}¡Perfecto! Para prepararte una cotización a tu medida, ¿me ayudas con tu número de cédula?",
         "variable": "cedula_ingresada"
       },
       "type": "INPUT",
@@ -1203,7 +1217,7 @@
       "title": "Preparar cotización",
       "configuration": {
         "title": "Preparar cotización",
-        "content": "// T009: un lead por marca y conversación (RF-008); el celular lo asegura Bienvenida.\nconst marca = String($memory.get('id_marca_ventas', '') || '').replace(/\\D/g, '');\nconst cel = String($memory.get('celular', '') || '').replace(/\\D/g, '');\nconst celOk = /^09\\d{8}$/.test(cel) || /^5939\\d{8}$/.test(cel);\nconst previos = $memory.getJson('leads_registrados', {}) || {};\n$memory.set('cedula_intentos', '0');\n// D-40: se limpian las respuestas de pago de una cotización anterior.\n$memory.set('forma_pago', '');\n$memory.set('entrada_ingresada', '');\n$memory.set('plazo_sel', '');\n$memory.set('plazo_texto', '');\n$memory.set('plazo_intentos', '0');\n$memory.set('motivo_derivacion', 'cotizacion');\nlet estado = 'nuevo';\nif (!celOk) {\n  estado = 'cerrar';\n  $memory.set('motivo_derivacion', 'sin_celular');\n  $memory.set('mensaje_cierre', 'Para continuar con tu cotización, un asesor continuará contigo por este chat.');\n} else if (previos[marca]) {\n  const p = previos[marca];\n  estado = 'cerrar';\n  $memory.set('asesor_nombre', String(p.asesor || ''));\n  $memory.set('asesor_correo', String(p.correo || ''));\n  $memory.set('agencia_elegida', String(p.agencia || ''));\n  $memory.set('mensaje_cierre', p.asesor\n    ? [`Tu cotización ya está registrada. Tu asesor asignado es:`, '', `👤 *${p.asesor}*`, `🏢 Agencia: ${p.agencia}`,\n       ...(p.direccion ? [`📍 Dirección: ${p.direccion}`] : []), ...(p.celular ? [`📞 Teléfono: ${p.celular}`] : []), ...(p.correo ? [`📧 Correo: ${p.correo}`] : [])].join('\\n')\n    : 'Tu cotización ya está registrada. Un asesor continuará contigo por este chat.');\n  // El mensaje ya dice que un asesor lo atenderá: Derivar no repite su aviso.\n  $memory.set('omitir_aviso', 'si');\n}\nif (estado === 'nuevo' && !String($memory.get('id_modelo', '') || '').trim()) {\n  // Cotizar sin modelo elegido: sigue la derivación de siempre (motivo cotizacion).\n  estado = 'sin_modelo';\n}\n$memory.set('cot_estado', estado);\n$memory.set('cot_paso', estado === 'nuevo' ? 'cedula' : '');\n$memory.set('cot_duda', 'no');",
+        "content": "// T009: un lead por marca y conversación (RF-008); el celular lo asegura Bienvenida.\nconst marca = String($memory.get('id_marca_ventas', '') || '').replace(/\\D/g, '');\nconst cel = String($memory.get('celular', '') || '').replace(/\\D/g, '');\nconst celOk = /^09\\d{8}$/.test(cel) || /^5939\\d{8}$/.test(cel);\nconst previos = $memory.getJson('leads_registrados', {}) || {};\n$memory.set('cedula_intentos', '0');\n// D-40: se limpian las respuestas de pago de una cotización anterior.\n$memory.set('forma_pago', '');\n$memory.set('entrada_ingresada', '');\n$memory.set('plazo_sel', '');\n$memory.set('plazo_texto', '');\n$memory.set('plazo_intentos', '0');\n$memory.set('motivo_derivacion', 'cotizacion');\nlet estado = 'nuevo';\nif (!celOk) {\n  estado = 'cerrar';\n  $memory.set('motivo_derivacion', 'sin_celular');\n  $memory.set('mensaje_cierre', 'Para continuar con tu cotización, un asesor continuará contigo por este chat.');\n} else if (previos[marca]) {\n  const p = previos[marca];\n  estado = 'cerrar';\n  $memory.set('asesor_nombre', String(p.asesor || ''));\n  $memory.set('asesor_correo', String(p.correo || ''));\n  $memory.set('agencia_elegida', String(p.agencia || ''));\n  $memory.set('mensaje_cierre', p.asesor\n    ? [`Tu cotización ya está registrada. Tu asesor asignado es:`, '', `👤 *${p.asesor}*`, `🏢 Agencia: ${p.agencia}`,\n       ...(p.direccion ? [`📍 Dirección: ${p.direccion}`] : []), ...(p.celular ? [`📞 Teléfono: ${p.celular}`] : []), ...(p.correo ? [`📧 Correo: ${p.correo}`] : [])].join('\\n')\n    : 'Tu cotización ya está registrada. Un asesor continuará contigo por este chat.');\n  // El mensaje ya dice que un asesor lo atenderá: Derivar no repite su aviso.\n  $memory.set('omitir_aviso', 'si');\n}\nif (estado === 'nuevo' && !String($memory.get('id_modelo', '') || '').trim()) {\n  // Cotizar sin modelo elegido: sigue la derivación de siempre (motivo cotizacion).\n  estado = 'sin_modelo';\n}\n// Prueba 08/12: «quiero cotizar el U70» en el primer mensaje llegaba a la cédula sin saludo. Si nadie saludó y el\n// agente terminó en el primer mensaje del cliente (no le escribió nada), la pregunta de la cédula lleva el saludo.\nconst primerTurno = String($memory.get('ultimo_mensaje_ventas', '') || '').trim() === String($memory.get('mensaje_inicial', '') || '').trim();\nconst sinSaludo = $memory.get('saludo_enviado', '') !== 'si' && primerTurno;\n$memory.set('saludo_cedula', sinSaludo ? '¡Hola! 👋 Gracias por comunicarte con Vehicentro. Soy Vehi, tu asistente virtual 24/7.\\n\\n' : '');\nif (sinSaludo) $memory.set('saludo_enviado', 'si');\n$memory.set('cot_estado', estado);\n$memory.set('cot_paso', estado === 'nuevo' ? 'cedula' : '');\n$memory.set('cot_duda', 'no');",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -2078,12 +2092,6 @@
       "branch": "success"
     },
     {
-      "id": "HKFLMPfIyGBPw-dSsECZS",
-      "sourceId": "cVZbg6GCEAINPmb9tnxx1",
-      "targetId": "0zen78RVmexCMfwO1CIDQ",
-      "branch": "success"
-    },
-    {
       "id": "Hp-cti7bTVqNXOzZoDwOL",
       "sourceId": "cSD8-SvrM1PTPlJOYiPwJ",
       "targetId": "2jcDyil_f3mNH7BzKw7dz",
@@ -2216,6 +2224,12 @@
       "branch": "else"
     },
     {
+      "id": "oQYg8QcO5t5TxK04M9gZd",
+      "sourceId": "7wQrEuwixUNRKP-JYmr4H",
+      "targetId": "0zen78RVmexCMfwO1CIDQ",
+      "branch": "default"
+    },
+    {
       "id": "pAqAMmXSF2gxulzGZjKrw",
       "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
       "targetId": "MMVRrOLd62_bxTk0F24-G",
@@ -2321,6 +2335,12 @@
       "id": "TvF-G-FpScmvTCPYODOhn",
       "sourceId": "M6aOwJpOpAvwGbJdL0xW4",
       "targetId": "IY2NYGR7zTzgZvorQ2r12",
+      "branch": "success"
+    },
+    {
+      "id": "u1mkuCunCFuvpCkK1yKew",
+      "sourceId": "cVZbg6GCEAINPmb9tnxx1",
+      "targetId": "7wQrEuwixUNRKP-JYmr4H",
       "branch": "success"
     },
     {
