@@ -9,10 +9,10 @@ workflows:
     channel: WHATSAPP
     default: true
     description: "Da la bienvenida, identifica la marca y la intención del prospecto y lo enruta a Ventas o a un asesor"
-    hash: "sha256:dc7007393b98f9e6dab06b136c162713bded085d964afe26861becc76ff1a197"
-    lastPulledAt: "2026-12-08T17:33:00.295Z"
+    hash: "sha256:780e175adc407cfc98e1f8eb783f0a7c077684ab223c8e6221b6c56cd79b7cec"
+    lastPulledAt: "2026-12-08T18:26:21.922Z"
     name: "Bienvenida y Enrutamiento"
-    publishedHash: "sha256:dc7007393b98f9e6dab06b136c162713bded085d964afe26861becc76ff1a197"
+    publishedHash: "sha256:780e175adc407cfc98e1f8eb783f0a7c077684ab223c8e6221b6c56cd79b7cec"
     skillId: 46693
     workflowId: 64836
   workflows/credito-directo.whatsapp.json:
