@@ -74,6 +74,13 @@ export default app({
       }),
       handler: (i, ctx) => bdc(ctx).buscar(i.consulta, i.id_marca),
     }),
+    objeciones: define({
+      description:
+        "Objeciones frecuentes de la marca con su respuesta sugerida (campo objeciones de 4.1). Con consulta (lo que " +
+        "dijo el cliente) devuelve las 4 más parecidas; vacio si la marca no tiene objeciones cargadas",
+      input: z.object({ id_marca: idMarca, consulta: z.string().optional() }),
+      handler: (i, ctx) => bdc(ctx).objeciones(i.id_marca, i.consulta),
+    }),
     agencias: define({
       description: "Agencias de una marca (4.3) y sus ciudades; filtra por ciudad si se envía",
       input: z.object({ id_marca: idMarca, ciudad: z.string().optional() }),

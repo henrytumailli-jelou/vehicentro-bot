@@ -140,7 +140,20 @@ export class Bdc {
   }
 
   marcas() {
-    return this.get<{ id: number; nombre: string; codigo?: string }>("botwa_marcas");
+    return this.get<{ id: number; nombre: string; codigo?: string; objeciones?: string }>("botwa_marcas");
+  }
+
+  // Objeciones frecuentes de la marca y su respuesta sugerida (campo objeciones de 4.1, doc del 07/12). Es una guía
+  // para el agente, no se envía completa al cliente: con consulta devuelve solo las más parecidas.
+  async objeciones(idMarca: number, consulta?: string) {
+    const ms = await this.marcas();
+    if (ms.tipo !== "ok") return { ...ms, data: null };
+    const m = ms.data!.find((x) => Number(x.id) === Number(idMarca));
+    if (!m) return res("negocio", null, "marca no encontrada");
+    const todas = parsearObjeciones(String(m.objeciones ?? ""));
+    if (!todas.length) return res("vacio", { marca: m.nombre, total: 0, objeciones: [] });
+    const elegidas = consulta ? objecionesParecidas(todas, consulta) : todas.slice(0, 8);
+    return res("ok", { marca: m.nombre, total: todas.length, objeciones: elegidas });
   }
 
   // id_conexion del POST del lead. Con conexionPorMarca y sin código de la marca no se
@@ -252,6 +265,7 @@ export class Bdc {
       referencia: a.referencia_agencia,
       ubicacion: a.ubicacion_agencia,
       horario: String(a.horario_agencia ?? "").replace(/\r\n/g, "\n"),
+      foto: fotoAgencia(a.foto_agencia),
     }));
     const ciudades = [...new Set(todas.map((a) => String(a.ciudad ?? "")).filter(Boolean))].sort();
     const agencias = ciudad
@@ -632,4 +646,43 @@ export function puntosPorTermino(m: ModeloCatalogo, terminos: string[]): number[
     if (!p && (RELACIONADOS[t] ?? []).some((r) => contiene(tags, r))) p = 1;
     return p;
   });
+}
+
+// WhatsApp solo acepta JPG o PNG. foto_agencia llega por el optimizador de imágenes del sitio (_next/image), que
+// entrega JPG si quien la pide no acepta WebP; un .webp directo del CDN se pasa por ese mismo optimizador.
+// Se pide a 1080 px (la original pesa varios MB). null si no viene.
+export function fotoAgencia(v: unknown): string | null {
+  const url = String(v ?? "").replace(/\s+/g, "");
+  if (!/^https?:\/\//i.test(url)) return null;
+  if (/\/_next\/image\?/i.test(url)) return url.replace(/([?&])w=\d+/i, "$1w=1080");
+  if (/\.webp(\?|$)/i.test(url)) return `https://vehicentro.com/_next/image?url=${encodeURIComponent(url)}&w=1080&q=75`;
+  return url;
+}
+
+export type Objecion = { objecion: string; respuesta: string };
+
+// Formato del cliente: Objeción N: "…" Respuesta: "…" (texto libre, puede pasar de 30 000 caracteres).
+export function parsearObjeciones(texto: string): Objecion[] {
+  const limpiar = (t: string) => t.replace(/\s+/g, " ").trim().replace(/^["“”«]+|["“”»]+$/g, "").trim();
+  return texto.split(/(?=Objeci[oó]n\s*\d+\s*:)/i)
+    .map((b) => b.replace(/^Objeci[oó]n\s*\d+\s*:/i, ""))
+    .map((b) => {
+      const [o, ...r] = b.split(/Respuesta\s*:/i);
+      return { objecion: limpiar(o ?? "").slice(0, 400), respuesta: limpiar(r.join(" ")).slice(0, 1500) };
+    })
+    .filter((x) => x.objecion && x.respuesta);
+}
+
+// Las 4 objeciones que más palabras comparten con la consulta; sin coincidencias, las 4 primeras.
+export function objecionesParecidas(todas: Objecion[], consulta: string, n = 4): Objecion[] {
+  const palabras = (t: string) => new Set(sinAcentos(t).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 4));
+  const q = palabras(consulta);
+  const puntuadas = todas.map((o, i) => {
+    const w = [...palabras(o.objecion + " " + o.respuesta)];
+    let p = 0;
+    for (const x of q) if (w.some((y) => y.startsWith(x.slice(0, 5)) || x.startsWith(y.slice(0, 5)))) p++;
+    return { o, i, p };
+  });
+  const con = puntuadas.filter((x) => x.p > 0).sort((a, b) => b.p - a.p || a.i - b.i);
+  return (con.length ? con : puntuadas).slice(0, n).map((x) => x.o);
 }

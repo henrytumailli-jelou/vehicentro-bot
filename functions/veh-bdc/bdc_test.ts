@@ -1,5 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { _resetToken, Bdc, normalizarCelular, parsearFicha, terminosConsulta, urlFicha } from "./bdc.ts";
+import {
+  _resetToken, Bdc, fotoAgencia, normalizarCelular, objecionesParecidas, parsearFicha, parsearObjeciones, terminosConsulta, urlFicha,
+} from "./bdc.ts";
 
 // BDC simulado solo para las pruebas: responde según la ruta.
 type Resp = { status: number; body?: unknown } | "red";
@@ -410,4 +412,43 @@ Deno.test("terminosConsulta: plurales de características se buscan en singular"
   assertEquals(terminosConsulta("híbridas 4x4"), ["hibrida", "4x4"]);
   assertEquals(terminosConsulta("camionetas automáticas"), ["camioneta", "automatica"]);
   assertEquals(terminosConsulta("bolden"), ["bolden"]);
+});
+
+const textoObjeciones = 'Objeción 1: "Es marca china, prefiero marcas japonesas" Respuesta: "Lynk & Co es de Geely, con tecnología Volvo." ' +
+  'Objeción 2: "¿Y los repuestos?" Respuesta: "Tenemos stock de repuestos en todas las agencias." ' +
+  'Objeción 3: "Es muy caro" Respuesta: "Incluye 5 años de garantía."';
+
+Deno.test("objeciones: parsea el formato del cliente y elige las parecidas", () => {
+  const o = parsearObjeciones(textoObjeciones);
+  assertEquals(o.length, 3);
+  assertEquals(o[0].objecion, "Es marca china, prefiero marcas japonesas");
+  assertEquals(o[1].respuesta, "Tenemos stock de repuestos en todas las agencias.");
+  assertEquals(objecionesParecidas(o, "y si se daña, hay repuestos?")[0].objecion, "¿Y los repuestos?");
+  assertEquals(objecionesParecidas(o, "pero es china?")[0].objecion.startsWith("Es marca china"), true);
+  assertEquals(objecionesParecidas(o, "zzz").length, 3);
+  assertEquals(parsearObjeciones("").length, 0);
+});
+
+Deno.test("objeciones: por marca; vacio si no tiene el campo", async () => {
+  const data = [{ id: 7, nombre: "LYNK & CO", codigo: "LAT", objeciones: textoObjeciones }, { id: 2, nombre: "SINOTRUK AUTOS", codigo: "SAT" }];
+  const { f } = bdcFalso({ "oauth/token": token, botwa_marcas: { status: 200, body: { status: "success", data } } });
+  const b = nuevo(f);
+  const r = await b.objeciones(7, "repuestos");
+  assertEquals(r.tipo, "ok");
+  assertEquals((r.data as { total: number }).total, 3);
+  assertEquals((await b.objeciones(2)).tipo, "vacio");
+  assertEquals((await b.objeciones(99)).tipo, "negocio");
+});
+
+Deno.test("foto de agencia: JPG por el optimizador a 1080 px", () => {
+  assertEquals(
+    fotoAgencia("https://vehicentro.com/_next/image?\nurl=https%3A%2F%2Fvehicentrocdn.com%2Fimages%2Fhome%2Ft.webp&w=\n1920&q=75"),
+    "https://vehicentro.com/_next/image?url=https%3A%2F%2Fvehicentrocdn.com%2Fimages%2Fhome%2Ft.webp&w=1080&q=75",
+  );
+  assertEquals(
+    fotoAgencia("https://vehicentrocdn.com/images/home/t.webp"),
+    "https://vehicentro.com/_next/image?url=https%3A%2F%2Fvehicentrocdn.com%2Fimages%2Fhome%2Ft.webp&w=1080&q=75",
+  );
+  assertEquals(fotoAgencia("https://vehicentrocdn.com/a.jpg"), "https://vehicentrocdn.com/a.jpg");
+  assertEquals(fotoAgencia(undefined), null);
 });
