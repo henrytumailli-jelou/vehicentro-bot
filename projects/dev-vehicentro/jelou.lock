@@ -39,10 +39,10 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Deriva la conversación a PMA: al teleasesor del BDC (correo → operador por la API de Jelou) y, si no está en PMA o no se confirma, a la cola general (T011, RF-007)"
-    hash: "sha256:256ad4df1665dbee4c93bbeccf5910e92d0173456dda069a3f290949077c5456"
-    lastPulledAt: "2026-12-04T12:52:09.423Z"
+    hash: "sha256:eda3a7304f197cc82bbe6a73b8cec45f2d255eec45013e826c0c0ac0685168ac"
+    lastPulledAt: "2026-12-08T16:18:10.818Z"
     name: "Derivar a Asesor"
-    publishedHash: "sha256:256ad4df1665dbee4c93bbeccf5910e92d0173456dda069a3f290949077c5456"
+    publishedHash: "sha256:eda3a7304f197cc82bbe6a73b8cec45f2d255eec45013e826c0c0ac0685168ac"
     skillId: 46809
     workflowId: 64994
   workflows/repuestos.whatsapp.json:

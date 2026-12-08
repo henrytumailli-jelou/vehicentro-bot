@@ -261,7 +261,7 @@
       "title": "¿Asignación confirmada?",
       "configuration": {
         "title": "¿Asignación confirmada?",
-        "content": "// Asesor desconectado, ocupado o fuera de horario: la API ya deja el caso en «Por recuperar» de PMA,\n// así que no se manda a la cola general (cliente, 04/12). Otro error → cola general.\nlet estado = '';\ntry {\n  const j = $context.getHttpResponse('asignacionResp').json();\n  const tipo = String((j.data && j.data.type) || (j.error && j.error.key) || '');\n  $memory.set('asignacion_tipo', tipo);\n  if (/OPERATOR_NOT_FOUND|NOT_IN_SCHEDULER/i.test(tipo)) estado = 'por_recuperar';\n  else if (!/ERROR/i.test(tipo) && (j.status === 1 || j.statusMessage === 'success')) estado = 'asesor';\n} catch (e) { estado = ''; }\n$memory.set('derivacion_pma', estado);",
+        "content": "// Asesor desconectado, ocupado o fuera de horario: la API ya deja el caso en «Por recuperar» de PMA,\n// así que no se manda a la cola general (cliente, 04/12). Otro error → cola general.\nlet estado = '';\ntry {\n  const j = $context.getHttpResponse('asignacionResp').json();\n  const tipo = String((j.data && j.data.type) || (j.error && j.error.key) || '');\n  $memory.set('asignacion_tipo', tipo);\n  if (/OPERATOR_NOT_FOUND|NOT_IN_SCHEDULER/i.test(tipo)) estado = 'por_recuperar';\n  // Prueba 08/12: la API también responde {status: 'success', state: 1} al asignar.\n  else if (!/ERROR/i.test(tipo) && !j.error && (j.status === 1 || j.status === 'success' || j.state === 1 || j.statusMessage === 'success')) estado = 'asesor';\n} catch (e) { estado = ''; }\n$memory.set('derivacion_pma', estado);",
         "memoryVersion": "v2"
       },
       "type": "CODE",
