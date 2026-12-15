@@ -79,8 +79,8 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:7bf2c065fb5dcfba0317f575c903c1630c483e73e331eef5b1bdf0cf615b53df"
-    lastPulledAt: "2026-12-10T17:08:42.940Z"
+    hash: "sha256:e83b0c8ab9401dc0a5b051862f7d6bda5e2b29abcfa656b2c9f2b948ca187104"
+    lastPulledAt: "2026-12-15T19:58:09.626Z"
     name: Ventas
     publishedHash: "sha256:7bf2c065fb5dcfba0317f575c903c1630c483e73e331eef5b1bdf0cf615b53df"
     skillId: 46694
