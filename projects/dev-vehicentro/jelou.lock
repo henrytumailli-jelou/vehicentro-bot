@@ -9,7 +9,7 @@ workflows:
     channel: WHATSAPP
     default: true
     description: "Da la bienvenida, identifica la marca y la intención del prospecto y lo enruta a Ventas o a un asesor"
-    hash: "sha256:780e175adc407cfc98e1f8eb783f0a7c077684ab223c8e6221b6c56cd79b7cec"
+    hash: "sha256:fddf04dc552eee0ada585455fcefc061610e93dc00e236681dc8ed4973a27ae2"
     lastPulledAt: "2026-12-08T18:26:21.922Z"
     name: "Bienvenida y Enrutamiento"
     publishedHash: "sha256:780e175adc407cfc98e1f8eb783f0a7c077684ab223c8e6221b6c56cd79b7cec"
@@ -39,7 +39,7 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Deriva la conversación a PMA: al teleasesor del BDC (correo → operador por la API de Jelou) y, si no está en PMA o no se confirma, a la cola general (T011, RF-007)"
-    hash: "sha256:eda3a7304f197cc82bbe6a73b8cec45f2d255eec45013e826c0c0ac0685168ac"
+    hash: "sha256:4ef6a1d596516532954595df39151c219e7d99c98a3bd015c963444c79e20a10"
     lastPulledAt: "2026-12-08T16:18:10.818Z"
     name: "Derivar a Asesor"
     publishedHash: "sha256:eda3a7304f197cc82bbe6a73b8cec45f2d255eec45013e826c0c0ac0685168ac"
@@ -69,7 +69,7 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Prueba técnica interna de conectividad con el BDC de Vehicentro; no atiende usuarios"
-    hash: "sha256:c07d3f2a1174fa10864e54f1a8d23ca411bd8c0da26ace246479f9e5e3079584"
+    hash: "sha256:bd6eb2a9adb0fd55a14b8a28061ef7d67fbced2744505fa8fce592e75035b914"
     lastPulledAt: "2026-12-04T12:52:09.419Z"
     name: veh-prueba-bdc
     publishedHash: "sha256:c07d3f2a1174fa10864e54f1a8d23ca411bd8c0da26ace246479f9e5e3079584"
@@ -79,8 +79,8 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:e83b0c8ab9401dc0a5b051862f7d6bda5e2b29abcfa656b2c9f2b948ca187104"
-    lastPulledAt: "2026-12-15T19:58:09.626Z"
+    hash: "sha256:0948fab8bad28b6f23a83932f82d91836927a2e4399e4fa01146d7542facb3f0"
+    lastPulledAt: "2026-12-16T11:59:04.032Z"
     name: Ventas
     publishedHash: "sha256:7bf2c065fb5dcfba0317f575c903c1630c483e73e331eef5b1bdf0cf615b53df"
     skillId: 46694
