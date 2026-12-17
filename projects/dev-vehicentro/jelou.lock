@@ -9,8 +9,8 @@ workflows:
     channel: WHATSAPP
     default: true
     description: "Da la bienvenida, identifica la marca y la intención del prospecto y lo enruta a Ventas o a un asesor"
-    hash: "sha256:04fe666158f1afcc02cbbf205f31da6546018f2c6f1eb297ba85fae747bb04b6"
-    lastPulledAt: "2026-12-17T11:16:24.185Z"
+    hash: "sha256:42bef6b67ebc38b8f68255633ff4e1fe3b0adf19c02432f2b62970f7c3d40ffb"
+    lastPulledAt: "2026-12-17T15:08:26.826Z"
     name: "Bienvenida y Enrutamiento"
     publishedHash: "sha256:780e175adc407cfc98e1f8eb783f0a7c077684ab223c8e6221b6c56cd79b7cec"
     skillId: 46693
@@ -49,8 +49,8 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Reinicia una prueba del asistente: borra los datos guardados del usuario en Jelou para empezar de cero. Úsalo solo cuando el usuario escribe exactamente «reiniciar prueba». No usar para salir, despedirse, cancelar, cotizar ni pedir información."
-    hash: "sha256:6f66d5c14262e157ca443435699eaf2c3a1f76c3acebe788f360042392c3beae"
-    lastPulledAt: "2026-12-17T11:00:39.271Z"
+    hash: "sha256:1b66afb02f8493e03057df484a331616c614f1ef43fe07fdb427da088eb4c7a1"
+    lastPulledAt: "2026-12-17T15:08:26.762Z"
     name: "Reiniciar prueba"
     skillId: 65183
     workflowId: 86904

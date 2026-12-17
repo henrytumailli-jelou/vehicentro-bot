@@ -1114,7 +1114,7 @@
       "title": "¿Consentimiento vigente?",
       "configuration": {
         "title": "¿Consentimiento vigente?",
-        "content": "let vigente = 'no';\ntry {\n  const j = $context.getHttpResponse('consResp').json();\n  const r = (j.items || [])[0];\n  if (r && r.decision === 'acepto' && r.version === $memory.get('terminos_version')) {\n    const dias = (Date.now() - new Date(r.fecha).getTime()) / 86400000;\n    if (dias <= 30) vigente = 'si';\n  }\n} catch (e) { vigente = 'no'; }\n$memory.set('consentimiento_vigente', vigente);\n// Sin consentimiento vigente se envía el aviso P0, que ya saluda.\n$memory.set('saludo_enviado', vigente === 'si' ? 'no' : 'si');",
+        "content": "let vigente = 'no';\ntry {\n  const j = $context.getHttpResponse('consResp').json();\n  const r = (j.items || [])[0];\n  if (r && r.decision === 'acepto' && r.version === $memory.get('terminos_version')) {\n    const dias = (Date.now() - new Date(r.fecha).getTime()) / 86400000;\n    if (dias <= 30) vigente = 'si';\n  }\n} catch (e) { vigente = 'no'; }\n// Solo pruebas: «reiniciar prueba» deja forzar_terminos para volver a pedir los términos una vez (17/12).\nif ($memory.get('forzar_terminos', '') === 'si') { vigente = 'no'; $memory.set('forzar_terminos', ''); }\n$memory.set('consentimiento_vigente', vigente);\n// Sin consentimiento vigente se envía el aviso P0, que ya saluda.\n$memory.set('saludo_enviado', vigente === 'si' ? 'no' : 'si');",
         "memoryVersion": "v2"
       },
       "type": "CODE",
