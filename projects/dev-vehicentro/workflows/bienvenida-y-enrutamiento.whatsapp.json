@@ -5,6 +5,34 @@
   "workflowDefault": true,
   "nodes": [
     {
+      "id": "-_vOCBclYJ8bu1ALNwbpd",
+      "title": "¿Reiniciar prueba?",
+      "type": "CONDITIONAL",
+      "position": [
+        175,
+        1258
+      ],
+      "configuration": {
+        "title": "¿Reiniciar prueba?",
+        "conditions": [
+          {
+            "id": "c_reiniciar",
+            "name": "Reiniciar prueba",
+            "terms": [
+              {
+                "id": "c_reiniciar_t",
+                "type": "string",
+                "value1": "{{$message.text}}",
+                "value2": "^\\s*[Rr][Ee][Ii][Nn][Ii][Cc][Ii][Aa][Rr]\\s+[Pp][Rr][Uu][Ee][Bb][Aa]\\s*[.!]?\\s*$",
+                "operator": "regex_match"
+              }
+            ]
+          }
+        ],
+        "comments": "Solo para el entorno de pruebas (cliente, 16/12). Quitar antes de salir a producción."
+      }
+    },
+    {
       "id": "04ScLgkewYww0ZikNV5dM",
       "title": "Contingencia 4.5 (F1:P20)",
       "configuration": {
@@ -1070,6 +1098,18 @@
       ]
     },
     {
+      "id": "QbOFUk2P66efDWobGBazz",
+      "title": "Ir a Reiniciar prueba",
+      "type": "SKILL",
+      "position": [
+        563,
+        1918
+      ],
+      "configuration": {
+        "skillId": "65183"
+      }
+    },
+    {
       "id": "Qg6iIjBzIMWmDoj6yokBK",
       "title": "¿Consentimiento vigente?",
       "configuration": {
@@ -1469,6 +1509,12 @@
       "branch": "success"
     },
     {
+      "id": "1rLvkwFX1n8Y3htaUE954",
+      "sourceId": "-_vOCBclYJ8bu1ALNwbpd",
+      "targetId": "Fdy9n81HrFZoejA1cZW9-",
+      "branch": "else"
+    },
+    {
       "id": "2WvEDYSd2umnxrfunbS8_",
       "sourceId": "hHNfhlW3vVTomlw6mxAyc",
       "targetId": "Aq6DL-WfO1azQWu8Jikpu",
@@ -1479,6 +1525,12 @@
       "sourceId": "q71SAupe1wp2xiYhKDVEO",
       "targetId": "sLbHsy6OIzbF4P6G17tIm",
       "branch": "else"
+    },
+    {
+      "id": "3QKNYPyQIlmO-04-rtS0o",
+      "sourceId": "-_vOCBclYJ8bu1ALNwbpd",
+      "targetId": "QbOFUk2P66efDWobGBazz",
+      "branch": "condition:c_reiniciar"
     },
     {
       "id": "4siLR4tKVWE2nE7WwcXtg",
@@ -1599,6 +1651,12 @@
       "sourceId": "VFDjo2jXMwu9MH20wxpn7",
       "targetId": "579NWbU8F9R_Z7DHGGDpV",
       "branch": "output:TNBCowBThy8Ag1o76l7pF:success"
+    },
+    {
+      "id": "hRtcXOtUc57rJW2CTXSZA",
+      "sourceId": "hT7ZgF5is9eQtyEX8Vm9a",
+      "targetId": "-_vOCBclYJ8bu1ALNwbpd",
+      "branch": "default"
     },
     {
       "id": "htUOam2EVA5CL-PrFS__5",
@@ -1725,12 +1783,6 @@
       "sourceId": "sQehAixuVIlYDpMN3oZD-",
       "targetId": "juG8Rvj90aeNdf996q0UK",
       "branch": "success"
-    },
-    {
-      "id": "s3WuYofR7YQsCHg0lx-Pp",
-      "sourceId": "hT7ZgF5is9eQtyEX8Vm9a",
-      "targetId": "Fdy9n81HrFZoejA1cZW9-",
-      "branch": "default"
     },
     {
       "id": "SiN0gnfJgBKQGR0nqQrDR",
