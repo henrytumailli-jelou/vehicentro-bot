@@ -9,8 +9,8 @@ workflows:
     channel: WHATSAPP
     default: true
     description: "Da la bienvenida, identifica la marca y la intención del prospecto y lo enruta a Ventas o a un asesor"
-    hash: "sha256:fddf04dc552eee0ada585455fcefc061610e93dc00e236681dc8ed4973a27ae2"
-    lastPulledAt: "2026-12-08T18:26:21.922Z"
+    hash: "sha256:8665cd7b5e720681fafbd3b41853c4771ad71e46e544c16e1c0b7ebc8a8c6a84"
+    lastPulledAt: "2026-12-17T11:00:39.322Z"
     name: "Bienvenida y Enrutamiento"
     publishedHash: "sha256:780e175adc407cfc98e1f8eb783f0a7c077684ab223c8e6221b6c56cd79b7cec"
     skillId: 46693
@@ -45,6 +45,15 @@ workflows:
     publishedHash: "sha256:eda3a7304f197cc82bbe6a73b8cec45f2d255eec45013e826c0c0ac0685168ac"
     skillId: 46809
     workflowId: 64994
+  workflows/reiniciar-prueba.whatsapp.json:
+    channel: WHATSAPP
+    default: false
+    description: "Reinicia una prueba del asistente: borra los datos guardados del usuario en Jelou para empezar de cero. Úsalo solo cuando el usuario escribe exactamente «reiniciar prueba». No usar para salir, despedirse, cancelar, cotizar ni pedir información."
+    hash: "sha256:6f66d5c14262e157ca443435699eaf2c3a1f76c3acebe788f360042392c3beae"
+    lastPulledAt: "2026-12-17T11:00:39.271Z"
+    name: "Reiniciar prueba"
+    skillId: 65183
+    workflowId: 86904
   workflows/repuestos.whatsapp.json:
     channel: WHATSAPP
     default: false
@@ -79,8 +88,8 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:0948fab8bad28b6f23a83932f82d91836927a2e4399e4fa01146d7542facb3f0"
-    lastPulledAt: "2026-12-16T11:59:04.032Z"
+    hash: "sha256:10536a767308e8c76b87f61560d41f1834d9c95665532b332a8aba03409fbf04"
+    lastPulledAt: "2026-12-16T12:54:04.225Z"
     name: Ventas
     publishedHash: "sha256:7bf2c065fb5dcfba0317f575c903c1630c483e73e331eef5b1bdf0cf615b53df"
     skillId: 46694
