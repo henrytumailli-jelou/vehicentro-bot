@@ -2,7 +2,7 @@ lockfileVersion: 7
 brain: 01KYX1WCS2GBQXT355BK6ZHVMD
 origin:
   branch: preprod
-  commitId: 01MAD230K4GPT0Z44Q7MJ1Y623
+  commitId: 01MAD37RSJS96TFFHDN2CG7JQ8
   kind: branch
 engine:
   name: workflow-core
@@ -94,8 +94,8 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:f73ac1d8a704eb73abb383e16c3bf76a62964b8e34b9127dbccadbb6ae1ae4d0"
-    lastPulledAt: "2026-12-21T19:43:37.637Z"
+    hash: "sha256:4a4e298f920a4376af913cda08587f1bb6274adb1d128169776307f1862aa608"
+    lastPulledAt: "2026-12-21T20:03:42.089Z"
     name: Ventas
     publishedHash: "sha256:7bf2c065fb5dcfba0317f575c903c1630c483e73e331eef5b1bdf0cf615b53df"
     skillId: 46694
