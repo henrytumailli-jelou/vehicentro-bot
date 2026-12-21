@@ -962,6 +962,10 @@
       "docRef": "NODE_CATALOG.md",
       "expectedShape": "\"nonHappyPathHandlers\": { \"error\": { \"mode\": \"message\", \"message\": \"...\" } }"
     },
+    "config_error_handler_message_claims_success": {
+      "docRef": "NODE_CATALOG.md",
+      "expectedShape": "\"message\": \"Tuvimos un problema. Intenta de nuevo en unos minutos.\"  // say what failed and what happens next, never that the action happened"
+    },
     "config_error_handler_message_too_long": {
       "docRef": "NODE_CATALOG.md",
       "expectedShape": "\"message\": \"<max 1024 chars>\""

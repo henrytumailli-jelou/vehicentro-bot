@@ -7,18 +7,14 @@
     {
       "id": "_bb9ZbtniN7BNbB-d1ITk",
       "title": "Aviso de asesor existente",
-      "type": "CHANNEL_MESSAGE",
+      "type": "INPUT",
       "position": [
         7330,
         2433
       ],
       "configuration": {
-        "messages": [
-          {
-            "type": "text",
-            "text": "{{$memory.mensaje_asesor_existente}}"
-          }
-        ]
+        "prompt": "{{$memory.mensaje_asesor_existente}}",
+        "variable": "mensaje_tras_aviso"
       }
     },
     {
@@ -72,7 +68,7 @@
       "title": "Armar lead",
       "configuration": {
         "title": "Armar lead",
-        "content": "const leerSel = (k) => {\n  let v = '';\n  try { v = $memory.get(k, ''); } catch (e) { try { v = $memory.getJson(k, {}); } catch (e2) { v = ''; } }\n  return v;\n};\nconst selA = leerSel('agencia_sel');\nconst idAg = String(typeof selA === 'object' && selA ? (selA.id || '') : selA);\nconst filasAg = $memory.getJson('agencias_ciudad', []) || [];\nconst ag = filasAg.find((a) => String(a.id) === idAg) || {};\n$memory.set('id_agencia_elegida', idAg);\n$memory.set('agencia_elegida', String(ag.nombre || ''));\n// D-40 (reemplaza D-14/D-15): notas con marca, modelos, agencia, ciudad, forma de pago, entrada, plazo y origen.\nconst limpio = (s) => String(s || '').replace(/[\"\\\\\\r\\n\\t]/g, ' ').replace(/\\s+/g, ' ').trim();\nlet nombres = '';\ntry { nombres = limpio($user.get('names') || ''); } catch (e) { nombres = ''; }\nconst origen = ['origen_plataforma', 'origen_campana', 'origen_anuncio']\n  .map((k) => limpio($memory.get(k, ''))).filter(Boolean).join(' / ');\nconst notas = [\n  `Marca: ${limpio($memory.get('marca_nombre_ventas', ''))}`,\n  `Modelo: ${limpio($memory.get('modelo_nombre', ''))}`,\n  `Modelos consultados: ${limpio($memory.get('modelos_consultados', ''))}`,\n  ...(limpio($memory.get('agencia_elegida', '')) ? [`Agencia: ${limpio($memory.get('agencia_elegida', ''))}`] : []),\n  ...(limpio($memory.get('ciudad_elegida', '')) ? [`Ciudad: ${limpio($memory.get('ciudad_elegida', ''))}`] : []),\n  ...($memory.get('solicitud', '') === 'no_gestionado' ? ['Lead no gestionado: el cliente dejó de responder'] : []),\n  ...($memory.get('solicitud', '') === 'test_drive' ? ['Solicitud: prueba de manejo (test drive)'] : $memory.get('solicitud', '') === 'ubicacion' ? ['Solicitud: ubicación de agencias'] : []),\n  ...($memory.get('solicitud', '') === 'no_gestionado' && !limpio($memory.get('forma_pago', '')) ? [] : [`Forma de pago: ${limpio($memory.get('forma_pago', '')) || 'sin respuesta'}`]),\n  ...(limpio($memory.get('forma_pago', '')) === 'Crédito' ? [\n    `Entrada: ${limpio($memory.get('entrada_ingresada', '')).slice(0, 40) || 'sin respuesta'}`,\n    `Plazo: ${limpio($memory.get('plazo_sel', '')) || 'sin respuesta'}`,\n  ] : []),\n  origen ? `Origen: ${origen}` : 'Origen: directo',\n  'Canal: WhatsApp',\n].join('. ').slice(0, 1000);\n$memory.set('lead_nombres', nombres.slice(0, 120));\n$memory.setJson('lead_notas', { value: notas }, 86400);\n$memory.set('lead_ciudad', limpio($memory.get('ciudad_elegida', '')).slice(0, 100));\n// Doc 07/12 (buró): la entrada va al proveedor de crédito como número (veh-bdc la convierte; 0 si no da).\n$memory.set('lead_entrada', limpio($memory.get('entrada_ingresada', '')).slice(0, 40));\n$memory.set('cot_paso', '');",
+        "content": "const leerSel = (k) => {\n  let v = '';\n  try { v = $memory.get(k, ''); } catch (e) { try { v = $memory.getJson(k, {}); } catch (e2) { v = ''; } }\n  return v;\n};\nconst selA = leerSel('agencia_sel');\nconst idAg = String(typeof selA === 'object' && selA ? (selA.id || '') : selA);\nconst filasAg = $memory.getJson('agencias_ciudad', []) || [];\nconst ag = filasAg.find((a) => String(a.id) === idAg) || {};\n$memory.set('id_agencia_elegida', idAg);\n$memory.set('agencia_elegida', String(ag.nombre || ''));\n// D-40 (reemplaza D-14/D-15): notas con marca, modelos, agencia, ciudad, forma de pago, entrada, plazo y origen.\nconst limpio = (s) => String(s || '').replace(/[\"\\\\\\r\\n\\t]/g, ' ').replace(/\\s+/g, ' ').trim();\nlet nombres = '';\ntry { nombres = limpio($user.get('names') || ''); } catch (e) { nombres = ''; }\nconst origen = ['origen_plataforma', 'origen_campana', 'origen_anuncio']\n  .map((k) => limpio($memory.get(k, ''))).filter(Boolean).join(' / ');\nconst notas = [\n  `Marca: ${limpio($memory.get('marca_nombre_ventas', ''))}`,\n  `Modelo: ${limpio($memory.get('modelo_nombre', ''))}`,\n  `Modelos consultados: ${limpio($memory.get('modelos_consultados', ''))}`,\n  ...(limpio($memory.get('agencia_elegida', '')) ? [`Agencia: ${limpio($memory.get('agencia_elegida', ''))}`] : []),\n  ...(limpio($memory.get('ciudad_elegida', '')) ? [`Ciudad: ${limpio($memory.get('ciudad_elegida', ''))}`] : []),\n  ...($memory.get('solicitud', '') === 'no_gestionado' ? ['Lead no gestionado: el cliente dejó de responder'] : []),\n  ...($memory.get('solicitud', '') === 'test_drive' ? ['Solicitud: prueba de manejo (test drive)'] : $memory.get('solicitud', '') === 'ubicacion' ? ['Solicitud: ubicación de agencias'] : []),\n  ...($memory.get('cot_d47', '') === 'si' ? ['Cliente con asesor asignado en la marca (D-47)'] : []),\n  ...(($memory.get('solicitud', '') === 'no_gestionado' || $memory.get('cot_d47', '') === 'si') && !limpio($memory.get('forma_pago', '')) ? [] : [`Forma de pago: ${limpio($memory.get('forma_pago', '')) || 'sin respuesta'}`]),\n  ...(limpio($memory.get('forma_pago', '')) === 'Crédito' ? [\n    `Entrada: ${limpio($memory.get('entrada_ingresada', '')).slice(0, 40) || 'sin respuesta'}`,\n    `Plazo: ${limpio($memory.get('plazo_sel', '')) || 'sin respuesta'}`,\n  ] : []),\n  origen ? `Origen: ${origen}` : 'Origen: directo',\n  'Canal: WhatsApp',\n].join('. ').slice(0, 1000);\n$memory.set('lead_nombres', nombres.slice(0, 120));\n$memory.setJson('lead_notas', { value: notas }, 86400);\n$memory.set('lead_ciudad', limpio($memory.get('ciudad_elegida', '')).slice(0, 100));\n// Doc 07/12 (buró): la entrada va al proveedor de crédito como número (veh-bdc la convierte; 0 si no da).\n$memory.set('lead_entrada', limpio($memory.get('entrada_ingresada', '')).slice(0, 40));\n$memory.set('cot_paso', '');",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -881,7 +877,7 @@
       "title": "Leer asesor 4.5",
       "configuration": {
         "title": "Leer asesor 4.5",
-        "content": "const telAsesor = (t) => {\n  // El BDC puede traer el prefijo duplicado («+5930 09…») o dos números juntos: se toma el primer celular 09XXXXXXXX.\n  let d = String(t || '').replace(/\\D/g, '');\n  while (d.startsWith('593')) d = d.slice(3);\n  const m = d.match(/0?(9\\d{8})/);\n  return m ? '0' + m[1] : '';\n};\n// D-47 (cliente 16 y 17/12, reemplaza D-38): con asesor en la marca el lead igual entra, sin agencia ni asesor, se le\n// muestra su asesor (con el link de la agencia) y sigue conversando con el bot. Si 4.5 falla, se sigue con la cotización.\nlet tiene = 'no';\ntry {\n  const j = $context.getHttpResponse('asesorCotResp').json();\n  if (j.tipo === 'ok' && j.data && j.data.nombre) {\n    tiene = 'si';\n    $memory.set('asesor_nombre', String(j.data.nombre || ''));\n    $memory.set('asesor_correo', String(j.data.correo || ''));\n    $memory.set('agencia_elegida', String(j.data.agencia || ''));\n    $memory.set('lead_estado', 'asesor_existente');\n    const d = j.data;\n    $memory.set('mensaje_cierre', [\n      `Ya tienes un asesor asignado en ${$memory.get('marca_nombre_ventas', '') || 'esta marca'}:`, '',\n      `👤 *${d.nombre}*`, `🏢 Agencia: ${d.agencia || ''}`,\n      ...(d.direccion ? [`📍 Dirección: ${d.direccion}`] : []), ...(telAsesor(d.celular) ? [`📞 Teléfono: ${telAsesor(d.celular)}`] : []),\n      ...(d.correo ? [`📧 Correo: ${d.correo}`] : []),\n      ...(/^https?:\\/\\//i.test(String(d.ubicacion || '')) ? [`🗺️ ${d.ubicacion}`] : []),\n      '', `Registré tu interés en el *${$memory.get('modelo_nombre', '') || 'vehículo'}* para que te contacte. Mientras tanto, aquí sigo para ayudarte con lo que necesites. 😊`,\n    ].join('\\n'));\n    $memory.set('mensaje_asesor_existente', $memory.get('mensaje_cierre', ''));\n  }\n} catch (e) { tiene = 'no'; }\n$memory.set('cot_tiene_asesor', tiene);",
+        "content": "const telAsesor = (t) => {\n  // El BDC puede traer el prefijo duplicado («+5930 09…») o dos números juntos: se toma el primer celular 09XXXXXXXX.\n  let d = String(t || '').replace(/\\D/g, '');\n  while (d.startsWith('593')) d = d.slice(3);\n  const m = d.match(/0?(9\\d{8})/);\n  return m ? '0' + m[1] : '';\n};\n// D-47 (cliente 16 y 17/12, reemplaza D-38): con asesor en la marca el lead igual entra, sin agencia ni asesor, se le\n// muestra su asesor (con el link de la agencia) y sigue conversando con el bot. Si 4.5 falla, se sigue con la cotización.\nlet tiene = 'no';\ntry {\n  const j = $context.getHttpResponse('asesorCotResp').json();\n  if (j.tipo === 'ok' && j.data && j.data.nombre) {\n    tiene = 'si';\n    $memory.set('asesor_nombre', String(j.data.nombre || ''));\n    $memory.set('asesor_correo', String(j.data.correo || ''));\n    $memory.set('agencia_elegida', String(j.data.agencia || ''));\n    $memory.set('lead_estado', 'asesor_existente');\n    const d = j.data;\n    $memory.set('mensaje_cierre', [\n      `Ya tienes un asesor asignado en ${$memory.get('marca_nombre_ventas', '') || 'esta marca'}:`, '',\n      `👤 *${d.nombre}*`, `🏢 Agencia: ${d.agencia || ''}`,\n      ...(d.direccion ? [`📍 Dirección: ${d.direccion}`] : []), ...(telAsesor(d.celular) ? [`📞 Teléfono: ${telAsesor(d.celular)}`] : []),\n      ...(d.correo ? [`📧 Correo: ${d.correo}`] : []),\n      ...(/^https?:\\/\\//i.test(String(d.ubicacion || '')) ? [`🗺️ ${d.ubicacion}`] : []),\n      '', `Registré tu interés en el *${$memory.get('modelo_nombre', '') || 'vehículo'}* para que te contacte. Mientras tanto, aquí sigo para ayudarte con lo que necesites. 😊`,\n    ].join('\\n'));\n    // Prueba 21/12: si Bienvenida ya le mostró su asesor en esta conversación, no se repite la ficha.\n    $memory.set('mensaje_asesor_existente', $memory.get('aviso_p8', '') === 'si'\n      ? `Listo, registré tu interés en el *${$memory.get('modelo_nombre', '') || 'vehículo'}*; tu asesor *${d.nombre}* te contactará pronto. Mientras tanto, ¿te ayudo con algo más? 😊`\n      : $memory.get('mensaje_cierre', ''));\n  }\n} catch (e) { tiene = 'no'; }\n$memory.set('cot_tiene_asesor', tiene);",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -1510,6 +1506,12 @@
       "branch": "condition:c_d47"
     },
     {
+      "id": "7fHIhwF9018vEaGixyljJ",
+      "sourceId": "_bb9ZbtniN7BNbB-d1ITk",
+      "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
+      "branch": "exit"
+    },
+    {
       "id": "82GG7DL-iMdCgjGKspeEN",
       "sourceId": "zGYVfHs4QIOj6uxlrwpDk",
       "targetId": "0nRkt3MQ6eas6utcV-C5L",
@@ -1621,7 +1623,7 @@
       "id": "H8Vxb4oQKDsWaOnHG-2I9",
       "sourceId": "_bb9ZbtniN7BNbB-d1ITk",
       "targetId": "6ixPqvVawexp0qlwy_6gq",
-      "branch": "default"
+      "branch": "success"
     },
     {
       "id": "hPt9kx2u4oP9y0CMGM3lt",
@@ -1724,6 +1726,12 @@
       "sourceId": "JXU-4-uDdDaH9FpiBHfII",
       "targetId": "yQqE1WtgcWsMDwwYAuZ7H",
       "branch": "condition:c_reintento"
+    },
+    {
+      "id": "Qga-cySZAWBYhrPn_uhiw",
+      "sourceId": "_bb9ZbtniN7BNbB-d1ITk",
+      "targetId": "TqcSVDWgqU8T6pCZdcBGz",
+      "branch": "expire"
     },
     {
       "id": "Rcg-nCvTTZ_ob62HFAnIv",
