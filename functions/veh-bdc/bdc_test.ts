@@ -501,6 +501,19 @@ Deno.test("buró: score < 400 registra sin agencia ni asesor y no presenta aseso
   assertEquals(r.data?.buro?.score_bajo, true);
 });
 
+Deno.test("buró: respuesta sin score (error o cédula no reconocida) registra sin agencia ni asesor", async () => {
+  const { b, enviados } = conBuro({
+    "oauth/token": token, botwa_modelos: modeloRow, botwa_asesores: { status: 200, body: { status: "success", data: [asesorRow] } },
+    "save-request": { status: 200, body: { status: "error" } },
+    "botwa/TESTCLARO": { status: 201, body: { resultado: "OK", id_prospecto: "4" } },
+  });
+  const r = await b.lead(leadBuro);
+  const l = JSON.parse(enviados.lead);
+  assertEquals([l.id_asesor, l.id_agencias, l.score], [undefined, undefined, null]);
+  assertEquals(r.data?.asesor, null);
+  assertEquals(r.data?.buro?.score_bajo, true);
+});
+
 Deno.test("buró: si falla, el lead sigue como antes sin datos del buró", async () => {
   const { b, enviados } = conBuro({
     "oauth/token": token, botwa_modelos: modeloRow, botwa_asesores: { status: 200, body: { status: "success", data: [asesorRow] } },

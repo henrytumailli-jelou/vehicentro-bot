@@ -278,7 +278,20 @@ export class Bdc {
 
   async asesorDeAgencia(idAgencia: number, idMarca: number) {
     const r = await this.get<Record<string, unknown>>(`botwa_asesores/${idAgencia}/${idMarca}`);
-    return r.tipo === "ok" ? res("ok", asesor(r.data![0])) : { ...r, data: null };
+    return r.tipo === "ok" ? res("ok", await this.conUbicacion(asesor(r.data![0]), idMarca)) : { ...r, data: null };
+  }
+
+  // 4.4 y 4.5 no traen el mapa: se toma de la agencia del asesor en 4.3. Si 4.3 falla, el asesor sigue sin link.
+  async conUbicacion(a: Asesor, idMarca: number): Promise<Asesor> {
+    if (!a.id_agencia) return a;
+    try {
+      const ag = await this.agencias(idMarca);
+      const fila = ag.tipo === "ok" ? ag.data!.agencias.find((x) => Number(x.id) === Number(a.id_agencia)) : undefined;
+      const u = String(fila?.ubicacion ?? "").trim();
+      return /^https?:\/\//i.test(u) ? { ...a, ubicacion: u } : a;
+    } catch {
+      return a;
+    }
   }
 
   async existeAsesor(idMarca: number, celular: string | null, cedula?: string | null) {
@@ -286,7 +299,7 @@ export class Bdc {
     if (!cel) return res("negocio", null, "celular inválido");
     const ced = cedula && /^\d{10,13}$/.test(cedula) ? cedula : "null";
     const r = await this.get<Record<string, unknown>>(`botwa_existe_asesor/${idMarca}/${ced}/${cel}`);
-    return r.tipo === "ok" ? res("ok", asesor(r.data![0])) : { ...r, data: null };
+    return r.tipo === "ok" ? res("ok", await this.conUbicacion(asesor(r.data![0]), idMarca)) : { ...r, data: null };
   }
 
   // Escritura (D-28): el asesor sale de 4.4 con la agencia elegida, ANTES del registro.
@@ -308,14 +321,16 @@ export class Bdc {
       asesorAgencia = a.tipo === "ok" ? (a.data as Asesor) : null;
     }
     // Doc 07/12 (sección 6): el buró va antes del lead. Score ≥ 400: flujo normal; < 400: sin agencia ni asesor y el
-    // mensaje final no presenta al asesor. Si falla o no trae score («por definir» en el doc) el lead sigue como antes.
+    // mensaje final no presenta al asesor. Si se consultó y no trae score (error o cédula no reconocida) se trata como
+    // score bajo (decisión 21/12). Si no se consultó (apagado, sin cédula o sin modelo) el lead sigue como antes.
     const buro = await this.consultarBuro(l, cel);
-    const scoreBajo = buro?.score != null && buro.score < 400;
+    const scoreBajo = buro != null && (buro.score == null || buro.score < 400);
     const conAsesor = !!(this.cfg.enviarAsesor && asesorAgencia && !scoreBajo);
     const body = JSON.stringify({
       nombres: (l.nombres || "Cliente WhatsApp").slice(0, 120),
       celular: cel,
-      cedula: l.cedula ?? null,
+      // D-47: con asesor existente el lead va sin cédula; vacío se manda como null.
+      cedula: String(l.cedula ?? "").trim() || null,
       id_modelo: String(l.id_modelo),
       notas: (l.notas ?? "").slice(0, 1000),
       direccion: l.ciudad ?? null,
@@ -501,6 +516,8 @@ export interface Asesor {
   agencia: string;
   direccion: string;
   horario: string;
+  // Link de Google Maps de la agencia (ubicacion_agencia de 4.3); el cliente lo pidió en el mensaje del asesor (17/12).
+  ubicacion?: string;
 }
 
 function asesor(a: Record<string, unknown>): Asesor {

@@ -952,7 +952,7 @@
         "messages": [
           {
             "id": "9k8ghQtEwprcO3STqShAL",
-            "text": "Ya tienes un asesor asignado que te acompañará en tu compra:\n\n👤 *{{$memory.asesor_nombre}}*\n🏢 Agencia: {{$memory.asesor_agencia}}\n📍 Dirección: {{$memory.asesor_direccion}}\n📞 Teléfono: {{$memory.asesor_celular}}\n📧 Correo: {{$memory.asesor_correo}}\n\nPuedes escribirle o llamarle directamente.",
+            "text": "Ya tienes un asesor asignado que te acompañará en tu compra:\n\n👤 *{{$memory.asesor_nombre}}*\n🏢 Agencia: {{$memory.asesor_agencia}}\n📍 Dirección: {{$memory.asesor_direccion}}\n{{$memory.asesor_ubicacion_linea}}📞 Teléfono: {{$memory.asesor_celular}}\n📧 Correo: {{$memory.asesor_correo}}\n\nPuedes escribirle o llamarle directamente. Y si quieres, aquí mismo te sigo ayudando con los modelos y tu cotización. 😊",
             "type": "text"
           }
         ]
@@ -1397,7 +1397,7 @@
       "title": "Leer asesor",
       "configuration": {
         "title": "Leer asesor",
-        "content": "const telAsesor = (t) => {\n  // El BDC puede traer el prefijo duplicado («+5930 09…») o dos números juntos: se toma el primer celular 09XXXXXXXX.\n  let d = String(t || '').replace(/\\D/g, '');\n  while (d.startsWith('593')) d = d.slice(3);\n  const m = d.match(/0?(9\\d{8})/);\n  return m ? '0' + m[1] : '';\n};\n// F1:P7 → P20 (SOW, HU-09): si 4.5 no responde (indisponible, incierto o sin JSON) se deriva a PMA.\nlet tiene = 'contingencia';\ntry {\n  const j = $context.getHttpResponse('asesorResp').json();\n  if (j.tipo === 'vacio' || j.tipo === 'negocio') tiene = 'no';\n  if (j.tipo === 'ok' && !j.data) tiene = 'no';\n  if (j.tipo === 'ok' && j.data) {\n    tiene = 'si';\n    $memory.set('asesor_nombre', String(j.data.nombre || ''));\n    $memory.set('asesor_celular', telAsesor(j.data.celular));\n    $memory.set('asesor_correo', String(j.data.correo || ''));\n    $memory.set('asesor_agencia', String(j.data.agencia || ''));\n    $memory.set('asesor_direccion', String(j.data.direccion || ''));\n  }\n} catch (e) { tiene = 'contingencia'; }\n$memory.set('tiene_asesor', tiene);\nif (tiene === 'contingencia') {\n  $memory.set('intencion_seleccionada', 'contingencia');\n  $memory.set('motivo_derivacion', 'api_existe_asesor');\n}",
+        "content": "const telAsesor = (t) => {\n  // El BDC puede traer el prefijo duplicado («+5930 09…») o dos números juntos: se toma el primer celular 09XXXXXXXX.\n  let d = String(t || '').replace(/\\D/g, '');\n  while (d.startsWith('593')) d = d.slice(3);\n  const m = d.match(/0?(9\\d{8})/);\n  return m ? '0' + m[1] : '';\n};\n// F1:P7 → P20 (SOW, HU-09): si 4.5 no responde (indisponible, incierto o sin JSON) se deriva a PMA.\nlet tiene = 'contingencia';\n$memory.set('asesor_ubicacion_linea', '');\ntry {\n  const j = $context.getHttpResponse('asesorResp').json();\n  if (j.tipo === 'vacio' || j.tipo === 'negocio') tiene = 'no';\n  if (j.tipo === 'ok' && !j.data) tiene = 'no';\n  if (j.tipo === 'ok' && j.data) {\n    tiene = 'si';\n    $memory.set('asesor_nombre', String(j.data.nombre || ''));\n    $memory.set('asesor_celular', telAsesor(j.data.celular));\n    $memory.set('asesor_correo', String(j.data.correo || ''));\n    $memory.set('asesor_agencia', String(j.data.agencia || ''));\n    $memory.set('asesor_direccion', String(j.data.direccion || ''));\n    // Cliente 17/12: el mensaje del asesor lleva el link de Google Maps de la agencia (lo agrega veh-bdc desde 4.3).\n    $memory.set('asesor_ubicacion_linea', /^https?:\\/\\//i.test(String(j.data.ubicacion || '')) ? `🗺️ ${j.data.ubicacion}\n` : '');\n  }\n} catch (e) { tiene = 'contingencia'; }\n$memory.set('tiene_asesor', tiene);\nif (tiene === 'contingencia') {\n  $memory.set('intencion_seleccionada', 'contingencia');\n  $memory.set('motivo_derivacion', 'api_existe_asesor');\n}",
         "memoryVersion": "v2"
       },
       "type": "CODE",
@@ -1873,6 +1873,12 @@
       "sourceId": "Hr0aLVVcjjnPdkU31gzot",
       "targetId": "1HO05YsTXLUEraAu5tzMC",
       "branch": "condition:B0RK0kRrB-9YXhesvLVY1"
+    },
+    {
+      "id": "zGA1BFzWhfcT3ndwfchxm",
+      "sourceId": "q_BEiGi0qTC7ZCKSgklln",
+      "targetId": "Aq6DL-WfO1azQWu8Jikpu",
+      "branch": "default"
     }
   ]
 }
