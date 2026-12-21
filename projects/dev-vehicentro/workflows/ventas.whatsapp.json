@@ -458,7 +458,7 @@
                 }
               ],
               "toolId": 8425,
-              "version": "1.0.7",
+              "version": "1.0.8",
               "external": true,
               "description": "Con `fotos` (id_modelo) envía un carrusel solo con las fotos de ese modelo. Con `video` (enlace de un video del modelo) envía solo ese video con `texto` como pie y termina. Sin `video`, consulta los modelos de la marca (BDC 4.2, vía veh-bdc) y envía al us"
             },
