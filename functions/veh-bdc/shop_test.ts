@@ -63,7 +63,7 @@ const enTienda = (marca: string, m: any, extra = {}) => {
 Deno.test("producto: SKU VEH-<id>, marca en el nombre, categoría = marca, sin impuesto", () => {
   const p = producto("KEYTON", m82);
   assertEquals(p.sku, "VEH-82");
-  assertEquals(p.name, `KEYTON FURGONETA M70L EV · USD ${precioTexto(m82.precio)}`);
+  assertEquals(p.name, `KEYTON FURGONETA M70L EV · desde USD ${precioTexto(m82.precio)}`);
   assertEquals(p.categories, ["KEYTON"]);
   assertEquals(p.has_tax, false);
   assertEquals(producto("LYNK & CO", m139).name.split(" · ")[0], "LYNK & CO 02");
@@ -104,8 +104,8 @@ Deno.test("producto: la descripción lleva solo las características (sesión 02
   assertEquals(producto("SINOTRUK CAMIONES", { ...camion, caracteristicas: "" }).description, "SINOTRUK CAMIONES · ULTRA LIVIANO");
 });
 
-Deno.test("producto: el nombre lleva el precio en USD con separador de miles", () => {
-  assertEquals(producto("SINOTRUK CAMIONES", camion).name, "SINOTRUK CAMION NLS 2.5 TON · USD 20.490");
+Deno.test("producto: el nombre lleva el precio «desde USD» con separador de miles", () => {
+  assertEquals(producto("SINOTRUK CAMIONES", camion).name, "SINOTRUK CAMION NLS 2.5 TON · desde USD 20.490");
   assertEquals(precioTexto(9990), "9.990");
   assertEquals(precioTexto(124990), "124.990");
   assertEquals(producto("KEYTON", { ...m82, precio: 0 }).name, "KEYTON FURGONETA M70L EV");

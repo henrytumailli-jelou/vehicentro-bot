@@ -159,7 +159,8 @@ export function producto(marca: string, m: any): ProductoShop {
   let nombre = String(m.nombre ?? "").trim();
   const prefijo = marca.split(/\s+/)[0];
   if (!nombre.toUpperCase().includes(prefijo.toUpperCase())) nombre = `${prefijo} ${nombre}`;
-  if (precio > 0) nombre = `${nombre} · USD ${precioTexto(precio)}`;
+  // Cliente 21/12: todo precio se muestra con «desde».
+  if (precio > 0) nombre = `${nombre} · desde USD ${precioTexto(precio)}`;
   return {
     sku: `${PREFIJO}${m.id_modelo}`,
     name: nombre,
