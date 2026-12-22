@@ -43,11 +43,10 @@
       "id": "5KK48EdNxhCNQhbYU41pR",
       "title": "Cola general de PMA",
       "configuration": {
-        "title": "Cola general de PMA",
         "priority": 0,
         "assignment": {
-          "by": "general",
-          "type": "queue"
+          "by": "shuffle",
+          "type": "direct"
         },
         "createConversationNotAttendedOnFailure": true
       },

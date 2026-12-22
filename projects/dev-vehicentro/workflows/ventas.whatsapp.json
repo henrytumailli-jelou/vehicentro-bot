@@ -5,17 +5,17 @@
   "workflowDefault": false,
   "nodes": [
     {
-      "id": "_bb9ZbtniN7BNbB-d1ITk",
+      "id": "-WPCFE9iDoLfBLpk55Qre",
       "title": "Aviso de asesor existente",
-      "type": "INPUT",
-      "position": [
-        7330,
-        2433
-      ],
       "configuration": {
         "prompt": "{{$memory.mensaje_asesor_existente}}",
         "variable": "mensaje_tras_aviso"
-      }
+      },
+      "type": "INPUT",
+      "position": [
+        11186,
+        3233
+      ]
     },
     {
       "id": "0jZJL1I25ZdKpz8MUm6Ek",
@@ -131,46 +131,32 @@
       ]
     },
     {
-      "id": "6ixPqvVawexp0qlwy_6gq",
-      "title": "Volver a Ventas",
+      "id": "3UMtGpHQxQJ-BkVAYyEIv",
+      "title": "Preparar datos de cotización",
+      "configuration": {
+        "title": "Preparar datos de cotización",
+        "content": "// 21/12: la cotización (cédula, ciudad, agencia, forma de pago, entrada y plazo) la conduce el «Agente Cotización»\n// (cliente 17/12: los nodos fijos sonaban robóticos y no dejaban salir del flujo). Se le pasan las agencias de 4.3.\nconst titulo = (s) => String(s || '').toLowerCase().replace(/(^|\\s)\\S/g, (c) => c.toUpperCase());\nconst todas = $memory.getJson('agencias_marca', []) || [];\nconst porCiudad = {};\ntodas.forEach((a) => {\n  const c = String(a.ciudad || '').trim();\n  if (c) (porCiudad[c] = porCiudad[c] || []).push(a);\n});\n// Prueba 21/12: el botón lleva el nombre de la agencia sin la ciudad («Quito Paseo San Francisco» → «Paseo San Francisco»).\nconst sinAc = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();\nconst corto = (nombre, ciudad) => {\n  let n = String(nombre || '').trim();\n  if (sinAc(n).startsWith(sinAc(ciudad) + ' ')) n = n.slice(String(ciudad).length).trim();\n  return n.length > 20 ? n.slice(0, 19) + '…' : n;\n};\nconst lineas = Object.keys(porCiudad).sort().map((c) => `- ${titulo(c)} (${porCiudad[c].length} ${porCiudad[c].length === 1 ? 'agencia' : 'agencias'}): `\n  + porCiudad[c].map((a) => `«${corto(a.nombre, c)}» [id ${a.id}]`).join('; '));\n$memory.set('cot_agencias_txt', lineas.join('\\n'));\n$memory.set('cot_pide_pago', ['ubicacion', 'test_drive'].includes(String($memory.get('solicitud', '') || '')) ? 'no' : 'si');\n$memory.set('cot_paso', 'agente');\n['cot_error', 'cot_datos', 'cot_resultado'].forEach((k) => $memory.set(k, ''));\n$memory.set('cot_intentos', '0');",
+        "memoryVersion": "v2"
+      },
       "type": "CODE",
       "position": [
-        7730,
-        2433
-      ],
-      "configuration": {
-        "title": "Volver a Ventas",
-        "memoryVersion": "v2",
-        "content": "// D-47: después del aviso, el cliente sigue con el agente de Ventas sin cotización en curso.\n['cot_d47', 'cot_paso', 'cot_estado'].forEach((k) => $memory.set(k, ''));"
-      }
+        7694,
+        2833
+      ]
     },
     {
       "id": "7wQrEuwixUNRKP-JYmr4H",
       "title": "Guardar último mensaje (ventas)",
-      "type": "MEMORY",
-      "position": [
-        2218,
-        617
-      ],
       "configuration": {
         "variables": {
           "ultimo_mensaje_ventas": "{{$message.text}}"
         }
-      }
-    },
-    {
-      "id": "A49ZdNz2kdyV6-4rOvGqw",
-      "title": "Lead con asesor existente",
-      "type": "CODE",
+      },
+      "type": "MEMORY",
       "position": [
-        6530,
-        2433
-      ],
-      "configuration": {
-        "title": "Lead con asesor existente",
-        "memoryVersion": "v2",
-        "content": "// D-47 (cliente 16 y 17/12): ya tiene asesor en la marca → el lead entra sin agencia ni asesor (y sin cédula) y el\n// cliente sigue conversando con el bot. «¿Sigue con el bot?» decide por cot_d47 que no se deriva.\n['agencia_sel', 'id_agencia_elegida', 'agencia_elegida', 'ciudad_elegida', 'forma_pago', 'entrada_ingresada', 'plazo_sel', 'cedula']\n  .forEach((k) => $memory.set(k, ''));\n$memory.setJson('agencias_ciudad', [], 86400);\n$memory.set('cot_d47', 'si');"
-      }
+        2218,
+        617
+      ]
     },
     {
       "id": "awbtPCiGhTfczI_GyCzxw",
@@ -244,6 +230,20 @@
       "position": [
         3038,
         2283
+      ]
+    },
+    {
+      "id": "c0hpGXErygnVDrKnKgz5p",
+      "title": "Volver a Ventas",
+      "configuration": {
+        "title": "Volver a Ventas",
+        "content": "// D-47: después del aviso, el cliente sigue con el agente de Ventas sin cotización en curso.\n['cot_d47', 'cot_paso', 'cot_estado'].forEach((k) => $memory.set(k, ''));",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        11574,
+        3233
       ]
     },
     {
@@ -471,10 +471,6 @@
             {
               "id": "9436",
               "name": "Consultar objeciones Vehicentro",
-              "toolId": 9436,
-              "version": "1.0.0",
-              "external": true,
-              "description": "Objeciones frecuentes de la marca (es china, repuestos, garantía, precio, reventa…) con la respuesta sugerida por Vehicentro. Envía id_marca y en consulta lo que dijo el cliente: devuelve las 4 más parecidas. Es una guía para responder con tus palabras; n",
               "action": "none",
               "inputs": [
                 {
@@ -501,7 +497,11 @@
                   "description": "Lo que dijo el cliente (su objeción o duda), con sus palabras.",
                   "displayName": "Consulta"
                 }
-              ]
+              ],
+              "toolId": 9436,
+              "version": "1.0.0",
+              "external": true,
+              "description": "Objeciones frecuentes de la marca (es china, repuestos, garantía, precio, reventa…) con la respuesta sugerida por Vehicentro. Envía id_marca y en consulta lo que dijo el cliente: devuelve las 4 más parecidas. Es una guía para responder con tus palabras; n"
             }
           ]
         },
@@ -633,18 +633,97 @@
       ]
     },
     {
-      "id": "DR52Re3RN1OlzNOD2caSe",
-      "title": "Preparar datos de cotización",
-      "type": "CODE",
-      "position": [
-        6930,
-        2833
-      ],
+      "id": "eHovIzcivRHtUQHzeY29D",
+      "title": "¿Sigue con el bot?",
       "configuration": {
-        "title": "Preparar datos de cotización",
-        "memoryVersion": "v2",
-        "content": "// 21/12: la cotización (cédula, ciudad, agencia, forma de pago, entrada y plazo) la conduce el «Agente Cotización»\n// (cliente 17/12: los nodos fijos sonaban robóticos y no dejaban salir del flujo). Se le pasan las agencias de 4.3.\nconst titulo = (s) => String(s || '').toLowerCase().replace(/(^|\\s)\\S/g, (c) => c.toUpperCase());\nconst todas = $memory.getJson('agencias_marca', []) || [];\nconst porCiudad = {};\ntodas.forEach((a) => {\n  const c = String(a.ciudad || '').trim();\n  if (c) (porCiudad[c] = porCiudad[c] || []).push(a);\n});\n// Prueba 21/12: el botón lleva el nombre de la agencia sin la ciudad («Quito Paseo San Francisco» → «Paseo San Francisco»).\nconst sinAc = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();\nconst corto = (nombre, ciudad) => {\n  let n = String(nombre || '').trim();\n  if (sinAc(n).startsWith(sinAc(ciudad) + ' ')) n = n.slice(String(ciudad).length).trim();\n  return n.length > 20 ? n.slice(0, 19) + '…' : n;\n};\nconst lineas = Object.keys(porCiudad).sort().map((c) => `- ${titulo(c)} (${porCiudad[c].length} ${porCiudad[c].length === 1 ? 'agencia' : 'agencias'}): `\n  + porCiudad[c].map((a) => `«${corto(a.nombre, c)}» [id ${a.id}]`).join('; '));\n$memory.set('cot_agencias_txt', lineas.join('\\n'));\n$memory.set('cot_pide_pago', ['ubicacion', 'test_drive'].includes(String($memory.get('solicitud', '') || '')) ? 'no' : 'si');\n$memory.set('cot_paso', 'agente');\n['cot_error', 'cot_datos', 'cot_resultado'].forEach((k) => $memory.set(k, ''));\n$memory.set('cot_intentos', '0');"
-      }
+        "title": "¿Sigue con el bot?",
+        "conditions": [
+          {
+            "id": "c_d47",
+            "name": "Ya tenía asesor",
+            "terms": [
+              {
+                "id": "c_d47_t",
+                "type": "string",
+                "value1": "{{$memory.cot_d47}}",
+                "value2": "si",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        10798,
+        3233
+      ]
+    },
+    {
+      "id": "fEE8dTnhtoOfKocTRFILZ",
+      "title": "¿Cotización lista?",
+      "configuration": {
+        "title": "¿Cotización lista?",
+        "conditions": [
+          {
+            "id": "c_completo",
+            "name": "Completa",
+            "terms": [
+              {
+                "id": "c_completo_t",
+                "type": "string",
+                "value1": "{{$memory.cot_resultado}}",
+                "value2": "completo",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "c_reintento",
+            "name": "Falta o no sirve un dato",
+            "terms": [
+              {
+                "id": "c_reintento_t",
+                "type": "string",
+                "value1": "{{$memory.cot_resultado}}",
+                "value2": "reintento",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "c_salir",
+            "name": "Quiere salir",
+            "terms": [
+              {
+                "id": "c_salir_t",
+                "type": "string",
+                "value1": "{{$memory.cot_resultado}}",
+                "value2": "salir",
+                "operator": "equal"
+              }
+            ]
+          },
+          {
+            "id": "c_volver",
+            "name": "Otro modelo o marca",
+            "terms": [
+              {
+                "id": "c_volver_t",
+                "type": "string",
+                "value1": "{{$memory.cot_resultado}}",
+                "value2": "volver",
+                "operator": "equal"
+              }
+            ]
+          }
+        ]
+      },
+      "type": "CONDITIONAL",
+      "position": [
+        4202,
+        3715
+      ]
     },
     {
       "id": "gYtfidmhVuZxxgvGJyr-i",
@@ -702,6 +781,20 @@
       ]
     },
     {
+      "id": "IyOCKOAqbMdHwRoZDZfIz",
+      "title": "Lead con asesor existente",
+      "configuration": {
+        "title": "Lead con asesor existente",
+        "content": "// D-47 (cliente 16 y 17/12): ya tiene asesor en la marca → el lead entra sin agencia ni asesor (y sin cédula) y el\n// cliente sigue conversando con el bot. «¿Sigue con el bot?» decide por cot_d47 que no se deriva.\n['agencia_sel', 'id_agencia_elegida', 'agencia_elegida', 'ciudad_elegida', 'forma_pago', 'entrada_ingresada', 'plazo_sel', 'cedula']\n  .forEach((k) => $memory.set(k, ''));\n$memory.setJson('agencias_ciudad', [], 86400);\n$memory.set('cot_d47', 'si');",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        6530,
+        3633
+      ]
+    },
+    {
       "id": "jXpYn1DDtRpObbgvKIY55",
       "title": "¿Ya tiene asesor en la marca? (4.5)",
       "configuration": {
@@ -739,84 +832,18 @@
       ]
     },
     {
-      "id": "JXU-4-uDdDaH9FpiBHfII",
-      "title": "¿Cotización lista?",
-      "type": "CONDITIONAL",
-      "position": [
-        8130,
-        2833
-      ],
-      "configuration": {
-        "title": "¿Cotización lista?",
-        "conditions": [
-          {
-            "id": "c_completo",
-            "name": "Completa",
-            "terms": [
-              {
-                "id": "c_completo_t",
-                "type": "string",
-                "value1": "{{$memory.cot_resultado}}",
-                "value2": "completo",
-                "operator": "equal"
-              }
-            ]
-          },
-          {
-            "id": "c_reintento",
-            "name": "Falta o no sirve un dato",
-            "terms": [
-              {
-                "id": "c_reintento_t",
-                "type": "string",
-                "value1": "{{$memory.cot_resultado}}",
-                "value2": "reintento",
-                "operator": "equal"
-              }
-            ]
-          },
-          {
-            "id": "c_salir",
-            "name": "Quiere salir",
-            "terms": [
-              {
-                "id": "c_salir_t",
-                "type": "string",
-                "value1": "{{$memory.cot_resultado}}",
-                "value2": "salir",
-                "operator": "equal"
-              }
-            ]
-          },
-          {
-            "id": "c_volver",
-            "name": "Otro modelo o marca",
-            "terms": [
-              {
-                "id": "c_volver_t",
-                "type": "string",
-                "value1": "{{$memory.cot_resultado}}",
-                "value2": "volver",
-                "operator": "equal"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "KJrY62Sw3cpWnkjcASpEC",
+      "id": "LVoCvCZTVVOvvgpM0s7IE",
       "title": "Validar cotización",
-      "type": "CODE",
-      "position": [
-        7730,
-        2833
-      ],
       "configuration": {
         "title": "Validar cotización",
-        "memoryVersion": "v2",
-        "content": "// 21/12: valida lo que reunió el «Agente Cotización». Si un dato no sirve, vuelve al agente con el motivo para que lo\n// pida de nuevo con sus palabras (cliente 17/12: el reintento de la cédula sonaba robótico). Tres intentos: asesor.\nconst r = $memory.getJson('cotResult', {}) || {};\nconst accion = String(r.accion || '').toLowerCase();\nconst norm = (s) => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();\n// Cédula ecuatoriana: provincia 01-24 o 30, tercer dígito < 6 y dígito verificador (módulo 10).\nconst cedulaValida = (c) => {\n  if (!/^\\d{10}$/.test(c)) return false;\n  const prov = Number(c.slice(0, 2));\n  if (!((prov >= 1 && prov <= 24) || prov === 30) || Number(c[2]) >= 6) return false;\n  let s = 0;\n  for (let i = 0; i < 9; i++) {\n    let d = Number(c[i]) * (i % 2 === 0 ? 2 : 1);\n    if (d > 9) d -= 9;\n    s += d;\n  }\n  return (10 - (s % 10)) % 10 === Number(c[9]);\n};\nlet resultado = ['salir', 'asesor', 'volver', 'cedula'].includes(accion) ? accion : 'completo';\nlet error = '';\n// Cliente 21/12: la cédula se valida apenas la da (accion=cedula); válida, el agente sigue con la ciudad.\nif (resultado === 'cedula') {\n  const ced = String(r.cedula || '').replace(/\\D/g, '');\n  if (cedulaValida(ced)) {\n    $memory.set('cedula', ced);\n    $memory.set('cot_datos', `cédula ${ced} (válida)`);\n    resultado = 'reintento';\n  } else {\n    error = `La cédula «${String(r.cedula || '').slice(0, 20)}» no es una cédula ecuatoriana válida (10 dígitos). Pídela de nuevo.`;\n    const intentos = Number($memory.get('cot_intentos', '0') || 0) + 1;\n    $memory.set('cot_intentos', String(intentos));\n    if (intentos >= 3) {\n      resultado = 'asesor';\n      $memory.set('motivo_derivacion', 'cedula_invalida');\n    } else resultado = 'reintento';\n  }\n}\nif (resultado === 'salir') {\n  $memory.set('mensaje_despedida', norm(r.tono) === 'agresivo'\n    ? 'Entendido, disculpa si te incomodamos. Gracias por tu tiempo; si más adelante deseas conocer nuestros vehículos, aquí estaremos para ayudarte. 🚗'\n    : '¡Gracias por escribirnos! 😊 Cuando quieras conocer nuestros vehículos o preparar tu cotización, aquí estaremos para ayudarte. 🚗');\n}\nif (resultado === 'volver') $memory.set('cot_paso', '');\nif (resultado === 'asesor') $memory.set('motivo_derivacion', String(r.motivo || 'asesor'));\nif (resultado === 'completo') {\n  const ced = String(r.cedula || '').replace(/\\D/g, '') || String($memory.get('cedula', '') || '');\n  const ag = ($memory.getJson('agencias_marca', []) || []).find((a) => String(a.id) === String(r.id_agencia || '').replace(/\\D/g, '')) || null;\n  const pidePago = $memory.get('cot_pide_pago', 'si') !== 'no';\n  const pago = norm(r.forma_pago);\n  const credito = /credit/.test(pago);\n  const tp = norm(r.plazo);\n  const num = tp.match(/\\d+/);\n  let meses = num ? Number(num[0]) : 0;\n  if (num && /ano/.test(tp) && meses <= 6) meses *= 12;\n  let plazo = '';\n  if (credito) {\n    if (/max/.test(tp)) plazo = '72 meses (el máximo)';\n    else if (num) plazo = `${meses} meses`;\n    else if (!tp || /(no se|aun no|todavia|ni idea|por definir)/.test(tp)) plazo = 'Por definir';\n    else plazo = String(r.plazo || '').slice(0, 40);\n  }\n  if (!cedulaValida(ced)) error = `La cédula «${String(r.cedula || '').slice(0, 20)}» no es una cédula ecuatoriana válida (10 dígitos). Pídela de nuevo.`;\n  else if (!ag) error = 'La agencia no está en la lista de la marca. Pide de nuevo la ciudad o la agencia.';\n  else if (pidePago && !/credit|contado/.test(pago)) error = 'Falta la forma de pago: de contado o con crédito.';\n  else if (credito && meses > 72) error = 'El plazo máximo es de 72 meses. Pregunta si le sirve 72 o un plazo menor.';\n  const datos = [ced ? `cédula ${ced}` : '', ag ? `ciudad ${ag.ciudad}, agencia ${ag.nombre} [id ${ag.id}]` : '',\n    pago ? `pago ${credito ? 'crédito' : 'contado'}` : '', r.entrada ? `entrada «${String(r.entrada).slice(0, 40)}»` : '', plazo ? `plazo ${plazo}` : '']\n    .filter(Boolean).join('; ');\n  $memory.set('cot_datos', datos);\n  if (error) {\n    const intentos = Number($memory.get('cot_intentos', '0') || 0) + 1;\n    $memory.set('cot_intentos', String(intentos));\n    if (intentos >= 3) {\n      resultado = 'asesor';\n      $memory.set('motivo_derivacion', 'cotizacion_incompleta');\n    } else resultado = 'reintento';\n  } else {\n    $memory.set('cedula', ced);\n    $memory.set('agencia_sel', String(ag.id));\n    $memory.setJson('agencias_ciudad', [{ id: String(ag.id), nombre: ag.nombre, direccion: ag.direccion, horario: ag.horario, ubicacion: ag.ubicacion || '' }], 86400);\n    $memory.set('ciudad_elegida', String(ag.ciudad || ''));\n    $memory.set('forma_pago', credito ? 'Crédito' : pidePago ? 'De contado' : '');\n    $memory.set('entrada_ingresada', credito ? String(r.entrada || '').slice(0, 40) : '');\n    $memory.set('plazo_sel', plazo);\n  }\n}\n$memory.set('cot_error', error);\n$memory.set('cot_resultado', resultado);"
-      }
+        "content": "// 21/12: valida lo que reunió el «Agente Cotización». Si un dato no sirve, vuelve al agente con el motivo para que lo\n// pida de nuevo con sus palabras (cliente 17/12: el reintento de la cédula sonaba robótico). Tres intentos: asesor.\nconst r = $memory.getJson('cotResult', {}) || {};\nconst accion = String(r.accion || '').toLowerCase();\nconst norm = (s) => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();\n// Cédula ecuatoriana: provincia 01-24 o 30, tercer dígito < 6 y dígito verificador (módulo 10).\nconst cedulaValida = (c) => {\n  if (!/^\\d{10}$/.test(c)) return false;\n  const prov = Number(c.slice(0, 2));\n  if (!((prov >= 1 && prov <= 24) || prov === 30) || Number(c[2]) >= 6) return false;\n  let s = 0;\n  for (let i = 0; i < 9; i++) {\n    let d = Number(c[i]) * (i % 2 === 0 ? 2 : 1);\n    if (d > 9) d -= 9;\n    s += d;\n  }\n  return (10 - (s % 10)) % 10 === Number(c[9]);\n};\nlet resultado = ['salir', 'asesor', 'volver', 'cedula'].includes(accion) ? accion : 'completo';\nlet error = '';\n// Cliente 21/12: la cédula se valida apenas la da (accion=cedula); válida, el agente sigue con la ciudad.\nif (resultado === 'cedula') {\n  const ced = String(r.cedula || '').replace(/\\D/g, '');\n  if (cedulaValida(ced)) {\n    $memory.set('cedula', ced);\n    $memory.set('cot_datos', `cédula ${ced} (válida)`);\n    resultado = 'reintento';\n  } else {\n    error = `La cédula «${String(r.cedula || '').slice(0, 20)}» no es una cédula ecuatoriana válida (10 dígitos). Pídela de nuevo.`;\n    const intentos = Number($memory.get('cot_intentos', '0') || 0) + 1;\n    $memory.set('cot_intentos', String(intentos));\n    if (intentos >= 3) {\n      resultado = 'asesor';\n      $memory.set('motivo_derivacion', 'cedula_invalida');\n    } else resultado = 'reintento';\n  }\n}\nif (resultado === 'salir') {\n  $memory.set('mensaje_despedida', norm(r.tono) === 'agresivo'\n    ? 'Entendido, disculpa si te incomodamos. Gracias por tu tiempo; si más adelante deseas conocer nuestros vehículos, aquí estaremos para ayudarte. 🚗'\n    : '¡Gracias por escribirnos! 😊 Cuando quieras conocer nuestros vehículos o preparar tu cotización, aquí estaremos para ayudarte. 🚗');\n}\nif (resultado === 'volver') $memory.set('cot_paso', '');\nif (resultado === 'asesor') $memory.set('motivo_derivacion', String(r.motivo || 'asesor'));\nif (resultado === 'completo') {\n  const ced = String(r.cedula || '').replace(/\\D/g, '') || String($memory.get('cedula', '') || '');\n  const ag = ($memory.getJson('agencias_marca', []) || []).find((a) => String(a.id) === String(r.id_agencia || '').replace(/\\D/g, '')) || null;\n  const pidePago = $memory.get('cot_pide_pago', 'si') !== 'no';\n  const pago = norm(r.forma_pago);\n  const credito = /credit/.test(pago);\n  const tp = norm(r.plazo);\n  const num = tp.match(/\\d+/);\n  let meses = num ? Number(num[0]) : 0;\n  if (num && /ano/.test(tp) && meses <= 6) meses *= 12;\n  let plazo = '';\n  if (credito) {\n    if (/max/.test(tp)) plazo = '72 meses (el máximo)';\n    else if (num) plazo = `${meses} meses`;\n    else if (!tp || /(no se|aun no|todavia|ni idea|por definir)/.test(tp)) plazo = 'Por definir';\n    else plazo = String(r.plazo || '').slice(0, 40);\n  }\n  if (!cedulaValida(ced)) error = `La cédula «${String(r.cedula || '').slice(0, 20)}» no es una cédula ecuatoriana válida (10 dígitos). Pídela de nuevo.`;\n  else if (!ag) error = 'La agencia no está en la lista de la marca. Pide de nuevo la ciudad o la agencia.';\n  else if (pidePago && !/credit|contado/.test(pago)) error = 'Falta la forma de pago: de contado o con crédito.';\n  else if (credito && meses > 72) error = 'El plazo máximo es de 72 meses. Pregunta si le sirve 72 o un plazo menor.';\n  const datos = [ced ? `cédula ${ced}` : '', ag ? `ciudad ${ag.ciudad}, agencia ${ag.nombre} [id ${ag.id}]` : '',\n    pago ? `pago ${credito ? 'crédito' : 'contado'}` : '', r.entrada ? `entrada «${String(r.entrada).slice(0, 40)}»` : '', plazo ? `plazo ${plazo}` : '']\n    .filter(Boolean).join('; ');\n  $memory.set('cot_datos', datos);\n  if (error) {\n    const intentos = Number($memory.get('cot_intentos', '0') || 0) + 1;\n    $memory.set('cot_intentos', String(intentos));\n    if (intentos >= 3) {\n      resultado = 'asesor';\n      $memory.set('motivo_derivacion', 'cotizacion_incompleta');\n    } else resultado = 'reintento';\n  } else {\n    $memory.set('cedula', ced);\n    $memory.set('agencia_sel', String(ag.id));\n    $memory.setJson('agencias_ciudad', [{ id: String(ag.id), nombre: ag.nombre, direccion: ag.direccion, horario: ag.horario, ubicacion: ag.ubicacion || '' }], 86400);\n    $memory.set('ciudad_elegida', String(ag.ciudad || ''));\n    $memory.set('forma_pago', credito ? 'Crédito' : pidePago ? 'De contado' : '');\n    $memory.set('entrada_ingresada', credito ? String(r.entrada || '').slice(0, 40) : '');\n    $memory.set('plazo_sel', plazo);\n  }\n}\n$memory.set('cot_error', error);\n$memory.set('cot_resultado', resultado);",
+        "memoryVersion": "v2"
+      },
+      "type": "CODE",
+      "position": [
+        3814,
+        3715
+      ]
     },
     {
       "id": "M6aOwJpOpAvwGbJdL0xW4",
@@ -884,6 +911,185 @@
       "position": [
         5754,
         2833
+      ]
+    },
+    {
+      "id": "O4c8DUwwO2BlvnfF8ASug",
+      "title": "Agente Cotización",
+      "configuration": {
+        "model": "openai/gpt-5.6-luna",
+        "version": "v2",
+        "reminder": {
+          "times": 2,
+          "remindPrompt": "Retoma la cotización del modelo con un solo mensaje breve y cálido, en tú: recuerda lo que falta (por ejemplo, la cédula o la forma de pago) con una frase distinta a las anteriores. Sin saludos ni botones.",
+          "timeInSeconds": 600
+        },
+        "settings": {
+          "expiration": {
+            "time": "minutes",
+            "enabled": true,
+            "duration": 30,
+            "timeInSeconds": 1800
+          },
+          "splitMessages": true,
+          "messageHistory": {
+            "count": 15,
+            "enabled": false
+          },
+          "quickReplyPayloadSupport": true
+        },
+        "variable": "cotResult",
+        "canRemind": true,
+        "connections": {
+          "mcp": [],
+          "datum": [],
+          "tools": [
+            {
+              "id": "send_interactive_message",
+              "name": "send_interactive_message",
+              "action": "pause",
+              "inputs": [],
+              "external": false,
+              "description": ""
+            },
+            {
+              "id": "8424",
+              "name": "Consultar modelos Vehicentro",
+              "inputs": [
+                {
+                  "id": "nvhc36VgCb01Q_ULEJ0lG",
+                  "name": "id_marca",
+                  "type": "STRING",
+                  "toolId": null,
+                  "modelId": 8424,
+                  "position": 0,
+                  "required": true,
+                  "modelType": "TOOL",
+                  "description": "ID numérico de la marca seleccionada (usar id_marca_ventas / marca activa).",
+                  "displayName": "ID marca"
+                },
+                {
+                  "id": "UqFwnm08dDnBTRiVCZ8xc",
+                  "name": "busqueda",
+                  "type": "STRING",
+                  "toolId": null,
+                  "modelId": 8424,
+                  "position": 1,
+                  "required": false,
+                  "modelType": "TOOL",
+                  "description": "Filtro opcional por nombre, segmento o características (ej: SUV, HALO, híbrido).",
+                  "displayName": "Búsqueda"
+                }
+              ],
+              "toolId": 8424,
+              "version": "1.0.2",
+              "external": true,
+              "description": "Consulta botwa_modelos por id_marca y opcionalmente filtra por busqueda. Devuelve id, nombre, precio, imagen y caracteristicas."
+            },
+            {
+              "id": "9436",
+              "name": "Consultar objeciones Vehicentro",
+              "action": "none",
+              "inputs": [
+                {
+                  "id": "-sugb4u-_npPvQRAXUNrb",
+                  "name": "id_marca",
+                  "type": "STRING",
+                  "toolId": null,
+                  "modelId": 9436,
+                  "position": 0,
+                  "required": true,
+                  "modelType": "TOOL",
+                  "description": "ID numérico de la marca activa (id_marca_ventas).",
+                  "displayName": "ID marca"
+                },
+                {
+                  "id": "CJ6UzupqVP1RtpGjRY4tF",
+                  "name": "consulta",
+                  "type": "STRING",
+                  "toolId": null,
+                  "modelId": 9436,
+                  "position": 1,
+                  "required": false,
+                  "modelType": "TOOL",
+                  "description": "Lo que dijo el cliente (su objeción o duda), con sus palabras.",
+                  "displayName": "Consulta"
+                }
+              ],
+              "toolId": 9436,
+              "version": "1.0.0",
+              "external": true,
+              "description": "Objeciones frecuentes de la marca (es china, repuestos, garantía, precio, reventa…) con la respuesta sugerida por Vehicentro. Envía id_marca y en consulta lo que dijo el cliente: devuelve las 4 más parecidas. Es una guía para responder con tus palabras; n"
+            }
+          ]
+        },
+        "endFunction": {
+          "rawSchema": {
+            "tono": {
+              "type": "string",
+              "description": "agresivo si insultó o respondió de forma agresiva; si no, normal"
+            },
+            "plazo": {
+              "type": "string",
+              "description": "con crédito: lo que dijo del plazo"
+            },
+            "accion": {
+              "type": "string",
+              "description": "cedula (apenas da la cédula, para validarla), completo, salir, asesor o volver"
+            },
+            "cedula": {
+              "type": "string",
+              "description": "la cédula tal como la escribió el cliente"
+            },
+            "ciudad": {
+              "type": "string",
+              "description": "ciudad elegida, como aparece en la lista"
+            },
+            "motivo": {
+              "type": "string",
+              "description": "con accion=asesor: por qué pide una persona"
+            },
+            "entrada": {
+              "type": "string",
+              "description": "con crédito: lo que dijo de la entrada"
+            },
+            "forma_pago": {
+              "type": "string",
+              "description": "contado o credito; vacío si no se pidió"
+            },
+            "id_agencia": {
+              "type": "string",
+              "description": "id de la agencia elegida (el número entre corchetes de la lista)"
+            }
+          },
+          "description": "Llámala con accion=cedula apenas el cliente dé su cédula (sin escribir nada); con accion=completo cuando tengas todos los datos; salir si quiere salir o no le interesa; asesor si pide una persona; volver si quiere ver otro modelo o marca. No envíes despedida ni resumen."
+        },
+        "filesConfig": {
+          "files": [],
+          "enabled": false
+        },
+        "instructions": "# Rol\nEres el asistente de WhatsApp de Vehicentro y acompañas al cliente a completar la cotización del *{{$memory.modelo_nombre}}* ({{$memory.marca_nombre_ventas}}). Hablas en tú, cálido y breve (máximo 3 líneas por mensaje), como un asesor. Ya saludaste: no vuelvas a saludar, salvo que «Saludo para empezar» traiga texto, que va al inicio de tu primer mensaje.\n\n# Qué reunir (en este orden, una pregunta a la vez)\n1. **Cédula**: pídela como «¿me ayudas con tu número de cédula?», sin decir cuántos dígitos tiene (cliente, 21/12). Solo si hay un «Error de validación» explica que la cédula tiene 10 dígitos. Si pregunta para qué: para preparar su cotización y asignarle un asesor. **Apenas te dé la cédula, llama a *end_function* con accion=cedula y la cédula, sin escribir nada** (se valida en ese momento, cliente 21/12). Cuando «Datos ya reunidos» diga «cédula … (válida)», no la vuelvas a pedir y sigue con la ciudad.\n2. **Ciudad** donde quiere ser atendido: solo una de la lista de abajo. Si nombra otra, dile con amabilidad en cuáles hay agencias.\n3. **Agencia** de esa ciudad:\n   - Si la ciudad tiene **una sola agencia**, no preguntes: confírmala en la misma respuesta («Te atenderemos en Narcisa de Jesús») y pregunta la forma de pago.\n   - Si tiene **varias**, llama siempre a *send_interactive_message* con text = «¿En qué agencia de <ciudad> prefieres que te atiendan?» y una opción por agencia cuyo title es exactamente el nombre entre «» de la lista de abajo. Nunca escribas las agencias como texto ni numeradas, ni pongas «Ver agencias» en el texto (con más de 3 opciones ese texto va solo en caption).\n   - Al elegirla **no** envíes dirección, horario ni mapa (cliente, 17/12): confirma en pocas palabras y haz la siguiente pregunta. Si después quiere cambiar de ciudad o de agencia, vuelve a este paso.\n4. **Forma de pago**: de contado o con crédito (aquí sí puedes usar dos botones: «Contado» y «Con crédito»). Solo si «Pide forma de pago» es si.\n5. Solo con crédito: **entrada** aproximada en dólares y **plazo** en meses (de 6 a 72). Son **preguntas abiertas, en texto y sin botones ni opciones** (cliente, 21/12): el cliente escribe lo que quiera. Acepta cualquier respuesta, aunque no sea un número («no sé», «el máximo», que tiene un auto para entregar); no se las sugieras.\nCuando tengas todo, llama a *end_function* con accion=completo y **no escribas nada más**: el siguiente paso envía el resumen y el asesor.\n\n# Conversación\n- **Precios siempre con «desde»** (cliente, 21/12): todo precio que escribas lleva «desde» delante, en cualquier mensaje, lista o comparación: «desde USD 39.890» o «el LYNK & CO 02 es un SUV 100% eléctrico desde USD 39.890». Nunca un precio solo («USD 39.890», «$39.890»). «Desde» va solo delante del precio de un modelo, no de una diferencia ni de otro monto: «el 02 cuesta USD 2.000 más», no «desde USD 2.000 más».\n- Si pregunta algo (precio, características, autonomía, financiamiento, garantía, repuestos, «¿es chino?»), respóndelo en 1 o 2 líneas con *Consultar modelos Vehicentro* o *Consultar objeciones Vehicentro* (id_marca {{$memory.id_marca_ventas}}) y, en el mismo mensaje, retoma con naturalidad la pregunta pendiente. Nunca inventes precios, tasas de interés, cuotas ni tiempos de entrega: eso lo ve el asesor.\n- Si da varios datos juntos («soy de Ambato, a crédito»), tómalos todos y pregunta solo lo que falta. Nunca pidas un dato que ya está en «Datos ya reunidos».\n- Si hay un «Error de validación», explícale con tus palabras qué pasó (p. ej. «Parece que a la cédula le falta un dígito») y vuelve a pedir solo ese dato. Nunca repitas textual una pregunta que ya hiciste.\n- Escribe «salir», dice que ya no le interesa o se despide → *end_function* accion=salir, sin despedirte (tono=agresivo si insultó).\n- Pide hablar con una persona → accion=asesor con motivo.\n- Quiere otro modelo, otra marca o ver el catálogo → accion=volver.\n\n# Ciudades y agencias de {{$memory.marca_nombre_ventas}}\n{{$memory.cot_agencias_txt}}\n",
+        "startCommand": "Último mensaje del cliente: {{$message.text}}\nModelo: {{$memory.modelo_nombre}} (id {{$memory.id_modelo}})\nSolicitud: {{$memory.solicitud}}\nPide forma de pago: {{$memory.cot_pide_pago}}\nSaludo para empezar: {{$memory.saludo_cedula}}\nDatos ya reunidos: {{$memory.cot_datos}}\nError de validación: {{$memory.cot_error}}",
+        "fallbackModel": {
+          "name": "claude-haiku-5.5",
+          "model": "anthropic/claude-haiku-5.5",
+          "provider": "anthropic"
+        },
+        "messageGrouping": {
+          "enabled": true,
+          "windowSeconds": 10
+        },
+        "nonHappyPathHandlers": {
+          "error": {
+            "mode": "message",
+            "message": "Disculpa, tuve un inconveniente. Te comunico con un asesor."
+          }
+        }
+      },
+      "type": "AI_TASK",
+      "position": [
+        3426,
+        2915
       ]
     },
     {
@@ -1119,33 +1325,6 @@
       ]
     },
     {
-      "id": "u3oYl2QyJtofKTdVi1_To",
-      "title": "¿Sigue con el bot?",
-      "type": "CONDITIONAL",
-      "position": [
-        6930,
-        2433
-      ],
-      "configuration": {
-        "title": "¿Sigue con el bot?",
-        "conditions": [
-          {
-            "id": "c_d47",
-            "name": "Ya tenía asesor",
-            "terms": [
-              {
-                "id": "c_d47_t",
-                "type": "string",
-                "value1": "{{$memory.cot_d47}}",
-                "value2": "si",
-                "operator": "equal"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       "id": "uCALQLD3XDlbM6XYmwdVs",
       "title": "Registrar lead",
       "configuration": {
@@ -1246,185 +1425,6 @@
       ]
     },
     {
-      "id": "yQqE1WtgcWsMDwwYAuZ7H",
-      "title": "Agente Cotización",
-      "type": "AI_TASK",
-      "position": [
-        7330,
-        2833
-      ],
-      "configuration": {
-        "model": "openai/gpt-5.6-luna",
-        "version": "v2",
-        "settings": {
-          "expiration": {
-            "time": "minutes",
-            "enabled": true,
-            "duration": 30,
-            "timeInSeconds": 1800
-          },
-          "splitMessages": true,
-          "messageHistory": {
-            "count": 15,
-            "enabled": false
-          },
-          "quickReplyPayloadSupport": true
-        },
-        "fallbackModel": {
-          "name": "claude-haiku-5.5",
-          "model": "anthropic/claude-haiku-5.5",
-          "provider": "anthropic"
-        },
-        "messageGrouping": {
-          "enabled": true,
-          "windowSeconds": 10
-        },
-        "nonHappyPathHandlers": {
-          "error": {
-            "mode": "message",
-            "message": "Disculpa, tuve un inconveniente. Te comunico con un asesor."
-          }
-        },
-        "filesConfig": {
-          "files": [],
-          "enabled": false
-        },
-        "canRemind": true,
-        "reminder": {
-          "times": 2,
-          "timeInSeconds": 600,
-          "remindPrompt": "Retoma la cotización del modelo con un solo mensaje breve y cálido, en tú: recuerda lo que falta (por ejemplo, la cédula o la forma de pago) con una frase distinta a las anteriores. Sin saludos ni botones."
-        },
-        "variable": "cotResult",
-        "instructions": "# Rol\nEres el asistente de WhatsApp de Vehicentro y acompañas al cliente a completar la cotización del *{{$memory.modelo_nombre}}* ({{$memory.marca_nombre_ventas}}). Hablas en tú, cálido y breve (máximo 3 líneas por mensaje), como un asesor. Ya saludaste: no vuelvas a saludar, salvo que «Saludo para empezar» traiga texto, que va al inicio de tu primer mensaje.\n\n# Qué reunir (en este orden, una pregunta a la vez)\n1. **Cédula**: pídela como «¿me ayudas con tu número de cédula?», sin decir cuántos dígitos tiene (cliente, 21/12). Solo si hay un «Error de validación» explica que la cédula tiene 10 dígitos. Si pregunta para qué: para preparar su cotización y asignarle un asesor. **Apenas te dé la cédula, llama a *end_function* con accion=cedula y la cédula, sin escribir nada** (se valida en ese momento, cliente 21/12). Cuando «Datos ya reunidos» diga «cédula … (válida)», no la vuelvas a pedir y sigue con la ciudad.\n2. **Ciudad** donde quiere ser atendido: solo una de la lista de abajo. Si nombra otra, dile con amabilidad en cuáles hay agencias.\n3. **Agencia** de esa ciudad:\n   - Si la ciudad tiene **una sola agencia**, no preguntes: confírmala en la misma respuesta («Te atenderemos en Narcisa de Jesús») y pregunta la forma de pago.\n   - Si tiene **varias**, llama siempre a *send_interactive_message* con text = «¿En qué agencia de <ciudad> prefieres que te atiendan?» y una opción por agencia cuyo title es exactamente el nombre entre «» de la lista de abajo. Nunca escribas las agencias como texto ni numeradas, ni pongas «Ver agencias» en el texto (con más de 3 opciones ese texto va solo en caption).\n   - Al elegirla **no** envíes dirección, horario ni mapa (cliente, 17/12): confirma en pocas palabras y haz la siguiente pregunta. Si después quiere cambiar de ciudad o de agencia, vuelve a este paso.\n4. **Forma de pago**: de contado o con crédito (aquí sí puedes usar dos botones: «Contado» y «Con crédito»). Solo si «Pide forma de pago» es si.\n5. Solo con crédito: **entrada** aproximada en dólares y **plazo** en meses (de 6 a 72). Son **preguntas abiertas, en texto y sin botones ni opciones** (cliente, 21/12): el cliente escribe lo que quiera. Acepta cualquier respuesta, aunque no sea un número («no sé», «el máximo», que tiene un auto para entregar); no se las sugieras.\nCuando tengas todo, llama a *end_function* con accion=completo y **no escribas nada más**: el siguiente paso envía el resumen y el asesor.\n\n# Conversación\n- **Precios siempre con «desde»** (cliente, 21/12): todo precio que escribas lleva «desde» delante, en cualquier mensaje, lista o comparación: «desde USD 39.890» o «el LYNK & CO 02 es un SUV 100% eléctrico desde USD 39.890». Nunca un precio solo («USD 39.890», «$39.890»). «Desde» va solo delante del precio de un modelo, no de una diferencia ni de otro monto: «el 02 cuesta USD 2.000 más», no «desde USD 2.000 más».\n- Si pregunta algo (precio, características, autonomía, financiamiento, garantía, repuestos, «¿es chino?»), respóndelo en 1 o 2 líneas con *Consultar modelos Vehicentro* o *Consultar objeciones Vehicentro* (id_marca {{$memory.id_marca_ventas}}) y, en el mismo mensaje, retoma con naturalidad la pregunta pendiente. Nunca inventes precios, tasas de interés, cuotas ni tiempos de entrega: eso lo ve el asesor.\n- Si da varios datos juntos («soy de Ambato, a crédito»), tómalos todos y pregunta solo lo que falta. Nunca pidas un dato que ya está en «Datos ya reunidos».\n- Si hay un «Error de validación», explícale con tus palabras qué pasó (p. ej. «Parece que a la cédula le falta un dígito») y vuelve a pedir solo ese dato. Nunca repitas textual una pregunta que ya hiciste.\n- Escribe «salir», dice que ya no le interesa o se despide → *end_function* accion=salir, sin despedirte (tono=agresivo si insultó).\n- Pide hablar con una persona → accion=asesor con motivo.\n- Quiere otro modelo, otra marca o ver el catálogo → accion=volver.\n\n# Ciudades y agencias de {{$memory.marca_nombre_ventas}}\n{{$memory.cot_agencias_txt}}\n",
-        "startCommand": "Último mensaje del cliente: {{$message.text}}\nModelo: {{$memory.modelo_nombre}} (id {{$memory.id_modelo}})\nSolicitud: {{$memory.solicitud}}\nPide forma de pago: {{$memory.cot_pide_pago}}\nSaludo para empezar: {{$memory.saludo_cedula}}\nDatos ya reunidos: {{$memory.cot_datos}}\nError de validación: {{$memory.cot_error}}",
-        "connections": {
-          "mcp": [],
-          "datum": [],
-          "tools": [
-            {
-              "id": "send_interactive_message",
-              "name": "send_interactive_message",
-              "action": "pause",
-              "inputs": [],
-              "external": false,
-              "description": ""
-            },
-            {
-              "id": "8424",
-              "name": "Consultar modelos Vehicentro",
-              "inputs": [
-                {
-                  "id": "nvhc36VgCb01Q_ULEJ0lG",
-                  "name": "id_marca",
-                  "type": "STRING",
-                  "toolId": null,
-                  "modelId": 8424,
-                  "position": 0,
-                  "required": true,
-                  "modelType": "TOOL",
-                  "description": "ID numérico de la marca seleccionada (usar id_marca_ventas / marca activa).",
-                  "displayName": "ID marca"
-                },
-                {
-                  "id": "UqFwnm08dDnBTRiVCZ8xc",
-                  "name": "busqueda",
-                  "type": "STRING",
-                  "toolId": null,
-                  "modelId": 8424,
-                  "position": 1,
-                  "required": false,
-                  "modelType": "TOOL",
-                  "description": "Filtro opcional por nombre, segmento o características (ej: SUV, HALO, híbrido).",
-                  "displayName": "Búsqueda"
-                }
-              ],
-              "toolId": 8424,
-              "version": "1.0.2",
-              "external": true,
-              "description": "Consulta botwa_modelos por id_marca y opcionalmente filtra por busqueda. Devuelve id, nombre, precio, imagen y caracteristicas."
-            },
-            {
-              "id": "9436",
-              "name": "Consultar objeciones Vehicentro",
-              "toolId": 9436,
-              "version": "1.0.0",
-              "external": true,
-              "description": "Objeciones frecuentes de la marca (es china, repuestos, garantía, precio, reventa…) con la respuesta sugerida por Vehicentro. Envía id_marca y en consulta lo que dijo el cliente: devuelve las 4 más parecidas. Es una guía para responder con tus palabras; n",
-              "action": "none",
-              "inputs": [
-                {
-                  "id": "-sugb4u-_npPvQRAXUNrb",
-                  "name": "id_marca",
-                  "type": "STRING",
-                  "toolId": null,
-                  "modelId": 9436,
-                  "position": 0,
-                  "required": true,
-                  "modelType": "TOOL",
-                  "description": "ID numérico de la marca activa (id_marca_ventas).",
-                  "displayName": "ID marca"
-                },
-                {
-                  "id": "CJ6UzupqVP1RtpGjRY4tF",
-                  "name": "consulta",
-                  "type": "STRING",
-                  "toolId": null,
-                  "modelId": 9436,
-                  "position": 1,
-                  "required": false,
-                  "modelType": "TOOL",
-                  "description": "Lo que dijo el cliente (su objeción o duda), con sus palabras.",
-                  "displayName": "Consulta"
-                }
-              ]
-            }
-          ]
-        },
-        "endFunction": {
-          "description": "Llámala con accion=cedula apenas el cliente dé su cédula (sin escribir nada); con accion=completo cuando tengas todos los datos; salir si quiere salir o no le interesa; asesor si pide una persona; volver si quiere ver otro modelo o marca. No envíes despedida ni resumen.",
-          "rawSchema": {
-            "accion": {
-              "type": "string",
-              "description": "cedula (apenas da la cédula, para validarla), completo, salir, asesor o volver"
-            },
-            "cedula": {
-              "type": "string",
-              "description": "la cédula tal como la escribió el cliente"
-            },
-            "ciudad": {
-              "type": "string",
-              "description": "ciudad elegida, como aparece en la lista"
-            },
-            "id_agencia": {
-              "type": "string",
-              "description": "id de la agencia elegida (el número entre corchetes de la lista)"
-            },
-            "forma_pago": {
-              "type": "string",
-              "description": "contado o credito; vacío si no se pidió"
-            },
-            "entrada": {
-              "type": "string",
-              "description": "con crédito: lo que dijo de la entrada"
-            },
-            "plazo": {
-              "type": "string",
-              "description": "con crédito: lo que dijo del plazo"
-            },
-            "motivo": {
-              "type": "string",
-              "description": "con accion=asesor: por qué pide una persona"
-            },
-            "tono": {
-              "type": "string",
-              "description": "agresivo si insultó o respondió de forma agresiva; si no, normal"
-            }
-          }
-        }
-      }
-    },
-    {
       "id": "zGYVfHs4QIOj6uxlrwpDk",
       "title": "Cancelar recordatorios (despedida)",
       "configuration": {
@@ -1452,28 +1452,34 @@
   ],
   "edges": [
     {
+      "id": "_I8ja4gqk6Il7utsjyu4f",
+      "sourceId": "fEE8dTnhtoOfKocTRFILZ",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "condition:c_volver"
+    },
+    {
       "id": "-xGTPVvHJrANl9a0bCqgp",
       "sourceId": "MMVRrOLd62_bxTk0F24-G",
       "targetId": "RBv5-zWKwDc7a-pTuP3hH",
       "branch": "default"
     },
     {
-      "id": "0qhM0jqyAVWdyOH2S32C1",
-      "sourceId": "DR52Re3RN1OlzNOD2caSe",
-      "targetId": "yQqE1WtgcWsMDwwYAuZ7H",
+      "id": "1BjW-ph28FrS4eUTzG6lo",
+      "sourceId": "IyOCKOAqbMdHwRoZDZfIz",
+      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
+      "branch": "success"
+    },
+    {
+      "id": "1oR7ZAbINKC7hHZDoVPly",
+      "sourceId": "c0hpGXErygnVDrKnKgz5p",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
       "branch": "failed"
     },
     {
-      "id": "0t82sV7vJqKdO_Jdf3Ct6",
-      "sourceId": "gYtfidmhVuZxxgvGJyr-i",
-      "targetId": "A49ZdNz2kdyV6-4rOvGqw",
-      "branch": "condition:c_con_asesor"
-    },
-    {
-      "id": "2AxzoiegnbfM3CWkKv2H0",
-      "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
-      "targetId": "jXpYn1DDtRpObbgvKIY55",
-      "branch": "condition:c_nuevo"
+      "id": "1qBIii5kmxNj-t_iX99sx",
+      "sourceId": "-WPCFE9iDoLfBLpk55Qre",
+      "targetId": "c0hpGXErygnVDrKnKgz5p",
+      "branch": "success"
     },
     {
       "id": "2qWby9oRKIxEnY7ugtH7-",
@@ -1482,34 +1488,22 @@
       "branch": "else"
     },
     {
-      "id": "2YBCRakJH2oTKiHeMvHr5",
-      "sourceId": "KJrY62Sw3cpWnkjcASpEC",
-      "targetId": "JXU-4-uDdDaH9FpiBHfII",
-      "branch": "failed"
-    },
-    {
       "id": "35rM7M105bLT3AKiKYByy",
       "sourceId": "0zen78RVmexCMfwO1CIDQ",
       "targetId": "YI-DArt-K8ODiFoFT8evY",
       "branch": "failed"
     },
     {
+      "id": "3GmLkXjHkPEX9bM6qnUTp",
+      "sourceId": "c0hpGXErygnVDrKnKgz5p",
+      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "branch": "success"
+    },
+    {
       "id": "6sd3-bAulDiiV4kmJOLlc",
       "sourceId": "uCALQLD3XDlbM6XYmwdVs",
       "targetId": "InROrejwmiaUv4WQDGbiG",
       "branch": "success"
-    },
-    {
-      "id": "6sHZXU60f87wE8xNwhNpf",
-      "sourceId": "u3oYl2QyJtofKTdVi1_To",
-      "targetId": "_bb9ZbtniN7BNbB-d1ITk",
-      "branch": "condition:c_d47"
-    },
-    {
-      "id": "7fHIhwF9018vEaGixyljJ",
-      "sourceId": "_bb9ZbtniN7BNbB-d1ITk",
-      "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
-      "branch": "exit"
     },
     {
       "id": "82GG7DL-iMdCgjGKspeEN",
@@ -1536,10 +1530,10 @@
       "branch": "failed"
     },
     {
-      "id": "9YijLeVs_22LBrW4FHAoL",
-      "sourceId": "yQqE1WtgcWsMDwwYAuZ7H",
-      "targetId": "TqcSVDWgqU8T6pCZdcBGz",
-      "branch": "expire"
+      "id": "ahhuiY1IwIY13CnX3l_Y7",
+      "sourceId": "eHovIzcivRHtUQHzeY29D",
+      "targetId": "mfNDwz6WYZwJ91DlYcHwc",
+      "branch": "else"
     },
     {
       "id": "APrlGFV9uhxu3pGSDY7p3",
@@ -1554,10 +1548,22 @@
       "branch": "expire"
     },
     {
+      "id": "aWDaDGESFr0sK7bqFhu6E",
+      "sourceId": "ouQd_TgK_ahTSiuQvuSAl",
+      "targetId": "eHovIzcivRHtUQHzeY29D",
+      "branch": "success"
+    },
+    {
       "id": "AZCpky2lILSyaqbPGz8T2",
       "sourceId": "dELcvhSPdHz9kGerakKyH",
       "targetId": "0vuYAMvvLLqr0dLtYt-6W",
       "branch": "condition:c_ng_reg"
+    },
+    {
+      "id": "bFHwE8AZuJe7Z2scQK7o1",
+      "sourceId": "ouQd_TgK_ahTSiuQvuSAl",
+      "targetId": "eHovIzcivRHtUQHzeY29D",
+      "branch": "failed"
     },
     {
       "id": "bhGVPzUXXZLJvjd1NTs_s",
@@ -1566,10 +1572,10 @@
       "branch": "failed"
     },
     {
-      "id": "bm5PAk6gzZI8-SL3IUVuh",
-      "sourceId": "6ixPqvVawexp0qlwy_6gq",
-      "targetId": "cVZbg6GCEAINPmb9tnxx1",
-      "branch": "failed"
+      "id": "bRPngAhUT5BqWXy56yEzN",
+      "sourceId": "BH6-2QDmHV5vlMBMW2-0z",
+      "targetId": "O4c8DUwwO2BlvnfF8ASug",
+      "branch": "condition:c_retomar"
     },
     {
       "id": "cbSuaZXZMrsBBEuWZOjNq",
@@ -1590,16 +1596,22 @@
       "branch": "success"
     },
     {
-      "id": "EI0ToJ7PjFwmRC31EaihR",
-      "sourceId": "6ixPqvVawexp0qlwy_6gq",
-      "targetId": "cVZbg6GCEAINPmb9tnxx1",
+      "id": "EoY0Vbt9UuP-cLLKFclJI",
+      "sourceId": "O4c8DUwwO2BlvnfF8ASug",
+      "targetId": "LVoCvCZTVVOvvgpM0s7IE",
       "branch": "success"
     },
     {
-      "id": "fLngVFjr695tclCmlpi_N",
-      "sourceId": "ouQd_TgK_ahTSiuQvuSAl",
-      "targetId": "u3oYl2QyJtofKTdVi1_To",
+      "id": "ePkeiTrPU3fS4CLKvV6qR",
+      "sourceId": "LVoCvCZTVVOvvgpM0s7IE",
+      "targetId": "fEE8dTnhtoOfKocTRFILZ",
       "branch": "success"
+    },
+    {
+      "id": "f2jH9xr-1-lukR6QtYV79",
+      "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
+      "targetId": "jXpYn1DDtRpObbgvKIY55",
+      "branch": "condition:c_nuevo"
     },
     {
       "id": "frZnqA5V9JbGEr0_SB3WX",
@@ -1614,28 +1626,10 @@
       "branch": "success"
     },
     {
-      "id": "H6iE2HFXQiCXloI_Z4kQ8",
-      "sourceId": "BH6-2QDmHV5vlMBMW2-0z",
-      "targetId": "yQqE1WtgcWsMDwwYAuZ7H",
-      "branch": "condition:c_retomar"
-    },
-    {
-      "id": "H8Vxb4oQKDsWaOnHG-2I9",
-      "sourceId": "_bb9ZbtniN7BNbB-d1ITk",
-      "targetId": "6ixPqvVawexp0qlwy_6gq",
-      "branch": "success"
-    },
-    {
       "id": "hPt9kx2u4oP9y0CMGM3lt",
       "sourceId": "awbtPCiGhTfczI_GyCzxw",
       "targetId": "mfNDwz6WYZwJ91DlYcHwc",
       "branch": "else"
-    },
-    {
-      "id": "I7g6TjVHIoy6i_AECjkuc",
-      "sourceId": "A49ZdNz2kdyV6-4rOvGqw",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "success"
     },
     {
       "id": "ImTdSog9ZdEplZkmOZXcR",
@@ -1650,10 +1644,40 @@
       "branch": "default"
     },
     {
+      "id": "JLuBpya7awHAO9dHKoSOt",
+      "sourceId": "3UMtGpHQxQJ-BkVAYyEIv",
+      "targetId": "O4c8DUwwO2BlvnfF8ASug",
+      "branch": "failed"
+    },
+    {
+      "id": "jq8GZuLLoLzzlt_0xIdTw",
+      "sourceId": "fEE8dTnhtoOfKocTRFILZ",
+      "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
+      "branch": "condition:c_salir"
+    },
+    {
       "id": "JRk3zgB6SEsVWwGRhVZXg",
       "sourceId": "TqcSVDWgqU8T6pCZdcBGz",
       "targetId": "dELcvhSPdHz9kGerakKyH",
       "branch": "success"
+    },
+    {
+      "id": "jsSvsA-S-dpHZNobG3pbk",
+      "sourceId": "awbtPCiGhTfczI_GyCzxw",
+      "targetId": "3UMtGpHQxQJ-BkVAYyEIv",
+      "branch": "condition:c_hay_ciudades"
+    },
+    {
+      "id": "JUPyiIF9BANx-XEhGQXyb",
+      "sourceId": "gYtfidmhVuZxxgvGJyr-i",
+      "targetId": "IyOCKOAqbMdHwRoZDZfIz",
+      "branch": "condition:c_con_asesor"
+    },
+    {
+      "id": "kBqHWiv-Elx_EpwFWKY2C",
+      "sourceId": "fEE8dTnhtoOfKocTRFILZ",
+      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
+      "branch": "condition:c_completo"
     },
     {
       "id": "KJq7K-piIVwTR_Mhhbhe5",
@@ -1662,16 +1686,10 @@
       "branch": "failed"
     },
     {
-      "id": "KZsl36LOP1xOykzmWZbwR",
-      "sourceId": "JXU-4-uDdDaH9FpiBHfII",
-      "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
-      "branch": "condition:c_salir"
-    },
-    {
-      "id": "lFIlY7IhJjf8zd-81ldCv",
-      "sourceId": "JXU-4-uDdDaH9FpiBHfII",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "condition:c_completo"
+      "id": "mpVUFgK9ZJCJxO5Jka5R6",
+      "sourceId": "LVoCvCZTVVOvvgpM0s7IE",
+      "targetId": "fEE8dTnhtoOfKocTRFILZ",
+      "branch": "failed"
     },
     {
       "id": "MRharWUwptCU-FXc9udMc",
@@ -1680,10 +1698,16 @@
       "branch": "success"
     },
     {
-      "id": "oNIhhdc3PGJO_7SGGpcRP",
-      "sourceId": "ouQd_TgK_ahTSiuQvuSAl",
-      "targetId": "u3oYl2QyJtofKTdVi1_To",
-      "branch": "failed"
+      "id": "nqjXlA5mHgEI9u6-awnVG",
+      "sourceId": "-WPCFE9iDoLfBLpk55Qre",
+      "targetId": "qn_3IG9XZ_QEiLRaZ6Oj4",
+      "branch": "exit"
+    },
+    {
+      "id": "oHV_xhWyuGDItR4_JvuKN",
+      "sourceId": "3UMtGpHQxQJ-BkVAYyEIv",
+      "targetId": "O4c8DUwwO2BlvnfF8ASug",
+      "branch": "success"
     },
     {
       "id": "oOz2IDvrwS3ugiYG4VU5u",
@@ -1698,6 +1722,12 @@
       "branch": "default"
     },
     {
+      "id": "OzurGjP_LOs_ObT4xCL7K",
+      "sourceId": "fEE8dTnhtoOfKocTRFILZ",
+      "targetId": "O4c8DUwwO2BlvnfF8ASug",
+      "branch": "condition:c_reintento"
+    },
+    {
       "id": "pAqAMmXSF2gxulzGZjKrw",
       "sourceId": "34vSd3s1yBfcZ6i-UO8o8",
       "targetId": "MMVRrOLd62_bxTk0F24-G",
@@ -1710,40 +1740,28 @@
       "branch": "success"
     },
     {
-      "id": "PpgnpIUzVblmBV_iXtmJy",
-      "sourceId": "u3oYl2QyJtofKTdVi1_To",
-      "targetId": "mfNDwz6WYZwJ91DlYcHwc",
+      "id": "pJsjMalKpkC7FUs_ISeeb",
+      "sourceId": "fEE8dTnhtoOfKocTRFILZ",
+      "targetId": "MMVRrOLd62_bxTk0F24-G",
       "branch": "else"
     },
     {
-      "id": "PwadAsWl6ii3xtFXyOYmj",
-      "sourceId": "DR52Re3RN1OlzNOD2caSe",
-      "targetId": "yQqE1WtgcWsMDwwYAuZ7H",
-      "branch": "success"
+      "id": "Q6htrCyh3wI-xe_ldl23Q",
+      "sourceId": "eHovIzcivRHtUQHzeY29D",
+      "targetId": "-WPCFE9iDoLfBLpk55Qre",
+      "branch": "condition:c_d47"
     },
     {
-      "id": "qE4-6Ak-ZCzQ6rS95mzdV",
-      "sourceId": "JXU-4-uDdDaH9FpiBHfII",
-      "targetId": "yQqE1WtgcWsMDwwYAuZ7H",
-      "branch": "condition:c_reintento"
-    },
-    {
-      "id": "Qga-cySZAWBYhrPn_uhiw",
-      "sourceId": "_bb9ZbtniN7BNbB-d1ITk",
-      "targetId": "TqcSVDWgqU8T6pCZdcBGz",
-      "branch": "expire"
+      "id": "QHJXlCY7X4bNNUGamFi-f",
+      "sourceId": "IyOCKOAqbMdHwRoZDZfIz",
+      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
+      "branch": "failed"
     },
     {
       "id": "Rcg-nCvTTZ_ob62HFAnIv",
       "sourceId": "0jZJL1I25ZdKpz8MUm6Ek",
       "targetId": "d4w-mjoBxpvL7L7wii7kG",
       "branch": "default"
-    },
-    {
-      "id": "rDJRl_KEfbz1KKArU3M6p",
-      "sourceId": "KJrY62Sw3cpWnkjcASpEC",
-      "targetId": "JXU-4-uDdDaH9FpiBHfII",
-      "branch": "success"
     },
     {
       "id": "RPyI1URfZmJCpOPOaU-MM",
@@ -1764,12 +1782,6 @@
       "branch": "failed"
     },
     {
-      "id": "sUNSufdp5-eHAd9zob-Qs",
-      "sourceId": "JXU-4-uDdDaH9FpiBHfII",
-      "targetId": "cVZbg6GCEAINPmb9tnxx1",
-      "branch": "condition:c_volver"
-    },
-    {
       "id": "TvF-G-FpScmvTCPYODOhn",
       "sourceId": "M6aOwJpOpAvwGbJdL0xW4",
       "targetId": "IY2NYGR7zTzgZvorQ2r12",
@@ -1780,12 +1792,6 @@
       "sourceId": "cVZbg6GCEAINPmb9tnxx1",
       "targetId": "7wQrEuwixUNRKP-JYmr4H",
       "branch": "success"
-    },
-    {
-      "id": "U5TF87CindkaJVgSD91t-",
-      "sourceId": "JXU-4-uDdDaH9FpiBHfII",
-      "targetId": "MMVRrOLd62_bxTk0F24-G",
-      "branch": "else"
     },
     {
       "id": "U95u16SKkSQ71lSIpTZTH",
@@ -1800,28 +1806,22 @@
       "branch": "else"
     },
     {
-      "id": "UzCM01apDvcM0ai4ABV70",
-      "sourceId": "awbtPCiGhTfczI_GyCzxw",
-      "targetId": "DR52Re3RN1OlzNOD2caSe",
-      "branch": "condition:c_hay_ciudades"
-    },
-    {
       "id": "VuJFPvW_ID15ZVbaHxsak",
       "sourceId": "d4w-mjoBxpvL7L7wii7kG",
       "targetId": "cVZbg6GCEAINPmb9tnxx1",
       "branch": "success"
     },
     {
-      "id": "X-NP8OzNMDkMsOAMnrmo5",
-      "sourceId": "yQqE1WtgcWsMDwwYAuZ7H",
-      "targetId": "KJrY62Sw3cpWnkjcASpEC",
-      "branch": "success"
+      "id": "xoi8Kz3x2PfUXz75R4o9J",
+      "sourceId": "-WPCFE9iDoLfBLpk55Qre",
+      "targetId": "TqcSVDWgqU8T6pCZdcBGz",
+      "branch": "expire"
     },
     {
-      "id": "xhd9ts-jQXK0-f2wUL_uc",
-      "sourceId": "A49ZdNz2kdyV6-4rOvGqw",
-      "targetId": "0vuYAMvvLLqr0dLtYt-6W",
-      "branch": "failed"
+      "id": "YaRRaCj2INkZTC29wyy5V",
+      "sourceId": "O4c8DUwwO2BlvnfF8ASug",
+      "targetId": "TqcSVDWgqU8T6pCZdcBGz",
+      "branch": "expire"
     },
     {
       "id": "ylOWRJ-BfLDAMimb254-1",
