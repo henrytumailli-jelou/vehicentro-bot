@@ -12,8 +12,8 @@ workflows:
     channel: WHATSAPP
     default: true
     description: "Da la bienvenida, identifica la marca y la intención del prospecto y lo enruta a Ventas o a un asesor"
-    hash: "sha256:ffc8a7518c2b11e59ef4a098b73a0e51e4389e1248f54e5d7d798eed9f2de1bf"
-    lastPulledAt: "2026-12-22T00:48:39.034Z"
+    hash: "sha256:0e611d5f23d267c34f72456871ab5f39ca68b3a8dfc6f899da4b1316409962ef"
+    lastPulledAt: "2026-12-22T18:16:05.559Z"
     name: "Bienvenida y Enrutamiento"
     skillId: 46693
     workflowId: 64836
@@ -84,8 +84,8 @@ workflows:
     channel: WHATSAPP
     default: false
     description: "Atiende el catálogo de la marca: modelos, precios, fichas, comparación y carrusel; deriva a cotización o a un asesor"
-    hash: "sha256:3d107911568a5315a13c90bdf65b03cb17a6b7035f2fe70f0b1c2376ceff649c"
-    lastPulledAt: "2026-12-22T01:10:27.048Z"
+    hash: "sha256:c4503c64e51bd0c1456c3413f937e98f51e97d44f4956e7f6f0b2a42ad923a52"
+    lastPulledAt: "2026-12-22T18:16:05.600Z"
     name: Ventas
     skillId: 46694
     workflowId: 64837
